@@ -12,26 +12,26 @@ export class CreateDetailPembelianDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
-  asalSortimen: string;
+  asalSortimen!: string;
 
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
-  panjang: number;
+  panjang!: number;
 
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
-  diameter: number;
+  diameter!: number;
 
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
-  dimensiLog: string;
+  dimensiLog!: string;
 
   @IsInt()
   @Min(1)
-  jumlahDipesan: number;
+  jumlahDipesan!: number;
 
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
-  hargaPerLog: number;
+  hargaPerLog!: number;
 }

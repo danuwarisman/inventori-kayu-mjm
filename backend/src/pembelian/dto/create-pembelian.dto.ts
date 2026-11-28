@@ -13,18 +13,18 @@ import { CreateDetailPembelianDto } from './create-detail-pembelian.dto';
 export class CreatePembelianDto {
   @IsInt()
   @Min(1)
-  idSupplier: number;
+  idSupplier!: number;
 
   @IsInt()
   @Min(1)
-  idUser: number;
+  idUser!: number;
 
   @IsDateString()
-  tanggalBeli: string;
+  tanggalBeli!: string;
 
   @IsArray()
   @IsNotEmpty()
   @ValidateNested({ each: true })
   @Type(() => CreateDetailPembelianDto)
-  detailPembelian: CreateDetailPembelianDto[];
+  detailPembelian!: CreateDetailPembelianDto[];
 }
