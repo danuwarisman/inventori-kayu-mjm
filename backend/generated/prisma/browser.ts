@@ -43,6 +43,11 @@ export type PengajuanPerubahanSupplier = Prisma.PengajuanPerubahanSupplierModel
  */
 export type Customer = Prisma.CustomerModel
 /**
+ * Model Kavling
+ * 
+ */
+export type Kavling = Prisma.KavlingModel
+/**
  * Model StokLog
  * 
  */

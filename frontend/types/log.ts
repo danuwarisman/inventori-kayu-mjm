@@ -1,6 +1,11 @@
 export type LogStage = 'Log' | 'Sawmill' | 'Pra Dry Kiln' | 'Dry Kiln' | 'Ready To Sale';
 
 export interface LogItem {
+  idKavling?: number;
+  id_kavling?: number;
+  kodeKavling?: string | null;
+  kode_kavling?: string | null;
+
   idLog?: number;
   id_log: string;
   kodeLog?: string;

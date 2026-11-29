@@ -28,6 +28,7 @@ export type AggregateStokLog = {
 
 export type StokLogAvgAggregateOutputType = {
   idLog: number | null
+  idKavling: number | null
   idPembelian: number | null
   panjang: runtime.Decimal | null
   diameter: runtime.Decimal | null
@@ -37,6 +38,7 @@ export type StokLogAvgAggregateOutputType = {
 
 export type StokLogSumAggregateOutputType = {
   idLog: number | null
+  idKavling: number | null
   idPembelian: number | null
   panjang: runtime.Decimal | null
   diameter: runtime.Decimal | null
@@ -46,6 +48,7 @@ export type StokLogSumAggregateOutputType = {
 
 export type StokLogMinAggregateOutputType = {
   idLog: number | null
+  idKavling: number | null
   kodeLog: string | null
   idPembelian: number | null
   asalSortimen: string | null
@@ -62,6 +65,7 @@ export type StokLogMinAggregateOutputType = {
 
 export type StokLogMaxAggregateOutputType = {
   idLog: number | null
+  idKavling: number | null
   kodeLog: string | null
   idPembelian: number | null
   asalSortimen: string | null
@@ -78,6 +82,7 @@ export type StokLogMaxAggregateOutputType = {
 
 export type StokLogCountAggregateOutputType = {
   idLog: number
+  idKavling: number
   kodeLog: number
   idPembelian: number
   asalSortimen: number
@@ -96,6 +101,7 @@ export type StokLogCountAggregateOutputType = {
 
 export type StokLogAvgAggregateInputType = {
   idLog?: true
+  idKavling?: true
   idPembelian?: true
   panjang?: true
   diameter?: true
@@ -105,6 +111,7 @@ export type StokLogAvgAggregateInputType = {
 
 export type StokLogSumAggregateInputType = {
   idLog?: true
+  idKavling?: true
   idPembelian?: true
   panjang?: true
   diameter?: true
@@ -114,6 +121,7 @@ export type StokLogSumAggregateInputType = {
 
 export type StokLogMinAggregateInputType = {
   idLog?: true
+  idKavling?: true
   kodeLog?: true
   idPembelian?: true
   asalSortimen?: true
@@ -130,6 +138,7 @@ export type StokLogMinAggregateInputType = {
 
 export type StokLogMaxAggregateInputType = {
   idLog?: true
+  idKavling?: true
   kodeLog?: true
   idPembelian?: true
   asalSortimen?: true
@@ -146,6 +155,7 @@ export type StokLogMaxAggregateInputType = {
 
 export type StokLogCountAggregateInputType = {
   idLog?: true
+  idKavling?: true
   kodeLog?: true
   idPembelian?: true
   asalSortimen?: true
@@ -249,6 +259,7 @@ export type StokLogGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type StokLogGroupByOutputType = {
   idLog: number
+  idKavling: number
   kodeLog: string | null
   idPembelian: number | null
   asalSortimen: string
@@ -288,6 +299,7 @@ export type StokLogWhereInput = {
   OR?: Prisma.StokLogWhereInput[]
   NOT?: Prisma.StokLogWhereInput | Prisma.StokLogWhereInput[]
   idLog?: Prisma.IntFilter<"StokLog"> | number
+  idKavling?: Prisma.IntFilter<"StokLog"> | number
   kodeLog?: Prisma.StringNullableFilter<"StokLog"> | string | null
   idPembelian?: Prisma.IntNullableFilter<"StokLog"> | number | null
   asalSortimen?: Prisma.StringFilter<"StokLog"> | string
@@ -300,6 +312,7 @@ export type StokLogWhereInput = {
   harga?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   tanggalMasuk?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
+  kavling?: Prisma.XOR<Prisma.KavlingScalarRelationFilter, Prisma.KavlingWhereInput>
   planks?: Prisma.PlankListRelationFilter
   detailPenjualan?: Prisma.DetailPenjualanListRelationFilter
   transaksiPembelian?: Prisma.XOR<Prisma.TransaksiPembelianNullableScalarRelationFilter, Prisma.TransaksiPembelianWhereInput> | null
@@ -308,6 +321,7 @@ export type StokLogWhereInput = {
 
 export type StokLogOrderByWithRelationInput = {
   idLog?: Prisma.SortOrder
+  idKavling?: Prisma.SortOrder
   kodeLog?: Prisma.SortOrderInput | Prisma.SortOrder
   idPembelian?: Prisma.SortOrderInput | Prisma.SortOrder
   asalSortimen?: Prisma.SortOrder
@@ -320,6 +334,7 @@ export type StokLogOrderByWithRelationInput = {
   harga?: Prisma.SortOrderInput | Prisma.SortOrder
   tanggalMasuk?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  kavling?: Prisma.KavlingOrderByWithRelationInput
   planks?: Prisma.PlankOrderByRelationAggregateInput
   detailPenjualan?: Prisma.DetailPenjualanOrderByRelationAggregateInput
   transaksiPembelian?: Prisma.TransaksiPembelianOrderByWithRelationInput
@@ -331,6 +346,7 @@ export type StokLogWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.StokLogWhereInput | Prisma.StokLogWhereInput[]
   OR?: Prisma.StokLogWhereInput[]
   NOT?: Prisma.StokLogWhereInput | Prisma.StokLogWhereInput[]
+  idKavling?: Prisma.IntFilter<"StokLog"> | number
   kodeLog?: Prisma.StringNullableFilter<"StokLog"> | string | null
   idPembelian?: Prisma.IntNullableFilter<"StokLog"> | number | null
   asalSortimen?: Prisma.StringFilter<"StokLog"> | string
@@ -343,6 +359,7 @@ export type StokLogWhereUniqueInput = Prisma.AtLeast<{
   harga?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   tanggalMasuk?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
+  kavling?: Prisma.XOR<Prisma.KavlingScalarRelationFilter, Prisma.KavlingWhereInput>
   planks?: Prisma.PlankListRelationFilter
   detailPenjualan?: Prisma.DetailPenjualanListRelationFilter
   transaksiPembelian?: Prisma.XOR<Prisma.TransaksiPembelianNullableScalarRelationFilter, Prisma.TransaksiPembelianWhereInput> | null
@@ -351,6 +368,7 @@ export type StokLogWhereUniqueInput = Prisma.AtLeast<{
 
 export type StokLogOrderByWithAggregationInput = {
   idLog?: Prisma.SortOrder
+  idKavling?: Prisma.SortOrder
   kodeLog?: Prisma.SortOrderInput | Prisma.SortOrder
   idPembelian?: Prisma.SortOrderInput | Prisma.SortOrder
   asalSortimen?: Prisma.SortOrder
@@ -375,6 +393,7 @@ export type StokLogScalarWhereWithAggregatesInput = {
   OR?: Prisma.StokLogScalarWhereWithAggregatesInput[]
   NOT?: Prisma.StokLogScalarWhereWithAggregatesInput | Prisma.StokLogScalarWhereWithAggregatesInput[]
   idLog?: Prisma.IntWithAggregatesFilter<"StokLog"> | number
+  idKavling?: Prisma.IntWithAggregatesFilter<"StokLog"> | number
   kodeLog?: Prisma.StringNullableWithAggregatesFilter<"StokLog"> | string | null
   idPembelian?: Prisma.IntNullableWithAggregatesFilter<"StokLog"> | number | null
   asalSortimen?: Prisma.StringWithAggregatesFilter<"StokLog"> | string
@@ -401,6 +420,7 @@ export type StokLogCreateInput = {
   harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
+  kavling: Prisma.KavlingCreateNestedOneWithoutStokLogsInput
   planks?: Prisma.PlankCreateNestedManyWithoutStokLogInput
   detailPenjualan?: Prisma.DetailPenjualanCreateNestedManyWithoutStokLogInput
   transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedOneWithoutStokLogsInput
@@ -409,6 +429,7 @@ export type StokLogCreateInput = {
 
 export type StokLogUncheckedCreateInput = {
   idLog?: number
+  idKavling: number
   kodeLog?: string | null
   idPembelian?: number | null
   asalSortimen: string
@@ -438,6 +459,7 @@ export type StokLogUpdateInput = {
   harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  kavling?: Prisma.KavlingUpdateOneRequiredWithoutStokLogsNestedInput
   planks?: Prisma.PlankUpdateManyWithoutStokLogNestedInput
   detailPenjualan?: Prisma.DetailPenjualanUpdateManyWithoutStokLogNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUpdateOneWithoutStokLogsNestedInput
@@ -446,6 +468,7 @@ export type StokLogUpdateInput = {
 
 export type StokLogUncheckedUpdateInput = {
   idLog?: Prisma.IntFieldUpdateOperationsInput | number
+  idKavling?: Prisma.IntFieldUpdateOperationsInput | number
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
@@ -465,6 +488,7 @@ export type StokLogUncheckedUpdateInput = {
 
 export type StokLogCreateManyInput = {
   idLog?: number
+  idKavling: number
   kodeLog?: string | null
   idPembelian?: number | null
   asalSortimen: string
@@ -495,6 +519,7 @@ export type StokLogUpdateManyMutationInput = {
 
 export type StokLogUncheckedUpdateManyInput = {
   idLog?: Prisma.IntFieldUpdateOperationsInput | number
+  idKavling?: Prisma.IntFieldUpdateOperationsInput | number
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
@@ -509,8 +534,19 @@ export type StokLogUncheckedUpdateManyInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+export type StokLogListRelationFilter = {
+  every?: Prisma.StokLogWhereInput
+  some?: Prisma.StokLogWhereInput
+  none?: Prisma.StokLogWhereInput
+}
+
+export type StokLogOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
 export type StokLogCountOrderByAggregateInput = {
   idLog?: Prisma.SortOrder
+  idKavling?: Prisma.SortOrder
   kodeLog?: Prisma.SortOrder
   idPembelian?: Prisma.SortOrder
   asalSortimen?: Prisma.SortOrder
@@ -527,6 +563,7 @@ export type StokLogCountOrderByAggregateInput = {
 
 export type StokLogAvgOrderByAggregateInput = {
   idLog?: Prisma.SortOrder
+  idKavling?: Prisma.SortOrder
   idPembelian?: Prisma.SortOrder
   panjang?: Prisma.SortOrder
   diameter?: Prisma.SortOrder
@@ -536,6 +573,7 @@ export type StokLogAvgOrderByAggregateInput = {
 
 export type StokLogMaxOrderByAggregateInput = {
   idLog?: Prisma.SortOrder
+  idKavling?: Prisma.SortOrder
   kodeLog?: Prisma.SortOrder
   idPembelian?: Prisma.SortOrder
   asalSortimen?: Prisma.SortOrder
@@ -552,6 +590,7 @@ export type StokLogMaxOrderByAggregateInput = {
 
 export type StokLogMinOrderByAggregateInput = {
   idLog?: Prisma.SortOrder
+  idKavling?: Prisma.SortOrder
   kodeLog?: Prisma.SortOrder
   idPembelian?: Prisma.SortOrder
   asalSortimen?: Prisma.SortOrder
@@ -568,21 +607,12 @@ export type StokLogMinOrderByAggregateInput = {
 
 export type StokLogSumOrderByAggregateInput = {
   idLog?: Prisma.SortOrder
+  idKavling?: Prisma.SortOrder
   idPembelian?: Prisma.SortOrder
   panjang?: Prisma.SortOrder
   diameter?: Prisma.SortOrder
   volumeLog?: Prisma.SortOrder
   harga?: Prisma.SortOrder
-}
-
-export type StokLogListRelationFilter = {
-  every?: Prisma.StokLogWhereInput
-  some?: Prisma.StokLogWhereInput
-  none?: Prisma.StokLogWhereInput
-}
-
-export type StokLogOrderByRelationAggregateInput = {
-  _count?: Prisma.SortOrder
 }
 
 export type StokLogScalarRelationFilter = {
@@ -593,6 +623,48 @@ export type StokLogScalarRelationFilter = {
 export type StokLogNullableScalarRelationFilter = {
   is?: Prisma.StokLogWhereInput | null
   isNot?: Prisma.StokLogWhereInput | null
+}
+
+export type StokLogCreateNestedManyWithoutKavlingInput = {
+  create?: Prisma.XOR<Prisma.StokLogCreateWithoutKavlingInput, Prisma.StokLogUncheckedCreateWithoutKavlingInput> | Prisma.StokLogCreateWithoutKavlingInput[] | Prisma.StokLogUncheckedCreateWithoutKavlingInput[]
+  connectOrCreate?: Prisma.StokLogCreateOrConnectWithoutKavlingInput | Prisma.StokLogCreateOrConnectWithoutKavlingInput[]
+  createMany?: Prisma.StokLogCreateManyKavlingInputEnvelope
+  connect?: Prisma.StokLogWhereUniqueInput | Prisma.StokLogWhereUniqueInput[]
+}
+
+export type StokLogUncheckedCreateNestedManyWithoutKavlingInput = {
+  create?: Prisma.XOR<Prisma.StokLogCreateWithoutKavlingInput, Prisma.StokLogUncheckedCreateWithoutKavlingInput> | Prisma.StokLogCreateWithoutKavlingInput[] | Prisma.StokLogUncheckedCreateWithoutKavlingInput[]
+  connectOrCreate?: Prisma.StokLogCreateOrConnectWithoutKavlingInput | Prisma.StokLogCreateOrConnectWithoutKavlingInput[]
+  createMany?: Prisma.StokLogCreateManyKavlingInputEnvelope
+  connect?: Prisma.StokLogWhereUniqueInput | Prisma.StokLogWhereUniqueInput[]
+}
+
+export type StokLogUpdateManyWithoutKavlingNestedInput = {
+  create?: Prisma.XOR<Prisma.StokLogCreateWithoutKavlingInput, Prisma.StokLogUncheckedCreateWithoutKavlingInput> | Prisma.StokLogCreateWithoutKavlingInput[] | Prisma.StokLogUncheckedCreateWithoutKavlingInput[]
+  connectOrCreate?: Prisma.StokLogCreateOrConnectWithoutKavlingInput | Prisma.StokLogCreateOrConnectWithoutKavlingInput[]
+  upsert?: Prisma.StokLogUpsertWithWhereUniqueWithoutKavlingInput | Prisma.StokLogUpsertWithWhereUniqueWithoutKavlingInput[]
+  createMany?: Prisma.StokLogCreateManyKavlingInputEnvelope
+  set?: Prisma.StokLogWhereUniqueInput | Prisma.StokLogWhereUniqueInput[]
+  disconnect?: Prisma.StokLogWhereUniqueInput | Prisma.StokLogWhereUniqueInput[]
+  delete?: Prisma.StokLogWhereUniqueInput | Prisma.StokLogWhereUniqueInput[]
+  connect?: Prisma.StokLogWhereUniqueInput | Prisma.StokLogWhereUniqueInput[]
+  update?: Prisma.StokLogUpdateWithWhereUniqueWithoutKavlingInput | Prisma.StokLogUpdateWithWhereUniqueWithoutKavlingInput[]
+  updateMany?: Prisma.StokLogUpdateManyWithWhereWithoutKavlingInput | Prisma.StokLogUpdateManyWithWhereWithoutKavlingInput[]
+  deleteMany?: Prisma.StokLogScalarWhereInput | Prisma.StokLogScalarWhereInput[]
+}
+
+export type StokLogUncheckedUpdateManyWithoutKavlingNestedInput = {
+  create?: Prisma.XOR<Prisma.StokLogCreateWithoutKavlingInput, Prisma.StokLogUncheckedCreateWithoutKavlingInput> | Prisma.StokLogCreateWithoutKavlingInput[] | Prisma.StokLogUncheckedCreateWithoutKavlingInput[]
+  connectOrCreate?: Prisma.StokLogCreateOrConnectWithoutKavlingInput | Prisma.StokLogCreateOrConnectWithoutKavlingInput[]
+  upsert?: Prisma.StokLogUpsertWithWhereUniqueWithoutKavlingInput | Prisma.StokLogUpsertWithWhereUniqueWithoutKavlingInput[]
+  createMany?: Prisma.StokLogCreateManyKavlingInputEnvelope
+  set?: Prisma.StokLogWhereUniqueInput | Prisma.StokLogWhereUniqueInput[]
+  disconnect?: Prisma.StokLogWhereUniqueInput | Prisma.StokLogWhereUniqueInput[]
+  delete?: Prisma.StokLogWhereUniqueInput | Prisma.StokLogWhereUniqueInput[]
+  connect?: Prisma.StokLogWhereUniqueInput | Prisma.StokLogWhereUniqueInput[]
+  update?: Prisma.StokLogUpdateWithWhereUniqueWithoutKavlingInput | Prisma.StokLogUpdateWithWhereUniqueWithoutKavlingInput[]
+  updateMany?: Prisma.StokLogUpdateManyWithWhereWithoutKavlingInput | Prisma.StokLogUpdateManyWithWhereWithoutKavlingInput[]
+  deleteMany?: Prisma.StokLogScalarWhereInput | Prisma.StokLogScalarWhereInput[]
 }
 
 export type NullableDecimalFieldUpdateOperationsInput = {
@@ -697,7 +769,7 @@ export type StokLogUpdateOneWithoutDetailPenjualanNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StokLogUpdateToOneWithWhereWithoutDetailPenjualanInput, Prisma.StokLogUpdateWithoutDetailPenjualanInput>, Prisma.StokLogUncheckedUpdateWithoutDetailPenjualanInput>
 }
 
-export type StokLogCreateWithoutTransaksiPembelianInput = {
+export type StokLogCreateWithoutKavlingInput = {
   kodeLog?: string | null
   asalSortimen: string
   panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -711,11 +783,96 @@ export type StokLogCreateWithoutTransaksiPembelianInput = {
   deletedAt?: Date | string | null
   planks?: Prisma.PlankCreateNestedManyWithoutStokLogInput
   detailPenjualan?: Prisma.DetailPenjualanCreateNestedManyWithoutStokLogInput
+  transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedOneWithoutStokLogsInput
+  prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutStokLogInput
+}
+
+export type StokLogUncheckedCreateWithoutKavlingInput = {
+  idLog?: number
+  kodeLog?: string | null
+  idPembelian?: number | null
+  asalSortimen: string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dimensiLog: string
+  volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
+  statusLog: string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
+  deletedAt?: Date | string | null
+  planks?: Prisma.PlankUncheckedCreateNestedManyWithoutStokLogInput
+  detailPenjualan?: Prisma.DetailPenjualanUncheckedCreateNestedManyWithoutStokLogInput
+  prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutStokLogInput
+}
+
+export type StokLogCreateOrConnectWithoutKavlingInput = {
+  where: Prisma.StokLogWhereUniqueInput
+  create: Prisma.XOR<Prisma.StokLogCreateWithoutKavlingInput, Prisma.StokLogUncheckedCreateWithoutKavlingInput>
+}
+
+export type StokLogCreateManyKavlingInputEnvelope = {
+  data: Prisma.StokLogCreateManyKavlingInput | Prisma.StokLogCreateManyKavlingInput[]
+  skipDuplicates?: boolean
+}
+
+export type StokLogUpsertWithWhereUniqueWithoutKavlingInput = {
+  where: Prisma.StokLogWhereUniqueInput
+  update: Prisma.XOR<Prisma.StokLogUpdateWithoutKavlingInput, Prisma.StokLogUncheckedUpdateWithoutKavlingInput>
+  create: Prisma.XOR<Prisma.StokLogCreateWithoutKavlingInput, Prisma.StokLogUncheckedCreateWithoutKavlingInput>
+}
+
+export type StokLogUpdateWithWhereUniqueWithoutKavlingInput = {
+  where: Prisma.StokLogWhereUniqueInput
+  data: Prisma.XOR<Prisma.StokLogUpdateWithoutKavlingInput, Prisma.StokLogUncheckedUpdateWithoutKavlingInput>
+}
+
+export type StokLogUpdateManyWithWhereWithoutKavlingInput = {
+  where: Prisma.StokLogScalarWhereInput
+  data: Prisma.XOR<Prisma.StokLogUpdateManyMutationInput, Prisma.StokLogUncheckedUpdateManyWithoutKavlingInput>
+}
+
+export type StokLogScalarWhereInput = {
+  AND?: Prisma.StokLogScalarWhereInput | Prisma.StokLogScalarWhereInput[]
+  OR?: Prisma.StokLogScalarWhereInput[]
+  NOT?: Prisma.StokLogScalarWhereInput | Prisma.StokLogScalarWhereInput[]
+  idLog?: Prisma.IntFilter<"StokLog"> | number
+  idKavling?: Prisma.IntFilter<"StokLog"> | number
+  kodeLog?: Prisma.StringNullableFilter<"StokLog"> | string | null
+  idPembelian?: Prisma.IntNullableFilter<"StokLog"> | number | null
+  asalSortimen?: Prisma.StringFilter<"StokLog"> | string
+  panjang?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dimensiLog?: Prisma.StringFilter<"StokLog"> | string
+  volumeLog?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  statusLog?: Prisma.StringFilter<"StokLog"> | string
+  suplier?: Prisma.StringNullableFilter<"StokLog"> | string | null
+  harga?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
+}
+
+export type StokLogCreateWithoutTransaksiPembelianInput = {
+  kodeLog?: string | null
+  asalSortimen: string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dimensiLog: string
+  volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
+  statusLog: string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
+  deletedAt?: Date | string | null
+  kavling: Prisma.KavlingCreateNestedOneWithoutStokLogsInput
+  planks?: Prisma.PlankCreateNestedManyWithoutStokLogInput
+  detailPenjualan?: Prisma.DetailPenjualanCreateNestedManyWithoutStokLogInput
   prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutStokLogInput
 }
 
 export type StokLogUncheckedCreateWithoutTransaksiPembelianInput = {
   idLog?: number
+  idKavling: number
   kodeLog?: string | null
   asalSortimen: string
   panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -758,25 +915,6 @@ export type StokLogUpdateManyWithWhereWithoutTransaksiPembelianInput = {
   data: Prisma.XOR<Prisma.StokLogUpdateManyMutationInput, Prisma.StokLogUncheckedUpdateManyWithoutTransaksiPembelianInput>
 }
 
-export type StokLogScalarWhereInput = {
-  AND?: Prisma.StokLogScalarWhereInput | Prisma.StokLogScalarWhereInput[]
-  OR?: Prisma.StokLogScalarWhereInput[]
-  NOT?: Prisma.StokLogScalarWhereInput | Prisma.StokLogScalarWhereInput[]
-  idLog?: Prisma.IntFilter<"StokLog"> | number
-  kodeLog?: Prisma.StringNullableFilter<"StokLog"> | string | null
-  idPembelian?: Prisma.IntNullableFilter<"StokLog"> | number | null
-  asalSortimen?: Prisma.StringFilter<"StokLog"> | string
-  panjang?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  diameter?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  dimensiLog?: Prisma.StringFilter<"StokLog"> | string
-  volumeLog?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  statusLog?: Prisma.StringFilter<"StokLog"> | string
-  suplier?: Prisma.StringNullableFilter<"StokLog"> | string | null
-  harga?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  tanggalMasuk?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
-  deletedAt?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
-}
-
 export type StokLogCreateWithoutProsesSawmillInput = {
   kodeLog?: string | null
   asalSortimen: string
@@ -789,6 +927,7 @@ export type StokLogCreateWithoutProsesSawmillInput = {
   harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
+  kavling: Prisma.KavlingCreateNestedOneWithoutStokLogsInput
   planks?: Prisma.PlankCreateNestedManyWithoutStokLogInput
   detailPenjualan?: Prisma.DetailPenjualanCreateNestedManyWithoutStokLogInput
   transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedOneWithoutStokLogsInput
@@ -796,6 +935,7 @@ export type StokLogCreateWithoutProsesSawmillInput = {
 
 export type StokLogUncheckedCreateWithoutProsesSawmillInput = {
   idLog?: number
+  idKavling: number
   kodeLog?: string | null
   idPembelian?: number | null
   asalSortimen: string
@@ -840,6 +980,7 @@ export type StokLogUpdateWithoutProsesSawmillInput = {
   harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  kavling?: Prisma.KavlingUpdateOneRequiredWithoutStokLogsNestedInput
   planks?: Prisma.PlankUpdateManyWithoutStokLogNestedInput
   detailPenjualan?: Prisma.DetailPenjualanUpdateManyWithoutStokLogNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUpdateOneWithoutStokLogsNestedInput
@@ -847,6 +988,7 @@ export type StokLogUpdateWithoutProsesSawmillInput = {
 
 export type StokLogUncheckedUpdateWithoutProsesSawmillInput = {
   idLog?: Prisma.IntFieldUpdateOperationsInput | number
+  idKavling?: Prisma.IntFieldUpdateOperationsInput | number
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
@@ -875,6 +1017,7 @@ export type StokLogCreateWithoutPlanksInput = {
   harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
+  kavling: Prisma.KavlingCreateNestedOneWithoutStokLogsInput
   detailPenjualan?: Prisma.DetailPenjualanCreateNestedManyWithoutStokLogInput
   transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedOneWithoutStokLogsInput
   prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutStokLogInput
@@ -882,6 +1025,7 @@ export type StokLogCreateWithoutPlanksInput = {
 
 export type StokLogUncheckedCreateWithoutPlanksInput = {
   idLog?: number
+  idKavling: number
   kodeLog?: string | null
   idPembelian?: number | null
   asalSortimen: string
@@ -926,6 +1070,7 @@ export type StokLogUpdateWithoutPlanksInput = {
   harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  kavling?: Prisma.KavlingUpdateOneRequiredWithoutStokLogsNestedInput
   detailPenjualan?: Prisma.DetailPenjualanUpdateManyWithoutStokLogNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUpdateOneWithoutStokLogsNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutStokLogNestedInput
@@ -933,6 +1078,7 @@ export type StokLogUpdateWithoutPlanksInput = {
 
 export type StokLogUncheckedUpdateWithoutPlanksInput = {
   idLog?: Prisma.IntFieldUpdateOperationsInput | number
+  idKavling?: Prisma.IntFieldUpdateOperationsInput | number
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
@@ -961,6 +1107,7 @@ export type StokLogCreateWithoutDetailPenjualanInput = {
   harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
+  kavling: Prisma.KavlingCreateNestedOneWithoutStokLogsInput
   planks?: Prisma.PlankCreateNestedManyWithoutStokLogInput
   transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedOneWithoutStokLogsInput
   prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutStokLogInput
@@ -968,6 +1115,7 @@ export type StokLogCreateWithoutDetailPenjualanInput = {
 
 export type StokLogUncheckedCreateWithoutDetailPenjualanInput = {
   idLog?: number
+  idKavling: number
   kodeLog?: string | null
   idPembelian?: number | null
   asalSortimen: string
@@ -1012,6 +1160,7 @@ export type StokLogUpdateWithoutDetailPenjualanInput = {
   harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  kavling?: Prisma.KavlingUpdateOneRequiredWithoutStokLogsNestedInput
   planks?: Prisma.PlankUpdateManyWithoutStokLogNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUpdateOneWithoutStokLogsNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutStokLogNestedInput
@@ -1019,6 +1168,7 @@ export type StokLogUpdateWithoutDetailPenjualanInput = {
 
 export type StokLogUncheckedUpdateWithoutDetailPenjualanInput = {
   idLog?: Prisma.IntFieldUpdateOperationsInput | number
+  idKavling?: Prisma.IntFieldUpdateOperationsInput | number
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1035,8 +1185,78 @@ export type StokLogUncheckedUpdateWithoutDetailPenjualanInput = {
   prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutStokLogNestedInput
 }
 
+export type StokLogCreateManyKavlingInput = {
+  idLog?: number
+  kodeLog?: string | null
+  idPembelian?: number | null
+  asalSortimen: string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dimensiLog: string
+  volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
+  statusLog: string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
+  deletedAt?: Date | string | null
+}
+
+export type StokLogUpdateWithoutKavlingInput = {
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
+  volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  statusLog?: Prisma.StringFieldUpdateOperationsInput | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  planks?: Prisma.PlankUpdateManyWithoutStokLogNestedInput
+  detailPenjualan?: Prisma.DetailPenjualanUpdateManyWithoutStokLogNestedInput
+  transaksiPembelian?: Prisma.TransaksiPembelianUpdateOneWithoutStokLogsNestedInput
+  prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutStokLogNestedInput
+}
+
+export type StokLogUncheckedUpdateWithoutKavlingInput = {
+  idLog?: Prisma.IntFieldUpdateOperationsInput | number
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
+  volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  statusLog?: Prisma.StringFieldUpdateOperationsInput | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  planks?: Prisma.PlankUncheckedUpdateManyWithoutStokLogNestedInput
+  detailPenjualan?: Prisma.DetailPenjualanUncheckedUpdateManyWithoutStokLogNestedInput
+  prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutStokLogNestedInput
+}
+
+export type StokLogUncheckedUpdateManyWithoutKavlingInput = {
+  idLog?: Prisma.IntFieldUpdateOperationsInput | number
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
+  volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  statusLog?: Prisma.StringFieldUpdateOperationsInput | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
 export type StokLogCreateManyTransaksiPembelianInput = {
   idLog?: number
+  idKavling: number
   kodeLog?: string | null
   asalSortimen: string
   panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1062,6 +1282,7 @@ export type StokLogUpdateWithoutTransaksiPembelianInput = {
   harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  kavling?: Prisma.KavlingUpdateOneRequiredWithoutStokLogsNestedInput
   planks?: Prisma.PlankUpdateManyWithoutStokLogNestedInput
   detailPenjualan?: Prisma.DetailPenjualanUpdateManyWithoutStokLogNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutStokLogNestedInput
@@ -1069,6 +1290,7 @@ export type StokLogUpdateWithoutTransaksiPembelianInput = {
 
 export type StokLogUncheckedUpdateWithoutTransaksiPembelianInput = {
   idLog?: Prisma.IntFieldUpdateOperationsInput | number
+  idKavling?: Prisma.IntFieldUpdateOperationsInput | number
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
   panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1087,6 +1309,7 @@ export type StokLogUncheckedUpdateWithoutTransaksiPembelianInput = {
 
 export type StokLogUncheckedUpdateManyWithoutTransaksiPembelianInput = {
   idLog?: Prisma.IntFieldUpdateOperationsInput | number
+  idKavling?: Prisma.IntFieldUpdateOperationsInput | number
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
   panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1151,6 +1374,7 @@ export type StokLogCountOutputTypeCountProsesSawmillArgs<ExtArgs extends runtime
 
 export type StokLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   idLog?: boolean
+  idKavling?: boolean
   kodeLog?: boolean
   idPembelian?: boolean
   asalSortimen?: boolean
@@ -1163,6 +1387,7 @@ export type StokLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   harga?: boolean
   tanggalMasuk?: boolean
   deletedAt?: boolean
+  kavling?: boolean | Prisma.KavlingDefaultArgs<ExtArgs>
   planks?: boolean | Prisma.StokLog$planksArgs<ExtArgs>
   detailPenjualan?: boolean | Prisma.StokLog$detailPenjualanArgs<ExtArgs>
   transaksiPembelian?: boolean | Prisma.StokLog$transaksiPembelianArgs<ExtArgs>
@@ -1172,6 +1397,7 @@ export type StokLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 
 export type StokLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   idLog?: boolean
+  idKavling?: boolean
   kodeLog?: boolean
   idPembelian?: boolean
   asalSortimen?: boolean
@@ -1184,11 +1410,13 @@ export type StokLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   harga?: boolean
   tanggalMasuk?: boolean
   deletedAt?: boolean
+  kavling?: boolean | Prisma.KavlingDefaultArgs<ExtArgs>
   transaksiPembelian?: boolean | Prisma.StokLog$transaksiPembelianArgs<ExtArgs>
 }, ExtArgs["result"]["stokLog"]>
 
 export type StokLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   idLog?: boolean
+  idKavling?: boolean
   kodeLog?: boolean
   idPembelian?: boolean
   asalSortimen?: boolean
@@ -1201,11 +1429,13 @@ export type StokLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   harga?: boolean
   tanggalMasuk?: boolean
   deletedAt?: boolean
+  kavling?: boolean | Prisma.KavlingDefaultArgs<ExtArgs>
   transaksiPembelian?: boolean | Prisma.StokLog$transaksiPembelianArgs<ExtArgs>
 }, ExtArgs["result"]["stokLog"]>
 
 export type StokLogSelectScalar = {
   idLog?: boolean
+  idKavling?: boolean
   kodeLog?: boolean
   idPembelian?: boolean
   asalSortimen?: boolean
@@ -1220,8 +1450,9 @@ export type StokLogSelectScalar = {
   deletedAt?: boolean
 }
 
-export type StokLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"idLog" | "kodeLog" | "idPembelian" | "asalSortimen" | "panjang" | "diameter" | "dimensiLog" | "volumeLog" | "statusLog" | "suplier" | "harga" | "tanggalMasuk" | "deletedAt", ExtArgs["result"]["stokLog"]>
+export type StokLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"idLog" | "idKavling" | "kodeLog" | "idPembelian" | "asalSortimen" | "panjang" | "diameter" | "dimensiLog" | "volumeLog" | "statusLog" | "suplier" | "harga" | "tanggalMasuk" | "deletedAt", ExtArgs["result"]["stokLog"]>
 export type StokLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  kavling?: boolean | Prisma.KavlingDefaultArgs<ExtArgs>
   planks?: boolean | Prisma.StokLog$planksArgs<ExtArgs>
   detailPenjualan?: boolean | Prisma.StokLog$detailPenjualanArgs<ExtArgs>
   transaksiPembelian?: boolean | Prisma.StokLog$transaksiPembelianArgs<ExtArgs>
@@ -1229,15 +1460,18 @@ export type StokLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   _count?: boolean | Prisma.StokLogCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type StokLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  kavling?: boolean | Prisma.KavlingDefaultArgs<ExtArgs>
   transaksiPembelian?: boolean | Prisma.StokLog$transaksiPembelianArgs<ExtArgs>
 }
 export type StokLogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  kavling?: boolean | Prisma.KavlingDefaultArgs<ExtArgs>
   transaksiPembelian?: boolean | Prisma.StokLog$transaksiPembelianArgs<ExtArgs>
 }
 
 export type $StokLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "StokLog"
   objects: {
+    kavling: Prisma.$KavlingPayload<ExtArgs>
     planks: Prisma.$PlankPayload<ExtArgs>[]
     detailPenjualan: Prisma.$DetailPenjualanPayload<ExtArgs>[]
     transaksiPembelian: Prisma.$TransaksiPembelianPayload<ExtArgs> | null
@@ -1245,6 +1479,7 @@ export type $StokLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     idLog: number
+    idKavling: number
     kodeLog: string | null
     idPembelian: number | null
     asalSortimen: string
@@ -1651,6 +1886,7 @@ readonly fields: StokLogFieldRefs;
  */
 export interface Prisma__StokLogClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  kavling<T extends Prisma.KavlingDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.KavlingDefaultArgs<ExtArgs>>): Prisma.Prisma__KavlingClient<runtime.Types.Result.GetResult<Prisma.$KavlingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   planks<T extends Prisma.StokLog$planksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StokLog$planksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlankPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   detailPenjualan<T extends Prisma.StokLog$detailPenjualanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StokLog$detailPenjualanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DetailPenjualanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transaksiPembelian<T extends Prisma.StokLog$transaksiPembelianArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StokLog$transaksiPembelianArgs<ExtArgs>>): Prisma.Prisma__TransaksiPembelianClient<runtime.Types.Result.GetResult<Prisma.$TransaksiPembelianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -1685,6 +1921,7 @@ export interface Prisma__StokLogClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface StokLogFieldRefs {
   readonly idLog: Prisma.FieldRef<"StokLog", 'Int'>
+  readonly idKavling: Prisma.FieldRef<"StokLog", 'Int'>
   readonly kodeLog: Prisma.FieldRef<"StokLog", 'String'>
   readonly idPembelian: Prisma.FieldRef<"StokLog", 'Int'>
   readonly asalSortimen: Prisma.FieldRef<"StokLog", 'String'>

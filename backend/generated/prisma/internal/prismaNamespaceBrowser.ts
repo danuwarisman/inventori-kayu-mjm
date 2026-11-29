@@ -56,6 +56,7 @@ export const ModelName = {
   Supplier: 'Supplier',
   PengajuanPerubahanSupplier: 'PengajuanPerubahanSupplier',
   Customer: 'Customer',
+  Kavling: 'Kavling',
   StokLog: 'StokLog',
   TransaksiPembelian: 'TransaksiPembelian',
   Approval: 'Approval',
@@ -150,8 +151,18 @@ export const CustomerScalarFieldEnum = {
 export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
 
 
+export const KavlingScalarFieldEnum = {
+  idKavling: 'idKavling',
+  kodeKavling: 'kodeKavling',
+  deletedAt: 'deletedAt'
+} as const
+
+export type KavlingScalarFieldEnum = (typeof KavlingScalarFieldEnum)[keyof typeof KavlingScalarFieldEnum]
+
+
 export const StokLogScalarFieldEnum = {
   idLog: 'idLog',
+  idKavling: 'idKavling',
   kodeLog: 'kodeLog',
   idPembelian: 'idPembelian',
   asalSortimen: 'asalSortimen',

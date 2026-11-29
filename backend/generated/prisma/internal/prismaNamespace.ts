@@ -402,6 +402,7 @@ export const ModelName = {
   Supplier: 'Supplier',
   PengajuanPerubahanSupplier: 'PengajuanPerubahanSupplier',
   Customer: 'Customer',
+  Kavling: 'Kavling',
   StokLog: 'StokLog',
   TransaksiPembelian: 'TransaksiPembelian',
   Approval: 'Approval',
@@ -429,7 +430,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "user" | "supplier" | "pengajuanPerubahanSupplier" | "customer" | "stokLog" | "transaksiPembelian" | "approval" | "prosesSawmill" | "plank" | "palet" | "detailPalet" | "dryKiln" | "hasilDryKiln" | "transaksiPenjualan" | "detailPenjualan" | "detailPembelian"
+    modelProps: "role" | "user" | "supplier" | "pengajuanPerubahanSupplier" | "customer" | "kavling" | "stokLog" | "transaksiPembelian" | "approval" | "prosesSawmill" | "plank" | "palet" | "detailPalet" | "dryKiln" | "hasilDryKiln" | "transaksiPenjualan" | "detailPenjualan" | "detailPembelian"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -800,6 +801,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CustomerCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CustomerCountAggregateOutputType> | number
+        }
+      }
+    }
+    Kavling: {
+      payload: Prisma.$KavlingPayload<ExtArgs>
+      fields: Prisma.KavlingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.KavlingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KavlingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.KavlingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KavlingPayload>
+        }
+        findFirst: {
+          args: Prisma.KavlingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KavlingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.KavlingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KavlingPayload>
+        }
+        findMany: {
+          args: Prisma.KavlingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KavlingPayload>[]
+        }
+        create: {
+          args: Prisma.KavlingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KavlingPayload>
+        }
+        createMany: {
+          args: Prisma.KavlingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.KavlingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KavlingPayload>[]
+        }
+        delete: {
+          args: Prisma.KavlingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KavlingPayload>
+        }
+        update: {
+          args: Prisma.KavlingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KavlingPayload>
+        }
+        deleteMany: {
+          args: Prisma.KavlingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.KavlingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.KavlingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KavlingPayload>[]
+        }
+        upsert: {
+          args: Prisma.KavlingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KavlingPayload>
+        }
+        aggregate: {
+          args: Prisma.KavlingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateKavling>
+        }
+        groupBy: {
+          args: Prisma.KavlingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KavlingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.KavlingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KavlingCountAggregateOutputType> | number
         }
       }
     }
@@ -1794,8 +1869,18 @@ export const CustomerScalarFieldEnum = {
 export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
 
 
+export const KavlingScalarFieldEnum = {
+  idKavling: 'idKavling',
+  kodeKavling: 'kodeKavling',
+  deletedAt: 'deletedAt'
+} as const
+
+export type KavlingScalarFieldEnum = (typeof KavlingScalarFieldEnum)[keyof typeof KavlingScalarFieldEnum]
+
+
 export const StokLogScalarFieldEnum = {
   idLog: 'idLog',
+  idKavling: 'idKavling',
   kodeLog: 'kodeLog',
   idPembelian: 'idPembelian',
   asalSortimen: 'asalSortimen',
@@ -2311,6 +2396,7 @@ export type GlobalOmitConfig = {
   supplier?: Prisma.SupplierOmit
   pengajuanPerubahanSupplier?: Prisma.PengajuanPerubahanSupplierOmit
   customer?: Prisma.CustomerOmit
+  kavling?: Prisma.KavlingOmit
   stokLog?: Prisma.StokLogOmit
   transaksiPembelian?: Prisma.TransaksiPembelianOmit
   approval?: Prisma.ApprovalOmit

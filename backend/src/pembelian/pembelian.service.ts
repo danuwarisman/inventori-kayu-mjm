@@ -1,9 +1,9 @@
-
 import {
   Injectable,
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreatePembelianDto } from './dto/create-pembelian.dto';
 import { UpdatePembelianDto } from './dto/update-pembelian.dto';
@@ -216,30 +216,51 @@ export class PembelianService {
           );
 
           for (let i = 0; i < detail.jumlahDipesan; i++) {
-            const stok = await tx.stokLog.create({
-              data: {
-                idPembelian: id,
-                asalSortimen: detail.asalSortimen,
-                panjang,
-                diameter,
-                dimensiLog: detail.dimensiLog,
-                volumeLog,
-                statusLog: 'Log',
-                suplier: pembelian.supplier.namaSupplier,
-                harga: detail.hargaPerLog,
-                tanggalMasuk: new Date(),
-              },
-            });
+          // Buat Kavling dengan kode sementara yang unik.
+          const kavling = await tx.kavling.create({
+            data: {
+              kodeKavling: `TEMP-${randomUUID()}`,
+            },
+          });
 
-            await tx.stokLog.update({
-              where: { idLog: stok.idLog },
-              data: {
-                kodeLog: `L-${new Date().getFullYear()}-${stok.idLog}`,
-              },
-            });
-          }
+          const tahun = new Date().getFullYear();
+
+          // Bentuk kode Kavling berdasarkan ID database.
+          const kodeKavling = `KAV-${tahun}-${String(
+            kavling.idKavling,
+          ).padStart(3, '0')}`;
+
+          await tx.kavling.update({
+            where: { idKavling: kavling.idKavling },
+            data: { kodeKavling },
+          });
+
+          // Buat Log yang terhubung dengan Kavling.
+          const stok = await tx.stokLog.create({
+            data: {
+              idKavling: kavling.idKavling,
+              idPembelian: id,
+              asalSortimen: detail.asalSortimen,
+              panjang,
+              diameter,
+              dimensiLog: detail.dimensiLog,
+              volumeLog,
+              statusLog: 'Log',
+              suplier: pembelian.supplier.namaSupplier,
+              harga: detail.hargaPerLog,
+              tanggalMasuk: new Date(),
+            },
+          });
+
+          await tx.stokLog.update({
+            where: { idLog: stok.idLog },
+            data: {
+              kodeLog: `L-${tahun}-${stok.idLog}`,
+            },
+          });
         }
       }
+    }
 
       return tx.transaksiPembelian.update({
         where: { idPembelian: id },

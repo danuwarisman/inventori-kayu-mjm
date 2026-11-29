@@ -16,88 +16,98 @@ model Role {
 }
 
 model User {
-  id                 Int                  @id @default(autoincrement())
-  username           String               @unique
-  password           String
-  nama               String
-  roleId             Int
-  role               Role                 @relation(fields: [roleId], references: [id])
-  createdAt          DateTime             @default(now())
-  updatedAt          DateTime             @updatedAt
-  deletedAt          DateTime?
+  id        Int       @id @default(autoincrement())
+  username  String    @unique
+  password  String
+  nama      String
+  roleId    Int
+  role      Role      @relation(fields: [roleId], references: [id])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
-  approvals Approval[]
+  approvals          Approval[]
   transaksiPembelian TransaksiPembelian[]
   prosesSawmill      ProsesSawmill[]
   transaksiPenjualan TransaksiPenjualan[]
 
-  pengajuanSupplierDibuat     PengajuanPerubahanSupplier[] @relation("PengajuanSupplierPengaju")
+  pengajuanSupplierDibuat    PengajuanPerubahanSupplier[] @relation("PengajuanSupplierPengaju")
   pengajuanSupplierDiperiksa PengajuanPerubahanSupplier[] @relation("PengajuanSupplierPemeriksa")
 }
 
 model Supplier {
-  idSupplier     Int     @id @default(autoincrement()) @map("id_supplier")
-  namaSupplier    String  @db.VarChar(100) @map("nama_supplier")
-  alamatSupplier  String  @db.VarChar(200) @map("alamat_supplier")
-  kontakSupplier  String  @db.VarChar(15) @map("kontak_supplier")
-  deletedAt       DateTime? @map("deleted_at")
+  idSupplier     Int       @id @default(autoincrement()) @map("id_supplier")
+  namaSupplier   String    @map("nama_supplier") @db.VarChar(100)
+  alamatSupplier String    @map("alamat_supplier") @db.VarChar(200)
+  kontakSupplier String    @map("kontak_supplier") @db.VarChar(15)
+  deletedAt      DateTime? @map("deleted_at")
 
   transaksiPembelian TransaksiPembelian[]
   pengajuanPerubahan PengajuanPerubahanSupplier[]
 }
 
-
 model PengajuanPerubahanSupplier {
-  idPengajuan    Int     @id @default(autoincrement())
-  idSupplier     Int?    @map("id_supplier")
-  idPengaju      Int     @map("id_pengaju")
-  idPemeriksa    Int?    @map("id_pemeriksa")
+  idPengajuan Int  @id @default(autoincrement())
+  idSupplier  Int? @map("id_supplier")
+  idPengaju   Int  @map("id_pengaju")
+  idPemeriksa Int? @map("id_pemeriksa")
 
-  jenisAksi      JenisAksiSupplier       @map("jenis_aksi")
-  namaSupplier   String                  @db.VarChar(100) @map("nama_supplier")
-  alamatSupplier String                  @db.VarChar(200) @map("alamat_supplier")
-  kontakSupplier String                  @db.VarChar(15)  @map("kontak_supplier")
+  jenisAksi      JenisAksiSupplier @map("jenis_aksi")
+  namaSupplier   String            @map("nama_supplier") @db.VarChar(100)
+  alamatSupplier String            @map("alamat_supplier") @db.VarChar(200)
+  kontakSupplier String            @map("kontak_supplier") @db.VarChar(15)
 
-  status         StatusPengajuanSupplier @default(MENUNGGU)
-  catatan        String?                 @db.VarChar(100)
-  diajukanPada   DateTime                @default(now()) @map("diajukan_pada")
-  diperiksaPada  DateTime?               @map("diperiksa_pada")
+  status        StatusPengajuanSupplier @default(MENUNGGU)
+  catatan       String?                 @db.VarChar(100)
+  diajukanPada  DateTime                @default(now()) @map("diajukan_pada")
+  diperiksaPada DateTime?               @map("diperiksa_pada")
 
-  supplier Supplier? @relation(fields: [idSupplier], references: [idSupplier])
-  pengaju    User  @relation("PengajuanSupplierPengaju", fields: [idPengaju], references: [id])
-  pemeriksa  User? @relation("PengajuanSupplierPemeriksa", fields: [idPemeriksa], references: [id])
+  supplier  Supplier? @relation(fields: [idSupplier], references: [idSupplier])
+  pengaju   User      @relation("PengajuanSupplierPengaju", fields: [idPengaju], references: [id])
+  pemeriksa User?     @relation("PengajuanSupplierPemeriksa", fields: [idPemeriksa], references: [id])
 
   @@map("pengajuan_perubahan_supplier")
 }
 
-
 model Customer {
-  idCustomer         Int                  @id @default(autoincrement()) @map("id_customer")
-  namaCustomer       String               @db.VarChar(100) @map("nama_customer")
-  alamatCustomer     String               @db.VarChar(200) @map("alamat_customer")
-  kontakCustomer     String               @db.VarChar(15)  @map("kontak_customer")
-  deletedAt          DateTime?            @map("deleted_at")
+  idCustomer     Int       @id @default(autoincrement()) @map("id_customer")
+  namaCustomer   String    @map("nama_customer") @db.VarChar(100)
+  alamatCustomer String    @map("alamat_customer") @db.VarChar(200)
+  kontakCustomer String    @map("kontak_customer") @db.VarChar(15)
+  deletedAt      DateTime? @map("deleted_at")
 
   transaksiPenjualan TransaksiPenjualan[]
 
   @@map("customer")
 }
 
+model Kavling {
+  idKavling   Int       @id @default(autoincrement()) @map("id_kavling")
+  kodeKavling String    @unique @map("kode_kavling")
+  deletedAt   DateTime? @map("deleted_at")
+
+  stokLogs StokLog[]
+
+  @@map("kavling")
+}
+
 model StokLog {
-  idLog        Int      @id @default(autoincrement()) @map("id_log")
-  kodeLog      String?  @map("kode_log")
-  idPembelian  Int?     @map("id_pembelian")
-  asalSortimen String   @map("asal_sortimen")
-  panjang      Decimal? @db.Decimal(10, 2)
-  diameter     Decimal? @db.Decimal(10, 2)
-  dimensiLog   String   @map("dimensi_log")
-  volumeLog    Decimal  @db.Decimal(10, 3) @map("volume_log")
-  statusLog    String   @map("status_log")
-  suplier      String?  @map("suplier")
-  harga        Decimal? @db.Decimal(15, 2)
+  idLog        Int       @id @default(autoincrement()) @map("id_log")
+  idKavling    Int       @map("id_kavling")
+  kodeLog      String?   @map("kode_log")
+  idPembelian  Int?      @map("id_pembelian")
+  asalSortimen String    @map("asal_sortimen")
+  panjang      Decimal?  @db.Decimal(10, 2)
+  diameter     Decimal?  @db.Decimal(10, 2)
+  dimensiLog   String    @map("dimensi_log")
+  volumeLog    Decimal   @map("volume_log") @db.Decimal(10, 3)
+  statusLog    String    @map("status_log")
+  suplier      String?   @map("suplier")
+  harga        Decimal?  @db.Decimal(15, 2)
   tanggalMasuk DateTime? @default(now()) @map("tanggal_masuk")
   deletedAt    DateTime? @map("deleted_at")
 
+  kavling            Kavling             @relation(fields: [idKavling], references: [idKavling])
   planks             Plank[]
   detailPenjualan    DetailPenjualan[]
   transaksiPembelian TransaksiPembelian? @relation(fields: [idPembelian], references: [idPembelian])
@@ -110,16 +120,16 @@ model TransaksiPembelian {
   idPembelian Int      @id @default(autoincrement()) @map("id_pembelian")
   idSupplier  Int      @map("id_supplier")
   idUser      Int      @map("id_user")
-  tanggalBeli DateTime @db.Date @map("tanggal_beli")
+  tanggalBeli DateTime @map("tanggal_beli") @db.Date
 
   statusVerifikasi StatusVerifikasi @default(PENDING) @map("status_verifikasi")
   statusPembelian  StatusPembelian  @default(MENUNGGU) @map("status_pembelian")
   deletedAt        DateTime?        @map("deleted_at")
 
-  supplier Supplier @relation(fields: [idSupplier], references: [idSupplier])
-  user     User     @relation(fields: [idUser], references: [id])
-  stokLogs StokLog[]
-  approvals Approval[]
+  supplier        Supplier          @relation(fields: [idSupplier], references: [idSupplier])
+  user            User              @relation(fields: [idUser], references: [id])
+  stokLogs        StokLog[]
+  approvals       Approval[]
   detailPembelian DetailPembelian[]
 
   @@map("transaksi_pembelian")
@@ -131,12 +141,12 @@ model Approval {
   idPembelian       Int?             @map("id_pembelian")
   idPenjualan       Int?             @map("id_penjualan")
   status            StatusVerifikasi @map("status")
-  keteranganCatatan String?          @db.VarChar(100) @map("keterangan_catatan")
+  keteranganCatatan String?          @map("keterangan_catatan") @db.VarChar(100)
   tanggalApprove    DateTime         @default(now()) @map("tanggal_approve")
 
-  manager   User                 @relation(fields: [idUserManager], references: [id])
-  pembelian TransaksiPembelian?  @relation(fields: [idPembelian], references: [idPembelian])
-  penjualan TransaksiPenjualan?  @relation(fields: [idPenjualan], references: [idPenjualan])
+  manager   User                @relation(fields: [idUserManager], references: [id])
+  pembelian TransaksiPembelian? @relation(fields: [idPembelian], references: [idPembelian])
+  penjualan TransaksiPenjualan? @relation(fields: [idPenjualan], references: [idPenjualan])
 
   @@map("approval")
 }
@@ -147,8 +157,8 @@ model ProsesSawmill {
   idLog         Int       @map("id_log")
   idUserInput   Int?      @map("id_user_input")
   deletedAt     DateTime? @map("deleted_at")
-  tanggalProses DateTime? @default(now()) @db.Date @map("tanggal_proses")
-  statusSawmill String    @db.VarChar(20) @map("status_sawmill")
+  tanggalProses DateTime? @default(now()) @map("tanggal_proses") @db.Date
+  statusSawmill String    @map("status_sawmill") @db.VarChar(20)
   planks        Plank[]
 
   stokLog StokLog @relation(fields: [idLog], references: [idLog])
@@ -158,19 +168,19 @@ model ProsesSawmill {
 }
 
 model Plank {
-  idPlank         Int      @id @default(autoincrement()) @map("id_plank")
-  kodePlank       String?  @map("kode_plank")
-  idSawmill       Int?     @map("id_sawmill")
-  idLogAsal       Int      @map("id_log_asal")
-  gradePapan      String   @db.VarChar(20) @map("grade_papan")
-  dimensiPlank    String   @db.VarChar(50) @map("dimensi_plank")
-  tinggi          Decimal? @db.Decimal(10, 2)
-  lebar           Decimal? @db.Decimal(10, 2)
-  panjang         Decimal? @db.Decimal(10, 2)
-  volumePlank     Decimal  @db.Decimal(10, 3) @map("volume_plank")
-  stage           String?  @default("Sawmill") @db.VarChar(30)
-  deletedAt       DateTime? @map("deleted_at")
-  
+  idPlank      Int       @id @default(autoincrement()) @map("id_plank")
+  kodePlank    String?   @map("kode_plank")
+  idSawmill    Int?      @map("id_sawmill")
+  idLogAsal    Int       @map("id_log_asal")
+  gradePapan   String    @map("grade_papan") @db.VarChar(20)
+  dimensiPlank String    @map("dimensi_plank") @db.VarChar(50)
+  tinggi       Decimal?  @db.Decimal(10, 2)
+  lebar        Decimal?  @db.Decimal(10, 2)
+  panjang      Decimal?  @db.Decimal(10, 2)
+  volumePlank  Decimal   @map("volume_plank") @db.Decimal(10, 3)
+  stage        String?   @default("Sawmill") @db.VarChar(30)
+  deletedAt    DateTime? @map("deleted_at")
+
   detailPalet     DetailPalet[]
   hasilDryKiln    HasilDryKiln[]
   detailPenjualan DetailPenjualan[]
@@ -182,21 +192,21 @@ model Plank {
 }
 
 model Palet {
-  idPalet       Int       @id @default(autoincrement())
-  tanggalSticking DateTime @db.Date
-  statusPalet   String    @db.VarChar(20)
-  sortimen      String    @db.VarChar(50)
-  grade         String    @db.VarChar(20)
-  totalVolume   Decimal   @default(0) @db.Decimal(10, 3) @map("total_volume")
-  stage         String    @default("Pra-Dry Kiln") @db.VarChar(30)
-  deletedAt     DateTime? @map("deleted_at")
+  idPalet         Int       @id @default(autoincrement())
+  tanggalSticking DateTime  @db.Date
+  statusPalet     String    @db.VarChar(20)
+  sortimen        String    @db.VarChar(50)
+  grade           String    @db.VarChar(20)
+  totalVolume     Decimal   @default(0) @map("total_volume") @db.Decimal(10, 3)
+  stage           String    @default("Pra-Dry Kiln") @db.VarChar(30)
+  deletedAt       DateTime? @map("deleted_at")
 
   detailPalet DetailPalet[]
   dryKilns    DryKiln[]
 }
 
 model DetailPalet {
-  idDetailPalet Int @id @default(autoincrement())
+  idDetailPalet Int       @id @default(autoincrement())
   idPalet       Int
   idPlank       Int
   deletedAt     DateTime? @map("deleted_at")
@@ -215,29 +225,28 @@ model DryKiln {
   lebar             Decimal?  @db.Decimal(10, 2)
   tinggi            Decimal?  @db.Decimal(10, 2)
   volume            Decimal?  @db.Decimal(10, 3)
-  tanggalMasuk      DateTime? @default(now()) @db.Date @map("tanggal_masuk")
-  tanggalKeluar     DateTime? @db.Date @map("tanggal_keluar")
+  tanggalMasuk      DateTime? @default(now()) @map("tanggal_masuk") @db.Date
+  tanggalKeluar     DateTime? @map("tanggal_keluar") @db.Date
   deletedAt         DateTime? @map("deleted_at")
-  statusPengeringan String    @default("in-drykiln") @db.VarChar(50) @map("status_pengeringan")
+  statusPengeringan String    @default("in-drykiln") @map("status_pengeringan") @db.VarChar(50)
   stage             String?   @default("in-drykiln") @db.VarChar(50)
   kodeLog           String?   @map("kode_log")
   kodePlank         String?   @map("kode_plank")
-  
 
-  hasilDryKiln      HasilDryKiln[]
-  palet             Palet?    @relation(fields: [idPalet], references: [idPalet])
+  hasilDryKiln HasilDryKiln[]
+  palet        Palet?         @relation(fields: [idPalet], references: [idPalet])
 
   @@map("dry_kiln")
 }
 
 model HasilDryKiln {
-  idHasilOven     Int     @id @default(autoincrement())
+  idHasilOven     Int                 @id @default(autoincrement())
   idOven          Int
   idPlank         Int
-  gradeAkhir      String  @db.VarChar(20)
-  volumeAkhir     Decimal @db.Decimal(10, 2)
-  kadarAirAkhir   Decimal @db.Decimal(5, 2)
-  deletedAt       DateTime? @map("deleted_at")
+  gradeAkhir      String              @db.VarChar(20)
+  volumeAkhir     Decimal             @db.Decimal(10, 2)
+  kadarAirAkhir   Decimal             @db.Decimal(5, 2)
+  deletedAt       DateTime?           @map("deleted_at")
   statusKelayakan StatusKelayakanKayu
 
   dryKiln DryKiln @relation(fields: [idOven], references: [idOven])
@@ -285,33 +294,32 @@ enum StatusPenjualan {
   DIBATALKAN
 }
 
-
 model TransaksiPenjualan {
   idPenjualan      Int              @id @default(autoincrement()) @map("id_penjualan")
   idCustomer       Int              @map("id_customer")
   idUserInput      Int              @map("id_user_input")
-  tanggalJual      DateTime         @db.Date @map("tanggal_jual")
+  tanggalJual      DateTime         @map("tanggal_jual") @db.Date
   statusVerifikasi StatusVerifikasi @default(PENDING) @map("status_verifikasi")
   statusPenjualan  StatusPenjualan  @default(MENUNGGU) @map("status_penjualan")
   deletedAt        DateTime?        @map("deleted_at")
 
-  approvals Approval[]
+  approvals       Approval[]
   detailPenjualan DetailPenjualan[]
-  customer        Customer @relation(fields: [idCustomer], references: [idCustomer])
-  user            User     @relation(fields: [idUserInput], references: [id])
+  customer        Customer          @relation(fields: [idCustomer], references: [idCustomer])
+  user            User              @relation(fields: [idUserInput], references: [id])
 
   @@map("transaksi_penjualan")
 }
 
 model DetailPenjualan {
-  idDetail         Int     @id @default(autoincrement()) @map("id_detail")
-  idPenjualan      Int     @map("id_penjualan")
-  referensiBarang  String  @db.VarChar(50) @map("referensi_barang")
-  idLog            Int?    @map("id_log")
-  idPlank          Int?    @map("id_plank")
+  idDetail         Int       @id @default(autoincrement()) @map("id_detail")
+  idPenjualan      Int       @map("id_penjualan")
+  referensiBarang  String    @map("referensi_barang") @db.VarChar(50)
+  idLog            Int?      @map("id_log")
+  idPlank          Int?      @map("id_plank")
   deletedAt        DateTime? @map("deleted_at")
-  kuantitasTerjual Decimal @db.Decimal(10, 2) @map("kuantitas_terjual")
-  hargaSatuan      Decimal @db.Decimal(15, 2) @map("harga_satuan")
+  kuantitasTerjual Decimal   @map("kuantitas_terjual") @db.Decimal(10, 2)
+  hargaSatuan      Decimal   @map("harga_satuan") @db.Decimal(15, 2)
 
   transaksiPenjualan TransaksiPenjualan @relation(fields: [idPenjualan], references: [idPenjualan])
   stokLog            StokLog?           @relation(fields: [idLog], references: [idLog])
@@ -326,7 +334,7 @@ model DetailPembelian {
   diameter          Decimal  @db.Decimal(10, 2)
   dimensiLog        String   @map("dimensi_log")
   jumlahDipesan     Int      @map("jumlah_dipesan")
-  hargaPerLog       Decimal  @db.Decimal(15, 2) @map("harga_per_log")
+  hargaPerLog       Decimal  @map("harga_per_log") @db.Decimal(15, 2)
   createdAt         DateTime @default(now()) @map("created_at")
 
   transaksiPembelian TransaksiPembelian @relation(fields: [idPembelian], references: [idPembelian])
