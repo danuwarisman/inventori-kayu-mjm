@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   FileDown,
   Plus,
@@ -15,8 +15,8 @@ import useSessionUser from '@/lib/useSessionUser';
 import { useGlobalSearch } from '@/lib/useGlobalSearch';
 import { can } from '@/lib/permissions';
 import { dryKilnApi, getApiErrorMessage } from '@/lib/api';
-import { DEMO_DRY_KILN } from '@/lib/demo-data';
 import Pagination from '@/components/Pagination';
+import ErrorBanner from '@/components/ErrorBanner';
 import {
   StockReportItem,
   StockReportFormData,
@@ -53,142 +53,6 @@ function ReadOnly({ label, value }: { label: string; value: string }) {
   return <label className="flex flex-col gap-1 text-[11px] font-medium text-stone-600">{label}<span className="h-10 px-3 flex items-center bg-stone-100 border border-stone-300 rounded font-mono text-stone-600">{value}</span></label>;
 }
 
-// Data stok fisik gudang dan olahan aktif (Sample Data)
-const INITIAL_STOCKS: StockReportItem[] = [
-  {
-    id_palet: 'PAL-L-2026-004',
-    id_log: 'L-2026-004',
-    sortimen: 'A4',
-    grade: 'Grade A',
-    thickness: 50,
-    width: 200,
-    length: 2500,
-    dimensions: '50 x 200 x 2500',
-    volume: 0.025,
-    availablePlanks: 15,
-    totalPlanks: 20,
-    status: 'Low Stock',
-    date: '2026-11-04',
-  },
-  {
-    id_palet: 'PAL-L-2026-005',
-    id_log: 'L-2026-005',
-    sortimen: 'A4',
-    grade: 'Grade A',
-    thickness: 50,
-    width: 250,
-    length: 3000,
-    dimensions: '50 x 250 x 3000',
-    volume: 0.038,
-    status: 'Available',
-    date: '2026-11-04',
-  },
-  {
-    id_palet: 'PAL-L-2026-006',
-    id_log: 'L-2026-006',
-    sortimen: 'A3',
-    grade: 'Grade B',
-    thickness: 40,
-    width: 180,
-    length: 2200,
-    dimensions: '40 x 180 x 2200',
-    volume: 0.016,
-    status: 'Low Stock',
-    date: '2026-11-05',
-  },
-  {
-    id_palet: 'PAL-L-2026-007',
-    id_log: 'L-2026-007',
-    sortimen: 'A3',
-    grade: 'Grade B',
-    thickness: 45,
-    width: 200,
-    length: 2600,
-    dimensions: '45 x 200 x 2600',
-    volume: 0.023,
-    status: 'Available',
-    date: '2026-11-05',
-  },
-  {
-    id_palet: 'PAL-L-2026-008',
-    id_log: 'L-2026-008',
-    sortimen: 'A2',
-    grade: 'Grade C',
-    thickness: 30,
-    width: 150,
-    length: 2000,
-    dimensions: '30 x 150 x 2000',
-    volume: 0.009,
-    status: 'Low Stock',
-    date: '2026-11-06',
-  },
-  {
-    id_palet: 'PAL-L-2026-009',
-    id_log: 'L-2026-009',
-    sortimen: 'A4',
-    grade: 'Grade A',
-    thickness: 60,
-    width: 220,
-    length: 2800,
-    dimensions: '60 x 220 x 2800',
-    volume: 0.037,
-    status: 'Available',
-    date: '2026-11-06',
-  },
-  {
-    id_palet: 'PAL-L-2026-010',
-    id_log: 'L-2026-010',
-    sortimen: 'A4',
-    grade: 'Grade A',
-    thickness: 50,
-    width: 250,
-    length: 3200,
-    dimensions: '50 x 250 x 3200',
-    volume: 0.040,
-    status: 'Available',
-    date: '2026-11-06',
-  },
-  {
-    id_palet: 'PAL-L-2026-011',
-    id_log: 'L-2026-011',
-    sortimen: 'A3',
-    grade: 'Grade A',
-    thickness: 40,
-    width: 200,
-    length: 2400,
-    dimensions: '40 x 200 x 2400',
-    volume: 0.019,
-    status: 'Available',
-    date: '2026-11-07',
-  },
-  {
-    id_palet: 'PAL-L-2026-012',
-    id_log: 'L-2026-012',
-    sortimen: 'A2',
-    grade: 'Grade C',
-    thickness: 25,
-    width: 120,
-    length: 1900,
-    dimensions: '25 x 120 x 1900',
-    volume: 0.006,
-    status: 'Out of Stock',
-    date: '2026-11-07',
-  },
-  {
-    id_palet: 'PAL-L-2026-013',
-    id_log: 'L-2026-013',
-    sortimen: 'A4',
-    grade: 'Grade B',
-    thickness: 50,
-    width: 200,
-    length: 2600,
-    dimensions: '50 x 200 x 2600',
-    volume: 0.026,
-    status: 'Available',
-    date: '2026-11-07',
-  },
-];
-
 export default function StockReportsPage() {
   // Input stok dilakukan Admin Lapangan; role lain read-only.
   const user = useSessionUser();
@@ -198,16 +62,37 @@ export default function StockReportsPage() {
   const currentYear = new Date().getFullYear();
 
   // State data inventori (Zero Dummy Data)
-  const [stocks, setStocks] = useState<StockReportItem[]>(INITIAL_STOCKS);
+  const [stocks, setStocks] = useState<StockReportItem[]>([]);
   const [finishedDryKiln, setFinishedDryKiln] = useState<DryKilnItem[]>([]);
   const [selectedPalletId, setSelectedPalletId] = useState('');
   const [pageError, setPageError] = useState<string | null>(null);
 
-  useEffect(() => {
-    dryKilnApi.list({ stage: 'oven' })
-      .then((items) => setFinishedDryKiln(items.filter((item) => item.stage === 'finish drykiln')))
-      .catch(() => setFinishedDryKiln(DEMO_DRY_KILN.filter((item) => item.stage === 'finish drykiln')));
+  const fetchFinishedDryKiln = useCallback(() => {
+    return dryKilnApi
+      .list({ stage: 'oven' })
+      .then((items) => {
+        setFinishedDryKiln(items.filter((item) => item.stage === 'finish drykiln'));
+        setPageError(null);
+      })
+      .catch((err) => {
+        setFinishedDryKiln([]);
+        setPageError(
+          getApiErrorMessage(
+            err,
+            'Gagal memuat data stok kayu dari server. Periksa koneksi backend.'
+          )
+        );
+      });
   }, []);
+
+  useEffect(() => {
+    fetchFinishedDryKiln();
+  }, [fetchFinishedDryKiln]);
+
+  const handleRetryLoad = () => {
+    setPageError(null);
+    fetchFinishedDryKiln();
+  };
 
   const eligiblePallets = useMemo<EligiblePallet[]>(() => {
     const groups = new Map<string, DryKilnItem[]>();
@@ -504,6 +389,15 @@ export default function StockReportsPage() {
           )}
         </div>
       </section>
+
+      {pageError && (
+        <ErrorBanner
+          title="Gagal memuat data stok"
+          message={pageError}
+          onRetry={handleRetryLoad}
+          retryLabel="Muat Ulang"
+        />
+      )}
 
       {/* 2. Main Stock Table */}
       <section className="p-4 bg-white rounded-[10px] border border-stone-200 shadow-2xs flex flex-col gap-3">

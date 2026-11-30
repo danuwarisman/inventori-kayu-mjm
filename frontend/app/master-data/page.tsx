@@ -27,7 +27,6 @@ import FormError from '@/components/FormError';
 import ErrorBanner from '@/components/ErrorBanner';
 import Pagination from '@/components/Pagination';
 import { useConfirm } from '@/components/ConfirmModal';
-import { DEMO_LOGS, DEMO_SAWMILL, DEMO_SUPPLIERS } from '@/lib/demo-data';
 import {
   firstError,
   maxLength,
@@ -40,7 +39,7 @@ export { type LogItem };
 const PAGE_SIZE = 10;
 
 export default function DataLogPage() {
-  const [logs, setLogs] = useState<LogItem[]>(DEMO_LOGS);
+  const [logs, setLogs] = useState<LogItem[]>([]);
 
   // State Filter & Pencarian
   const [dateFilter, setDateFilter] = useState('');
@@ -64,14 +63,19 @@ const SORTIMEN_OPTIONS = [
       .list({ sortimen: sortimenFilter })
       .then((data) => {
         if (!cancelled && Array.isArray(data)) {
-          setLogs(data.length > 0 ? data : DEMO_LOGS);
+          setLogs(data);
           setPageError(null);
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (!cancelled) {
-          setLogs(DEMO_LOGS);
-          setPageError(null);
+          setLogs([]);
+          setPageError(
+            getApiErrorMessage(
+              err,
+              'Gagal memuat data log dari server. Periksa koneksi backend.'
+            )
+          );
         }
       });
 
@@ -81,6 +85,7 @@ const SORTIMEN_OPTIONS = [
   }, [sortimenFilter, refreshKey]);
 
   const handleRetryLoad = () => {
+    setPageError(null);
     setRefreshKey((key) => key + 1);
   };
 
@@ -93,7 +98,7 @@ const SORTIMEN_OPTIONS = [
   const { confirm, ConfirmDialog } = useConfirm();
 
   // Daftar Supplier dari Master Supplier Backend
-  const [suppliersList, setSuppliersList] = useState<string[]>(DEMO_SUPPLIERS.map((supplier) => supplier.nama_supplier));
+  const [suppliersList, setSuppliersList] = useState<string[]>([]);
   const [supplierSelect, setSupplierSelect] = useState<string>('__others__');
   const [customSupplier, setCustomSupplier] = useState<string>('');
 
@@ -339,10 +344,7 @@ const SORTIMEN_OPTIONS = [
     setSelectedLogDetail(item);
     try {
       const planks = await sawmillApi.listPlanks();
-      const sourcePlanks = planks.length > 0
-        ? planks
-        : DEMO_SAWMILL.flatMap((sawmill) => sawmill.planks);
-      setLogPlanks(sourcePlanks.filter((plank) => plank.id_log === item.id_log));
+      setLogPlanks(planks.filter((plank) => plank.id_log === item.id_log));
     } catch {
       setLogPlanks([]);
     }

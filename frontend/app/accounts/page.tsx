@@ -19,80 +19,11 @@ import {
 } from '@/types/account';
 import AccountCard from '@/components/accounts/AccountCard';
 import AccountModal from '@/components/accounts/AccountModal';
-import { accountApi } from '@/lib/api';
+import ErrorBanner from '@/components/ErrorBanner';
+import { ApiError, accountApi, getApiErrorMessage } from '@/lib/api';
 import { useConfirm } from '@/components/ConfirmModal';
 
 const ACCOUNTS_STORAGE_KEY = 'mjm_accounts_records_v1';
-
-// Data akun pengguna sistem aktif (Default Initial Seed)
-const INITIAL_ACCOUNTS: AccountItem[] = [
-  {
-    idUser: 1,
-    id_account: 'ACC-001',
-    name_account: 'manager',
-    nama_user: 'Manager MJM',
-    password: '••••••••',
-    email: 'manager@margijatimakmur.co.id',
-    alamat: 'Jl. Pemuda No. 10, Pati',
-    divisi: 'Manager',
-    isActive: true,
-  },
-  {
-    idUser: 2,
-    id_account: 'ACC-002',
-    name_account: 'danuwarisman',
-    nama_user: 'Danu Warisman',
-    password: '••••••••',
-    email: 'danu@margijatimakmur.co.id',
-    alamat: 'Kudus, Jawa Tengah',
-    divisi: 'Admin Kantor',
-    isActive: true,
-  },
-  {
-    idUser: 3,
-    id_account: 'ACC-003',
-    name_account: 'cikalchrestella',
-    nama_user: 'Cikal Chrestella Cora',
-    password: '••••••••',
-    email: 'cikal@margijatimakmur.co.id',
-    alamat: 'Semarang, Jawa Tengah',
-    divisi: 'Admin Kantor',
-    isActive: true,
-  },
-  {
-    idUser: 4,
-    id_account: 'ACC-004',
-    name_account: 'haryantoazmi',
-    nama_user: 'Haryanto Wifakul Azmi',
-    password: '••••••••',
-    email: 'haryanto@margijatimakmur.co.id',
-    alamat: 'Pati, Jawa Tengah',
-    divisi: 'Manager',
-    isActive: true,
-  },
-  {
-    idUser: 5,
-    id_account: 'ACC-005',
-    name_account: 'riyanhidayat',
-    nama_user: 'Riyan Hidayat Taufik',
-    password: '••••••••',
-    email: 'riyan@margijatimakmur.co.id',
-    alamat: 'Blora, Jawa Tengah',
-    divisi: 'Admin Lapangan',
-    isActive: true,
-  },
-  {
-    idUser: 6,
-    id_account: 'ACC-006',
-    name_account: 'lapangan',
-    nama_user: 'Jovanov Alvin Bertram',
-    password: '••••••••',
-    email: 'jovanov@margijatimakmur.co.id',
-    alamat: 'Jepara, Jawa Tengah',
-    divisi: 'Admin Lapangan',
-    isActive: true,
-  },
-];
 
 function mapRoleToDivision(roleRaw?: AccountUser['role']): AccountDivision {
   const roleStr =
@@ -134,10 +65,11 @@ function mapBackendUserToAccount(user: AccountUser, idx: number): AccountItem {
 
 export default function AccountsPage() {
   const { confirm, ConfirmDialog } = useConfirm();
-  const [accounts, setAccounts] = useState<AccountItem[]>(INITIAL_ACCOUNTS);
+  const [accounts, setAccounts] = useState<AccountItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
   const [isLoading, setIsLoading] = useState(true);
+  const [pageError, setPageError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   // State Modal Input/Edit Akun
@@ -159,38 +91,58 @@ export default function AccountsPage() {
     }
   };
 
-  const fetchAccounts = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const remoteUsers = await accountApi.list();
-      if (Array.isArray(remoteUsers) && remoteUsers.length > 0) {
-        const mapped = remoteUsers.map(mapBackendUserToAccount);
+  const fetchAccounts = useCallback(() => {
+    return accountApi
+      .list()
+      .then((remoteUsers) => {
+        const mapped = (Array.isArray(remoteUsers) ? remoteUsers : []).map(
+          mapBackendUserToAccount
+        );
         persistLocalAccounts(mapped);
-        setIsLoading(false);
-        return;
-      }
-    } catch {
-      // Jika endpoint /users belum diaktifkan di server, gunakan penyimpanan lokal
-    }
-
-    try {
-      const saved = window.localStorage.getItem(ACCOUNTS_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as AccountItem[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setAccounts(parsed);
+        setPageError(null);
+      })
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 404) {
+          try {
+            const saved = window.localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+            if (saved) {
+              const parsed = JSON.parse(saved) as AccountItem[];
+              if (Array.isArray(parsed)) {
+                setAccounts(parsed);
+                setPageError(null);
+                return;
+              }
+            }
+          } catch {
+            // Abaikan error parse
+          }
+          setAccounts([]);
+          setPageError(null);
+          return;
         }
-      }
-    } catch {
-      // Abaikan error parse
-    } finally {
-      setIsLoading(false);
-    }
+        setAccounts([]);
+        setPageError(
+          getApiErrorMessage(
+            err,
+            'Gagal memuat data akun pengguna dari server. Periksa koneksi backend.'
+          )
+        );
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   }, []);
 
   useEffect(() => {
     fetchAccounts();
   }, [fetchAccounts]);
+
+  const handleRetryLoad = () => {
+    if (isLoading) return;
+    setIsLoading(true);
+    setPageError(null);
+    fetchAccounts();
+  };
 
   const handleOpenInput = () => {
     setModalMode('input');
@@ -370,6 +322,15 @@ export default function AccountsPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6 max-w-[1440px] mx-auto font-sans">
+      {pageError && (
+        <ErrorBanner
+          title="Gagal memuat data akun"
+          message={pageError}
+          onRetry={handleRetryLoad}
+          retryLabel="Muat Ulang"
+        />
+      )}
+
       {statusMessage && (
         <div className="p-3.5 bg-emerald-50 border border-emerald-300 rounded-lg flex items-center justify-between text-emerald-800 text-xs animate-in fade-in">
           <div className="flex items-center gap-2">
@@ -426,7 +387,7 @@ export default function AccountsPage() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={fetchAccounts}
+            onClick={handleRetryLoad}
             disabled={isLoading}
             className="h-9 px-3 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             title="Sinkronkan daftar user dari server (/users)"

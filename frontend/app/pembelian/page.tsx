@@ -1,20 +1,20 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Search, Plus, RefreshCw, AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { Search, Plus, RefreshCw, CheckCircle2, X } from 'lucide-react';
 import { PurchaseOrder, PurchaseCreatePayload } from '@/types/purchase';
 import { SupplierItem } from '@/types/supplier';
 import PurchaseStatCards from '@/components/pembelian/PurchaseStatCards';
 import PurchaseTable from '@/components/pembelian/PurchaseTable';
 import PurchaseModal from '@/components/pembelian/PurchaseModal';
 import PurchaseDetailModal from '@/components/pembelian/PurchaseDetailModal';
+import ErrorBanner from '@/components/ErrorBanner';
 import { purchaseApi, supplierApi, getApiErrorMessage } from '@/lib/api';
 import { printOfficialDocument } from '@/lib/export';
 import { formatDateID } from '@/lib/dates';
 import useSessionUser from '@/lib/useSessionUser';
 import { can } from '@/lib/permissions';
 import { useConfirm } from '@/components/ConfirmModal';
-import { DEMO_PURCHASES, DEMO_SUPPLIERS } from '@/lib/demo-data';
 
 export default function PembelianPage() {
   const user = useSessionUser();
@@ -24,8 +24,8 @@ export default function PembelianPage() {
   const canDelete = can(user?.role, 'purchase:delete');
 
   // State data utama
-  const [orders, setOrders] = useState<PurchaseOrder[]>(DEMO_PURCHASES);
-  const [suppliers, setSuppliers] = useState<SupplierItem[]>(DEMO_SUPPLIERS);
+  const [orders, setOrders] = useState<PurchaseOrder[]>([]);
+  const [suppliers, setSuppliers] = useState<SupplierItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [, setIsDeleting] = useState(false);
@@ -50,20 +50,32 @@ export default function PembelianPage() {
     return Promise.allSettled([purchaseApi.list(), supplierApi.list()])
       .then(([ordersRes, suppliersRes]) => {
         if (ordersRes.status === 'fulfilled') {
-          setOrders(ordersRes.value.length > 0 ? ordersRes.value : DEMO_PURCHASES);
+          setOrders(ordersRes.value);
         } else {
-          setOrders(DEMO_PURCHASES);
+          setOrders([]);
         }
 
         if (suppliersRes.status === 'fulfilled') {
-          setSuppliers(suppliersRes.value.length > 0 ? suppliersRes.value : DEMO_SUPPLIERS);
+          setSuppliers(suppliersRes.value);
         } else {
-          setSuppliers(DEMO_SUPPLIERS);
+          setSuppliers([]);
         }
 
-        setError(null);
+        const failed = [ordersRes, suppliersRes].find(
+          (result): result is PromiseRejectedResult => result.status === 'rejected'
+        );
+        setError(
+          failed
+            ? getApiErrorMessage(
+                failed.reason,
+                'Terjadi kesalahan saat mengambil riwayat transaksi pembelian.'
+              )
+            : null
+        );
       })
       .catch((err: unknown) => {
+        setOrders([]);
+        setSuppliers([]);
         setError(
           getApiErrorMessage(
             err,
@@ -389,19 +401,12 @@ export default function PembelianPage() {
 
       {/* Banner Error Global */}
       {error && (
-        <div className="p-4 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between text-rose-700 text-xs">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-            <span>{error}</span>
-          </div>
-          <button
-            type="button"
-            onClick={handleRefresh}
-            className="underline hover:text-rose-900 font-semibold cursor-pointer"
-          >
-            Coba Lagi
-          </button>
-        </div>
+        <ErrorBanner
+          title="Gagal memuat data pembelian"
+          message={error}
+          onRetry={handleRefresh}
+          retryLabel="Muat Ulang"
+        />
       )}
 
       {/* Toolbar Pencarian & Filter */}

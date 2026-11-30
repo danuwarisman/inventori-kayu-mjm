@@ -178,9 +178,9 @@ const MENU_SEARCH_ITEMS: Array<{
   },
   {
     title: 'Transaksi Pembelian (PO)',
-    subtitle: 'Pengajuan PO, persetujuan Manager, & cetak PO',
+    subtitle: 'Pencatatan pembelian kayu log & cetak PO',
     href: '/pembelian',
-    keywords: 'pembelian po purchase order cetak approval',
+    keywords: 'pembelian po purchase order cetak diterima',
   },
   {
     title: 'Penjualan (Sales)',
@@ -629,22 +629,6 @@ export default function Header({
   const notifications = useMemo<HeaderNotification[]>(() => {
     const items: HeaderNotification[] = [];
 
-    const pendingPos = snapshot.purchases.filter(
-      (po) => po.statusPembelian === 'MENUNGGU'
-    );
-    if (pendingPos.length > 0) {
-      const latest = pendingPos[0];
-      const poCode = `PO-${String(latest.idPembelian).padStart(4, '0')}`;
-      items.push({
-        id: `po-pending-${pendingPos.length}-${latest.idPembelian}`,
-        title: `${pendingPos.length} PO Menunggu Approval Manager`,
-        message: `Terbaru: ${poCode} (${latest.supplier?.namaSupplier || 'Supplier'}). Menunggu verifikasi untuk masuk ke Stok Log.`,
-        badge: 'Urgent',
-        priority: 'urgent',
-        href: '/pembelian',
-      });
-    }
-
     const pendingSales = snapshot.sales.filter((s) => s.status === 'Pending');
     if (pendingSales.length > 0) {
       const latest = pendingSales[0];
@@ -708,16 +692,18 @@ export default function Header({
       });
     }
 
-    const approvedPos = snapshot.purchases.filter(
-      (po) => po.statusPembelian === 'DISETUJUI'
+    const receivedPos = snapshot.purchases.filter(
+      (po) =>
+        po.statusPembelian === 'DITERIMA' ||
+        po.statusPembelian === 'DISETUJUI'
     ).length;
-    if (approvedPos > 0) {
+    if (receivedPos > 0) {
       items.push({
-        id: `po-approved-${approvedPos}`,
-        title: `${approvedPos} PO Pembelian Disetujui`,
+        id: `po-received-${receivedPos}`,
+        title: `${receivedPos} PO Pembelian Diterima`,
         message:
-          'Stok kayu log dari seluruh PO yang telah di-ACC Manager tercatat otomatis di Data Log.',
-        badge: 'Disetujui',
+          'Data pembelian kayu log telah masuk ke Data Log / Kavling secara otomatis.',
+        badge: 'Diterima',
         priority: 'success',
         href: '/pembelian',
       });

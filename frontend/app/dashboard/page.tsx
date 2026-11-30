@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Package,
@@ -14,11 +14,11 @@ import {
   DollarSign,
 } from 'lucide-react';
 import { customerApi, dryKilnApi, getApiErrorMessage, logApi, sawmillApi, supplierApi } from '@/lib/api';
+import { toISODate } from '@/lib/dates';
 import useSessionUser from '@/lib/useSessionUser';
 import { can } from '@/lib/permissions';
 import FormError from '@/components/FormError';
 import ErrorBanner from '@/components/ErrorBanner';
-import { DEMO_CUSTOMERS, DEMO_DRY_KILN, DEMO_LOGS, DEMO_SAWMILL, DEMO_SUPPLIERS } from '@/lib/demo-data';
 import {
   firstError,
   maxLength,
@@ -39,46 +39,92 @@ export default function OperationalDashboardPage() {
   const canCreate = can(user?.role, 'log:create');
 
   // State data operasional awal
-  const [activities, setActivities] = useState<ActivityItem[]>(DEMO_LOGS.map((l) => ({ id: l.id_log, sortimen: l.sortimen, grade: 'Grade A', stage: l.stage, time: l.tanggal_masuk })));
-  const [logCount, setLogCount] = useState<number>(DEMO_LOGS.length);
-  const [plankCount, setPlankCount] = useState<number>(DEMO_SAWMILL.reduce((sum, item) => sum + item.planks.length, 0));
-  const [kilnCount, setKilnCount] = useState<number>(DEMO_DRY_KILN.length);
-  const [totalCustomers, setTotalCustomers] = useState<number>(DEMO_CUSTOMERS.length);
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
+  const [logCount, setLogCount] = useState<number>(0);
+  const [plankCount, setPlankCount] = useState<number>(0);
+  const [kilnCount, setKilnCount] = useState<number>(0);
+  const [activeKilnBatches, setActiveKilnBatches] = useState<number>(0);
+  const [activeKilnItems, setActiveKilnItems] = useState<number>(0);
+  const [totalCustomers, setTotalCustomers] = useState<number>(0);
   const [totalSales] = useState<number>(0);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [quickError, setQuickError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const loadDashboardStats = async () => {
-      try {
-        const [logs, planks, kilns] = await Promise.allSettled([
-          logApi.list(),
-          sawmillApi.listPlanks(),
-          dryKilnApi.list(),
-        ]);
+  const loadDashboardStats = useCallback(() => {
+    return Promise.allSettled([
+      logApi.list(),
+      sawmillApi.list(),
+      sawmillApi.listPlanks(),
+      dryKilnApi.list(),
+      customerApi.list(),
+    ])
+      .then(([logs, sawmills, planks, kilns, customers]) => {
+        const logList =
+          logs.status === 'fulfilled' && Array.isArray(logs.value)
+            ? logs.value
+            : [];
+        const sawmillList =
+          sawmills.status === 'fulfilled' && Array.isArray(sawmills.value)
+            ? sawmills.value
+            : [];
 
-        if (logs.status === 'fulfilled' && Array.isArray(logs.value)) {
-          const sourceLogs = logs.value.length > 0 ? logs.value : DEMO_LOGS;
-          setLogCount(sourceLogs.length);
-          const recentLogs: ActivityItem[] = sourceLogs.slice(0, 5).map((l) => ({
+        setLogCount(logList.length);
+
+        const sawmillActivities: ActivityItem[] = sawmillList.map((sm) => {
+          const grades = Array.from(
+            new Set(sm.planks.map((p) => p.grade).filter(Boolean))
+          );
+          return {
+            id: sm.id_sawmill || sm.id_log_asal,
+            sortimen: sm.sortimen,
+            grade: grades.length > 0 ? grades.join(', ') : '-',
+            stage: sm.stage,
+            time: sm.tanggal,
+          };
+        });
+
+        const rawLogActivities: ActivityItem[] = logList
+          .filter((l) => l.stage === 'Log' || l.statusLog === 'Log')
+          .map((l) => ({
             id: l.id_log,
             sortimen: l.sortimen,
-            grade: 'Grade A',
+            grade: '-',
             stage: l.stage,
             time: l.tanggal_masuk,
           }));
-          if (recentLogs.length > 0) {
-            setActivities(recentLogs);
-          }
-        }
+
+        const combinedActivities = [...sawmillActivities, ...rawLogActivities]
+          .sort((a, b) => (b.time || '').localeCompare(a.time || ''))
+          .slice(0, 6);
+        setActivities(combinedActivities);
+
         if (planks.status === 'fulfilled' && Array.isArray(planks.value)) {
-          setPlankCount(planks.value.length > 0 ? planks.value.length : DEMO_SAWMILL.reduce((sum, item) => sum + item.planks.length, 0));
-        }
-        if (kilns.status === 'fulfilled' && Array.isArray(kilns.value)) {
-          setKilnCount(kilns.value.length > 0 ? kilns.value.length : DEMO_DRY_KILN.length);
+          setPlankCount(planks.value.length);
+        } else {
+          setPlankCount(0);
         }
 
-        const failed = [logs, planks, kilns].find(
+        if (kilns.status === 'fulfilled' && Array.isArray(kilns.value)) {
+          setKilnCount(kilns.value.length);
+          const inOven = kilns.value.filter((k) => k.stage === 'in-drykiln');
+          const uniqueBatches = new Set(
+            inOven.map((k) => k.id_palet || k.id_log || k.id_plank)
+          );
+          setActiveKilnItems(inOven.length);
+          setActiveKilnBatches(uniqueBatches.size);
+        } else {
+          setKilnCount(0);
+          setActiveKilnItems(0);
+          setActiveKilnBatches(0);
+        }
+
+        if (customers.status === 'fulfilled' && Array.isArray(customers.value)) {
+          setTotalCustomers(customers.value.length);
+        } else {
+          setTotalCustomers(0);
+        }
+
+        const failed = [logs, sawmills, planks, kilns, customers].find(
           (result): result is PromiseRejectedResult =>
             result.status === 'rejected'
         );
@@ -90,17 +136,20 @@ export default function OperationalDashboardPage() {
               )}`
             : null
         );
-      } catch (err) {
+      })
+      .catch((err) => {
         setLoadError(
           getApiErrorMessage(
             err,
             'Gagal memuat statistik dashboard dari server.'
           )
         );
-      }
-    };
-    loadDashboardStats();
+      });
   }, []);
+
+  useEffect(() => {
+    loadDashboardStats();
+  }, [loadDashboardStats]);
 
   // Quick Entry State
   const [diameter, setDiameter] = useState<string>('');
@@ -108,7 +157,6 @@ export default function OperationalDashboardPage() {
   const [supplierSelect, setSupplierSelect] = useState<string>('__others__');
   const [customSupplier, setCustomSupplier] = useState<string>('');
   const [panjang, setPanjang] = useState<string>('');
-  const [hargaSatuan, setHargaSatuan] = useState<string>('');
   const [sortimen, setSortimen] = useState<string>('A4');
 
   useEffect(() => {
@@ -151,8 +199,7 @@ export default function OperationalDashboardPage() {
 
     const p = Number(panjang);
     const d = Number(diameter);
-    const hargaVal = hargaSatuan.trim() === '' ? 0 : Math.max(0, Number(hargaSatuan));
-    const code = `L-2026-3-A-${activities.length + 1}`;
+    const code = `L-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}`;
 
     setQuickError(null);
 
@@ -164,26 +211,21 @@ export default function OperationalDashboardPage() {
         panjang: p,
         diameter: d,
         suplier: supplier,
-        harga: hargaVal,
         stage: 'Log',
       });
 
       const newActivity: ActivityItem = {
         id: saved.id_log || code,
         sortimen: saved.sortimen || sortimen,
-        grade: 'Grade A',
+        grade: '-',
         stage: saved.stage || 'Log',
-        time: new Date().toLocaleTimeString('id-ID', {
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
+        time: saved.tanggal_masuk || toISODate(),
       };
 
-      setActivities((prev) => [newActivity, ...prev]);
+      setActivities((prev) => [newActivity, ...prev].slice(0, 6));
       setLogCount((prev) => prev + 1);
       setDiameter('');
       setPanjang('');
-      setHargaSatuan('');
       setCustomSupplier('');
       setSupplierSelect(suppliersList[0] || '__others__');
       setLoadError(null);
@@ -203,6 +245,8 @@ export default function OperationalDashboardPage() {
         <ErrorBanner
           title="Gagal memuat sebagian data dashboard"
           message={loadError}
+          onRetry={loadDashboardStats}
+          retryLabel="Muat Ulang"
         />
       )}
 
@@ -335,9 +379,13 @@ export default function OperationalDashboardPage() {
                       </td>
                       <td className="py-3 px-3 text-center">{item.sortimen}</td>
                       <td className="py-3 px-3 text-center">
-                        <span className="px-2 py-0.5 border border-green-700 text-green-800 rounded-xs text-[11px] font-semibold">
-                          {item.grade}
-                        </span>
+                        {item.grade === '-' ? (
+                          <span className="text-stone-400">-</span>
+                        ) : (
+                          <span className="px-2 py-0.5 border border-green-700 text-green-800 rounded-xs text-[11px] font-semibold">
+                            {item.grade}
+                          </span>
+                        )}
                       </td>
                       <td className="py-3 px-3 text-center text-green-700 font-medium">
                         {item.stage}
@@ -406,26 +454,11 @@ export default function OperationalDashboardPage() {
                     onChange={(e) => setSortimen(e.target.value)}
                     className="w-full h-10 px-3 bg-white border border-stone-300 rounded text-stone-800 focus:border-green-700 focus:outline-none"
                   >
+                    <option value="A5">A5</option>
                     <option value="A4">A4</option>
                     <option value="A3">A3</option>
                     <option value="A2">A2</option>
                   </select>
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label className="font-semibold text-stone-700">
-                    Harga Satuan (Rp){' '}
-                    <span className="font-normal text-stone-400">(Opsional)</span>
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    placeholder="Contoh: 1500000"
-                    value={hargaSatuan}
-                    onChange={(e) => setHargaSatuan(e.target.value)}
-                    className="w-full h-10 px-3 border border-stone-300 rounded text-stone-900 focus:border-green-700 focus:outline-none"
-                  />
                 </div>
 
                 <div className="flex flex-col gap-1">
@@ -484,30 +517,6 @@ export default function OperationalDashboardPage() {
               </div>
             )}
           </div>
-
-          {/* Stock Health */}
-          <div className="bg-white rounded-lg border border-stone-300 shadow-xs p-5 flex flex-col gap-2">
-            <h4 className="text-lg font-bold text-stone-900">Stock Health</h4>
-            <div className="flex justify-between items-center text-xs font-semibold pt-1">
-              <span className="text-stone-700">Remaining Log</span>
-              <span className="text-green-700 font-bold">
-                {logCount > 0 ? '100%' : '0%'}
-              </span>
-            </div>
-            <div className="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-green-700 rounded-full transition-all"
-                style={{ width: logCount > 0 ? '100%' : '0%' }}
-              />
-            </div>
-            <Link
-              href="/stock-reports"
-              className="inline-flex items-center gap-1 text-xs font-bold text-amber-800 hover:underline pt-2"
-            >
-              <span>See Stock</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
         </div>
       </section>
 
@@ -522,7 +531,10 @@ export default function OperationalDashboardPage() {
               Active Kilns
             </span>
             <div className="text-base font-bold text-stone-900">
-              0 <span className="text-stone-500 font-normal text-sm">/ 15</span>
+              {activeKilnBatches.toLocaleString('id-ID')}{' '}
+              <span className="text-stone-500 font-normal text-xs">
+                batch ({activeKilnItems.toLocaleString('id-ID')} papan)
+              </span>
             </div>
           </div>
         </div>

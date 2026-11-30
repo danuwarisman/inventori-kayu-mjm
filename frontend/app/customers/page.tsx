@@ -1,16 +1,16 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Search, Plus, RefreshCw, AlertCircle } from 'lucide-react';
+import { Search, Plus, RefreshCw } from 'lucide-react';
 import { CustomerItem, CustomerFormData } from '@/types/customer';
 import CustomerAnalytics from '@/components/customers/CustomerAnalytics';
 import CustomerTable from '@/components/customers/CustomerTable';
 import CustomerModal from '@/components/customers/CustomerModal';
+import ErrorBanner from '@/components/ErrorBanner';
 import { customerApi, getApiErrorMessage } from '@/lib/api';
 import useSessionUser from '@/lib/useSessionUser';
 import { can } from '@/lib/permissions';
 import { useConfirm } from '@/components/ConfirmModal';
-import { DEMO_CUSTOMERS } from '@/lib/demo-data';
 
 export default function CustomersPage() {
   // Customer dikelola Admin Lapangan; role lain hanya melihat.
@@ -22,7 +22,7 @@ export default function CustomersPage() {
   const canDelete = can(user?.role, 'customer:delete');
 
   // State data utama dari backend
-  const [customers, setCustomers] = useState<CustomerItem[]>(DEMO_CUSTOMERS);
+  const [customers, setCustomers] = useState<CustomerItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [, setIsDeleting] = useState(false);
@@ -44,8 +44,13 @@ export default function CustomersPage() {
         setError(null);
       })
       .catch((err: unknown) => {
-        setCustomers(DEMO_CUSTOMERS);
-        setError(null);
+        setCustomers([]);
+        setError(
+          getApiErrorMessage(
+            err,
+            'Terjadi kesalahan tak terduga saat mengambil data customer.'
+          )
+        );
       })
       .finally(() => {
         setIsLoading(false);
@@ -172,19 +177,12 @@ export default function CustomersPage() {
 
       {/* Banner Error Global */}
       {error && (
-        <div className="p-4 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between text-rose-700 text-xs">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-            <span>{error}</span>
-          </div>
-          <button
-            type="button"
-            onClick={handleRefresh}
-            className="underline hover:text-rose-900 font-semibold cursor-pointer"
-          >
-            Coba Lagi
-          </button>
-        </div>
+        <ErrorBanner
+          title="Gagal memuat data customer"
+          message={error}
+          onRetry={handleRefresh}
+          retryLabel="Muat Ulang"
+        />
       )}
 
       {/* Toolbar Pencarian & Registrasi Customer */}

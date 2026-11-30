@@ -12,15 +12,14 @@ import {
   ArrowRight,
   RefreshCw,
 } from 'lucide-react';
-import { purchaseApi, salesApi, logApi, sawmillApi } from '@/lib/api';
+import { ApiError, getApiErrorMessage, purchaseApi, salesApi, logApi, sawmillApi } from '@/lib/api';
 import { PurchaseOrder } from '@/types/purchase';
 import { SalesItem } from '@/types/sales';
 import { LogItem } from '@/types/log';
 import { PlankItem } from '@/types/sawmill';
-import { INITIAL_SALES } from '@/app/sales/page';
+import ErrorBanner from '@/components/ErrorBanner';
 import { exportToPdf } from '@/lib/export';
 import { formatDateID } from '@/lib/dates';
-import { DEMO_LOGS, DEMO_PURCHASES, DEMO_SAWMILL } from '@/lib/demo-data';
 
 const SALES_STORAGE_KEY = 'mjm_sales_records_v1';
 
@@ -55,22 +54,21 @@ const MONTH_LABELS = [
 ];
 
 export default function ManagerDashboardPage() {
-  const [purchases, setPurchases] = useState<PurchaseOrder[]>(DEMO_PURCHASES);
-  const [sales, setSales] = useState<SalesItem[]>(INITIAL_SALES);
-  const [logs, setLogs] = useState<LogItem[]>(DEMO_LOGS);
-  const [planks, setPlanks] = useState<PlankItem[]>(DEMO_SAWMILL.flatMap((item) => item.planks));
+  const [purchases, setPurchases] = useState<PurchaseOrder[]>([]);
+  const [sales, setSales] = useState<SalesItem[]>([]);
+  const [logs, setLogs] = useState<LogItem[]>([]);
+  const [planks, setPlanks] = useState<PlankItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const loadDashboardData = useCallback(async () => {
-    setIsLoading(true);
-
-    // Muat data penjualan lokal bila ada
-    let localSales: SalesItem[] = INITIAL_SALES;
+  const loadDashboardData = useCallback(() => {
+    // Muat data penjualan lokal bila ada (untuk modul /sales sebelum endpoint backend aktif)
+    let localSales: SalesItem[] = [];
     try {
       const saved = window.localStorage.getItem(SALES_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as SalesItem[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           localSales = parsed;
         }
       }
@@ -78,67 +76,96 @@ export default function ManagerDashboardPage() {
       // Abaikan bila localStorage tidak tersedia
     }
 
-    const [poRes, salesRes, logRes, plankRes] = await Promise.allSettled([
+    return Promise.allSettled([
       purchaseApi.list(),
       salesApi.list(),
       logApi.list(),
       sawmillApi.listPlanks(),
-    ]);
+    ])
+      .then(([poRes, salesRes, logRes, plankRes]) => {
+        if (poRes.status === 'fulfilled' && Array.isArray(poRes.value)) {
+          setPurchases(poRes.value);
+        } else {
+          setPurchases([]);
+        }
 
-    if (poRes.status === 'fulfilled' && Array.isArray(poRes.value)) {
-      setPurchases(poRes.value.length > 0 ? poRes.value : DEMO_PURCHASES);
-    }
+        if (salesRes.status === 'fulfilled' && Array.isArray(salesRes.value)) {
+          const mappedSales: SalesItem[] = salesRes.value.map((s) => {
+            const qty = (s.detailPenjualan ?? []).reduce(
+              (sum, d) => sum + (d.kuantitasTerjual || 0),
+              0
+            );
+            const total = s.totalHarga || 0;
+            const unitPrice = qty > 0 ? Math.round(total / qty) : total;
+            const status: SalesItem['status'] =
+              s.statusPenjualan === 'DISETUJUI'
+                ? 'Approved'
+                : s.statusPenjualan === 'DITOLAK' || s.statusPenjualan === 'DIBATALKAN'
+                ? 'Rejected'
+                : 'Pending';
 
-    if (
-      salesRes.status === 'fulfilled' &&
-      Array.isArray(salesRes.value) &&
-      salesRes.value.length > 0
-    ) {
-      const mappedSales: SalesItem[] = salesRes.value.map((s) => {
-        const qty = (s.detailPenjualan ?? []).reduce(
-          (sum, d) => sum + (d.kuantitasTerjual || 0),
-          0
+            return {
+              id_transaksi: `TR-${String(s.idPenjualan).padStart(4, '0')}`,
+              tanggal: s.tanggalJual
+                ? new Date(s.tanggalJual).toISOString().split('T')[0]
+                : new Date().toISOString().split('T')[0],
+              nama_customer: s.customer?.namaCustomer || 'Customer',
+              kuantitas: qty,
+              harga_satuan: unitPrice,
+              total_harga: total,
+              status,
+            };
+          });
+          setSales(mappedSales);
+        } else {
+          setSales(localSales);
+        }
+
+        if (logRes.status === 'fulfilled' && Array.isArray(logRes.value)) {
+          setLogs(logRes.value);
+        } else {
+          setLogs([]);
+        }
+
+        if (plankRes.status === 'fulfilled' && Array.isArray(plankRes.value)) {
+          setPlanks(plankRes.value);
+        } else {
+          setPlanks([]);
+        }
+
+        const failedCore = [poRes, logRes, plankRes].find(
+          (result): result is PromiseRejectedResult => result.status === 'rejected'
         );
-        const total = s.totalHarga || 0;
-        const unitPrice = qty > 0 ? Math.round(total / qty) : total;
-        const status: SalesItem['status'] =
-          s.statusPenjualan === 'DISETUJUI'
-            ? 'Approved'
-            : s.statusPenjualan === 'DITOLAK' || s.statusPenjualan === 'DIBATALKAN'
-            ? 'Rejected'
-            : 'Pending';
+        const failedSales =
+          salesRes.status === 'rejected' &&
+          !(salesRes.reason instanceof ApiError && salesRes.reason.status === 404)
+            ? salesRes
+            : null;
+        const failed = failedCore ?? failedSales;
 
-        return {
-          id_transaksi: `TR-${String(s.idPenjualan).padStart(4, '0')}`,
-          tanggal: s.tanggalJual
-            ? new Date(s.tanggalJual).toISOString().split('T')[0]
-            : new Date().toISOString().split('T')[0],
-          nama_customer: s.customer?.namaCustomer || 'Customer',
-          kuantitas: qty,
-          harga_satuan: unitPrice,
-          total_harga: total,
-          status,
-        };
+        setLoadError(
+          failed
+            ? `Sebagian data dashboard gagal dimuat. ${getApiErrorMessage(
+                failed.reason,
+                'Periksa koneksi ke backend.'
+              )}`
+            : null
+        );
+      })
+      .finally(() => {
+        setIsLoading(false);
       });
-      setSales(mappedSales);
-    } else {
-      setSales(localSales);
-    }
-
-    if (logRes.status === 'fulfilled' && Array.isArray(logRes.value)) {
-      setLogs(logRes.value.length > 0 ? logRes.value : DEMO_LOGS);
-    }
-
-    if (plankRes.status === 'fulfilled' && Array.isArray(plankRes.value)) {
-      setPlanks(plankRes.value.length > 0 ? plankRes.value : DEMO_SAWMILL.flatMap((item) => item.planks));
-    }
-
-    setIsLoading(false);
   }, []);
 
   useEffect(() => {
     loadDashboardData();
   }, [loadDashboardData]);
+
+  const handleRetryLoad = () => {
+    setIsLoading(true);
+    setLoadError(null);
+    loadDashboardData();
+  };
 
   // 1. Agregasi Finansial Riil dari Penjualan & Pembelian (PO Disetujui)
   const {
@@ -368,6 +395,15 @@ export default function ManagerDashboardPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6 max-w-[1440px] mx-auto font-sans">
+      {loadError && (
+        <ErrorBanner
+          title="Gagal memuat sebagian data dashboard manager"
+          message={loadError}
+          onRetry={handleRetryLoad}
+          retryLabel="Muat Ulang"
+        />
+      )}
+
       {/* 1. Financial Stat Cards */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Total Revenue */}
@@ -480,7 +516,7 @@ export default function ManagerDashboardPage() {
               </h3>
               <button
                 type="button"
-                onClick={loadDashboardData}
+                onClick={handleRetryLoad}
                 disabled={isLoading}
                 className="p-1 text-stone-500 hover:text-green-800 rounded cursor-pointer"
                 title="Muat ulang metrik dari database"

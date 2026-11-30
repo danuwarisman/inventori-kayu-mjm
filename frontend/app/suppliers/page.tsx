@@ -5,11 +5,11 @@ import { Search, Plus, Trash2, RefreshCw, Loader2 } from 'lucide-react';
 import { SupplierItem, SupplierFormData } from '@/types/supplier';
 import SupplierTable from '@/components/suppliers/SupplierTable';
 import SupplierModal from '@/components/suppliers/SupplierModal';
+import ErrorBanner from '@/components/ErrorBanner';
 import { getApiErrorMessage, supplierApi } from '@/lib/api';
 import useSessionUser from '@/lib/useSessionUser';
 import { can } from '@/lib/permissions';
 import { useConfirm } from '@/components/ConfirmModal';
-import { DEMO_SUPPLIERS } from '@/lib/demo-data';
 
 export default function SuppliersPage() {
   // Supplier dikelola Admin Kantor; role lain hanya melihat.
@@ -21,7 +21,7 @@ export default function SuppliersPage() {
   const canDelete = can(user?.role, 'supplier:delete');
 
   // State data utama dari backend
-  const [suppliers, setSuppliers] = useState<SupplierItem[]>(DEMO_SUPPLIERS);
+  const [suppliers, setSuppliers] = useState<SupplierItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -48,10 +48,15 @@ export default function SuppliersPage() {
         setSelectedIds([]);
         setError(null);
       })
-      .catch(() => {
-        setSuppliers(DEMO_SUPPLIERS);
+      .catch((err: unknown) => {
+        setSuppliers([]);
         setSelectedIds([]);
-        setError(null);
+        setError(
+          getApiErrorMessage(
+            err,
+            'Terjadi kesalahan tak terduga saat mengambil data supplier.'
+          )
+        );
       })
       .finally(() => {
         setIsLoading(false);
@@ -281,23 +286,12 @@ export default function SuppliersPage() {
 
       {/* Banner Error */}
       {error && (
-        <section className="p-4 bg-red-50 border border-red-200 rounded-lg flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-bold text-red-800">
-              Gagal memproses data supplier
-            </span>
-            <span className="text-xs text-red-700">{error}</span>
-          </div>
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={isLoading}
-            className="px-4 py-2 bg-red-700 hover:bg-red-800 text-white rounded text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 disabled:opacity-60"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Coba Lagi</span>
-          </button>
-        </section>
+        <ErrorBanner
+          title="Gagal memproses data supplier"
+          message={error}
+          onRetry={handleRefresh}
+          retryLabel="Muat Ulang"
+        />
       )}
 
       {/* Tabel Supplier */}

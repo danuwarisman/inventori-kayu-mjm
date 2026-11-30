@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import { FileDown, Plus, ChevronDown } from 'lucide-react';
 import { DryKilnItem } from '@/types/dry-kiln';
 import DryKilnTable from '@/components/dry-kiln/DryKilnTable';
@@ -14,7 +14,6 @@ import { useGlobalSearch } from '@/lib/useGlobalSearch';
 import { can } from '@/lib/permissions';
 import { dryKilnApi, praDryKilnApi, getApiErrorMessage } from '@/lib/api';
 import ErrorBanner from '@/components/ErrorBanner';
-import { DEMO_DRY_KILN } from '@/lib/demo-data';
 
 export default function DryKilnPage() {
   const user = useSessionUser();
@@ -23,32 +22,45 @@ export default function DryKilnPage() {
   const canCreate = can(user?.role, 'dry-kiln:create');
   const canUpdate = can(user?.role, 'dry-kiln:update');
 
-  const [items, setItems] = useState<DryKilnItem[]>(DEMO_DRY_KILN);
+  const [items, setItems] = useState<DryKilnItem[]>([]);
   const [praItems, setPraItems] = useState<DryKilnItem[]>([]);
   const [, setLoading] = useState(false);
   const [dateFilter, setDateFilter] = useState('');
   const [sortimenFilter, setSortimenFilter] = useState('All Sortimen');
   const [pageError, setPageError] = useState<string | null>(null);
 
-  const fetchDryKiln = async () => {
-    setLoading(true);
-    setPageError(null);
-    try {
-      const data = await dryKilnApi.list({ sortimen: sortimenFilter, date: dateFilter });
-      if (Array.isArray(data)) {
-        setItems(data.length > 0 ? data : DEMO_DRY_KILN);
-      }
-    } catch {
-      setItems(DEMO_DRY_KILN);
-      setPageError(null);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchDryKiln = useCallback(() => {
+    return dryKilnApi
+      .list({ sortimen: sortimenFilter, date: dateFilter })
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setItems(data);
+        }
+        setPageError(null);
+      })
+      .catch((err) => {
+        setItems([]);
+        setPageError(
+          getApiErrorMessage(
+            err,
+            'Gagal memuat data dry kiln dari server. Periksa koneksi backend.'
+          )
+        );
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, [sortimenFilter, dateFilter]);
 
   useEffect(() => {
     fetchDryKiln();
-  }, [sortimenFilter, dateFilter]);
+  }, [fetchDryKiln]);
+
+  const handleRetryLoad = () => {
+    setLoading(true);
+    setPageError(null);
+    fetchDryKiln();
+  };
 
   useEffect(() => {
     praDryKilnApi.list({ status: 'finish pra-drykiln' })
@@ -68,9 +80,9 @@ export default function DryKilnPage() {
             date: batch.tanggalSticking,
           }))
         );
-        setPraItems(mapped.length > 0 ? mapped : DEMO_DRY_KILN.filter((item) => item.stage === 'finish drykiln'));
+        setPraItems(mapped);
       })
-      .catch(() => setPraItems(DEMO_DRY_KILN.filter((item) => item.stage === 'finish drykiln')));
+      .catch(() => setPraItems([]));
   }, []);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -301,7 +313,7 @@ export default function DryKilnPage() {
         <ErrorBanner
           title="Gagal memproses data dry kiln"
           message={pageError}
-          onRetry={fetchDryKiln}
+          onRetry={handleRetryLoad}
           retryLabel="Muat Ulang"
         />
       )}

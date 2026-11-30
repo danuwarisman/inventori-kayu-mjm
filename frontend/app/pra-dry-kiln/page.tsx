@@ -3,105 +3,18 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { FileDown, Plus, ChevronDown, CheckCircle2, X, ArrowRight } from 'lucide-react';
-import { dryKilnApi } from '@/lib/api';
+import { dryKilnApi, getApiErrorMessage } from '@/lib/api';
 import { DryKilnItem, DryKilnStage } from '@/types/dry-kiln';
 import { PraDryKilnItem } from '@/types/pra-dry-kiln';
 import PlankTable from '@/components/pra-dry-kiln/PlankTable';
 import BatchModal from '@/components/pra-dry-kiln/BatchModal';
 import NewBatchModal from '@/components/pra-dry-kiln/NewBatchModal';
+import ErrorBanner from '@/components/ErrorBanner';
 import { PraDryKilnBatchFormData } from '@/types/pra-dry-kiln';
 import { toISODate, formatDateID } from '@/lib/dates';
 import { exportToPdf } from '@/lib/export';
 import useSessionUser from '@/lib/useSessionUser';
 import { can } from '@/lib/permissions';
-
-// Data contoh palet pra dry kiln aktif (Sample Data)
-const INITIAL_PRA_DRY_KILN: PraDryKilnItem[] = [
-  {
-    id_plank: 'P-2026-004-A1',
-    id_log: 'L-2026-004',
-    sortimen: 'A4',
-    panjang: 250,
-    lebar: 20,
-    tinggi: 5,
-    volume: 0.025,
-    grade: 'Grade A',
-    stage: 'pra-drykiln',
-    date: '2026-11-05',
-  },
-  {
-    id_plank: 'P-2026-004-A2',
-    id_log: 'L-2026-004',
-    sortimen: 'A4',
-    panjang: 250,
-    lebar: 18,
-    tinggi: 5,
-    volume: 0.023,
-    grade: 'Grade A',
-    stage: 'pra-drykiln',
-    date: '2026-11-05',
-  },
-  {
-    id_plank: 'P-2026-005-B1',
-    id_log: 'L-2026-005',
-    sortimen: 'A4',
-    panjang: 300,
-    lebar: 25,
-    tinggi: 5,
-    volume: 0.038,
-    grade: 'Grade A',
-    stage: 'finish pra-drykiln',
-    date: '2026-11-06',
-  },
-  {
-    id_plank: 'P-2026-006-A1',
-    id_log: 'L-2026-006',
-    sortimen: 'A3',
-    panjang: 220,
-    lebar: 15,
-    tinggi: 4,
-    volume: 0.013,
-    grade: 'Grade B',
-    stage: 'pra-drykiln',
-    date: '2026-11-06',
-  },
-  {
-    id_plank: 'P-2026-007-B1',
-    id_log: 'L-2026-007',
-    sortimen: 'A3',
-    panjang: 260,
-    lebar: 20,
-    tinggi: 4,
-    volume: 0.021,
-    grade: 'Grade B',
-    stage: 'finish pra-drykiln',
-    date: '2026-11-07',
-  },
-  {
-    id_plank: 'P-2026-008-C1',
-    id_log: 'L-2026-008',
-    sortimen: 'A2',
-    panjang: 200,
-    lebar: 15,
-    tinggi: 3,
-    volume: 0.009,
-    grade: 'Grade C',
-    stage: 'pra-drykiln',
-    date: '2026-11-07',
-  },
-  {
-    id_plank: 'P-2026-010-A1',
-    id_log: 'L-2026-010',
-    sortimen: 'A4',
-    panjang: 320,
-    lebar: 25,
-    tinggi: 6,
-    volume: 0.048,
-    grade: 'Grade A',
-    stage: 'finish pra-drykiln',
-    date: '2026-11-07',
-  },
-];
 
 export default function PraDryKilnPage() {
   // Role asli dari sesi login (Manager & Admin Kantor read-only)
@@ -111,7 +24,9 @@ export default function PraDryKilnPage() {
   const canUpdate = can(user?.role, 'pra-dry-kiln:update');
 
   // State Data Awal (Zero Dummy Data)
-  const [items, setItems] = useState<PraDryKilnItem[]>(INITIAL_PRA_DRY_KILN);
+  const [items, setItems] = useState<PraDryKilnItem[]>([]);
+  const [pageError, setPageError] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [transferSuccess, setTransferSuccess] = useState<string | null>(null);
 
   // Filter States
@@ -151,24 +66,30 @@ export default function PraDryKilnPage() {
           };
         });
 
-        if (
-          mapped.length > 0 ||
-          dateFilter ||
-          sortimenFilter !== 'All Sortimen'
-        ) {
-          setItems(mapped);
-        } else {
-          setItems(INITIAL_PRA_DRY_KILN);
-        }
+        setItems(mapped);
+        setPageError(null);
       })
-      .catch(() => {
-        // Jika backend belum aktif / mode demo, pertahankan data state lokal.
+      .catch((err) => {
+        if (!cancelled) {
+          setItems([]);
+          setPageError(
+            getApiErrorMessage(
+              err,
+              'Gagal memuat data pra dry-kiln dari server. Periksa koneksi backend.'
+            )
+          );
+        }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [sortimenFilter, dateFilter]);
+  }, [sortimenFilter, dateFilter, refreshKey]);
+
+  const handleRetryLoad = () => {
+    setPageError(null);
+    setRefreshKey((key) => key + 1);
+  };
 
   // Volume Calculation: T(cm) * W(cm) * L(cm) / 1.000.000 (m³)
   const calculateVolume = (t: number, w: number, l: number): number => {
@@ -195,6 +116,7 @@ export default function PraDryKilnPage() {
   const handleSendToOven = async (item: PraDryKilnItem) => {
     if (!canUpdate) return;
     setTransferSuccess(null);
+    setPageError(null);
 
     try {
       if (item.idOven) {
@@ -215,7 +137,13 @@ export default function PraDryKilnPage() {
         date: toISODate(),
       });
     } catch (err) {
-      console.warn('Gagal menyimpan langsung ke API dry-kiln, menggunakan fallback state lokal:', err);
+      setPageError(
+        `Gagal mengirim ${item.id_plank} ke Oven Dry-Kiln. ${getApiErrorMessage(
+          err,
+          'Periksa koneksi backend dan coba lagi.'
+        )}`
+      );
+      return;
     }
 
     setItems((prev) =>
@@ -279,8 +207,13 @@ export default function PraDryKilnPage() {
           ...prev,
         ]);
       } catch (err) {
-        console.warn('Gagal menyimpan batch pra dry-kiln ke API, menggunakan state lokal:', err);
-        setItems((prev) => [newItem, ...prev]);
+        setPageError(
+          `Gagal menyimpan data pra dry-kiln ${newItem.id_plank} ke server. ${getApiErrorMessage(
+            err,
+            'Silakan coba lagi.'
+          )}`
+        );
+        return;
       }
     } else if (modalMode === 'edit' && selectedItem) {
       const updatedItem: PraDryKilnItem = {
@@ -311,15 +244,13 @@ export default function PraDryKilnPage() {
           )
         );
       } catch (err) {
-        console.warn('Gagal memperbarui batch pra dry-kiln di API, menggunakan state lokal:', err);
-        setItems((prev) =>
-          prev.map((item) =>
-            item.id_plank === selectedItem.id_plank &&
-            item.idOven === selectedItem.idOven
-              ? updatedItem
-              : item
-          )
+        setPageError(
+          `Gagal memperbarui data pra dry-kiln ${selectedItem.id_plank} di server. ${getApiErrorMessage(
+            err,
+            'Silakan coba lagi.'
+          )}`
         );
+        return;
       }
     }
   };
@@ -456,6 +387,15 @@ export default function PraDryKilnPage() {
             </button>
           </div>
         </div>
+      )}
+
+      {pageError && (
+        <ErrorBanner
+          title="Gagal memproses data pra dry-kiln"
+          message={pageError}
+          onRetry={handleRetryLoad}
+          retryLabel="Muat Ulang"
+        />
       )}
 
       {/* Main Table Component */}

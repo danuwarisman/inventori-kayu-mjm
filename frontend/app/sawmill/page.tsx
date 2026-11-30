@@ -25,7 +25,6 @@ import FormError from '@/components/FormError';
 import ErrorBanner from '@/components/ErrorBanner';
 import Pagination from '@/components/Pagination';
 import { useConfirm } from '@/components/ConfirmModal';
-import { DEMO_LOGS, DEMO_SAWMILL } from '@/lib/demo-data';
 import {
   firstError,
   maxLength,
@@ -51,7 +50,7 @@ export default function DataSawmillPage() {
   const canManagePlanks = canCreatePlank || canUpdatePlank || canDeletePlank;
 
   // State data utama
-  const [sawmillItems, setSawmillItems] = useState<SawmillItem[]>(DEMO_SAWMILL);
+  const [sawmillItems, setSawmillItems] = useState<SawmillItem[]>([]);
 
   // State Filter
   const [dateFilter, setDateFilter] = useState('');
@@ -67,14 +66,19 @@ export default function DataSawmillPage() {
       .list({ sortimen: sortimenFilter })
       .then((data) => {
         if (!cancelled && Array.isArray(data)) {
-          setSawmillItems(data.length > 0 ? data : DEMO_SAWMILL);
+          setSawmillItems(data);
           setPageError(null);
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (!cancelled) {
-          setSawmillItems(DEMO_SAWMILL);
-          setPageError(null);
+          setSawmillItems([]);
+          setPageError(
+            getApiErrorMessage(
+              err,
+              'Gagal memuat data sawmill dari server. Periksa koneksi backend.'
+            )
+          );
         }
       });
 
@@ -85,7 +89,11 @@ export default function DataSawmillPage() {
           setAvailableLogs(data.filter((l) => l.stage === 'Log' || l.statusLog === 'Log'));
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) {
+          setAvailableLogs([]);
+        }
+      });
 
     return () => {
       cancelled = true;
@@ -93,6 +101,7 @@ export default function DataSawmillPage() {
   }, [sortimenFilter, refreshKey]);
 
   const handleRetryLoad = () => {
+    setPageError(null);
     setRefreshKey((key) => key + 1);
   };
 
