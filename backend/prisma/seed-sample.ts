@@ -149,6 +149,7 @@ async function main() {
       source: dataset.metadata.source,
       supplier: dataset.metadata.supplier.namaSupplier,
       batches: dataset.batches.length,
+      kavlings: dataset.batches.map((b) => b.kodeKavling),
       logs: logCodes.size,
       unsawnLogs,
       sawmills: sawnLogs.size,
@@ -170,8 +171,11 @@ async function main() {
   const prisma = new PrismaClient({ adapter });
 
   try {
+    const sampleKavlingCodes = Array.from(
+      new Set(dataset.batches.map((b) => b.kodeKavling)),
+    );
     const samplePrefixes = Array.from(
-      new Set(dataset.batches.map((b) => `${b.kodeKavling}.`)),
+      new Set(sampleKavlingCodes.map((kode) => `${kode}.`)),
     );
     const existingSampleLogs = await prisma.stokLog.findMany({
       where: {
@@ -272,7 +276,47 @@ async function main() {
           await tx.stokLog.deleteMany({
             where: { idLog: { in: logIds } },
           });
+          await tx.kavling.deleteMany({
+            where: {
+              kodeKavling: { in: sampleKavlingCodes },
+              stokLogs: { none: {} },
+            },
+          });
         }
+
+        const existingKavlings = await tx.kavling.findMany({
+          where: { kodeKavling: { in: sampleKavlingCodes } },
+          select: { idKavling: true, kodeKavling: true, deletedAt: true },
+        });
+        const existingKavlingByKode = new Map(
+          existingKavlings.map((k) => [k.kodeKavling, k]),
+        );
+
+        const missingKavlings = sampleKavlingCodes
+          .filter((kode) => !existingKavlingByKode.has(kode))
+          .map((kodeKavling) => ({ kodeKavling }));
+
+        if (missingKavlings.length > 0) {
+          await tx.kavling.createMany({ data: missingKavlings });
+        }
+
+        const restoredIds = existingKavlings
+          .filter((k) => k.deletedAt !== null)
+          .map((k) => k.idKavling);
+        if (restoredIds.length > 0) {
+          await tx.kavling.updateMany({
+            where: { idKavling: { in: restoredIds } },
+            data: { deletedAt: null },
+          });
+        }
+
+        const kavlings = await tx.kavling.findMany({
+          where: { kodeKavling: { in: sampleKavlingCodes } },
+          select: { idKavling: true, kodeKavling: true },
+        });
+        const kavlingIdByKode = new Map(
+          kavlings.map((k) => [k.kodeKavling, k.idKavling]),
+        );
 
         const existingSupplier = await tx.supplier.findFirst({
           where: {
@@ -286,8 +330,13 @@ async function main() {
             data: dataset.metadata.supplier,
           }));
 
-        const allLogPayloads = dataset.batches.flatMap((batch) =>
-          batch.logs.map((log) => ({
+        const allLogPayloads = dataset.batches.flatMap((batch) => {
+          const idKavling = kavlingIdByKode.get(batch.kodeKavling);
+          if (!idKavling) {
+            throw new Error(`Kavling ${batch.kodeKavling} gagal disiapkan.`);
+          }
+          return batch.logs.map((log) => ({
+            idKavling,
             kodeLog: log.kodeLog,
             asalSortimen: log.asalSortimen,
             panjang: log.panjang,
@@ -298,8 +347,8 @@ async function main() {
             suplier: supplier.namaSupplier,
             harga: 0,
             tanggalMasuk: new Date(log.tanggalMasuk),
-          })),
-        );
+          }));
+        });
 
         await tx.stokLog.createMany({ data: allLogPayloads });
 
@@ -468,6 +517,7 @@ async function main() {
 
         return {
           supplier: supplier.namaSupplier,
+          kavlings: kavlings.length,
           logs: allLogPayloads.length,
           sawmills: sawmillPayloads.length,
           planks: allPlankPayloads.length,
