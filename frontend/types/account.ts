@@ -1,4 +1,4 @@
-export type AccountDivision = 'Admin' | 'Manager' | 'Admin Lapangan' | 'Admin Kantor';
+export type AccountDivision = 'Admin' | 'Manager';
 
 export interface AccountItem {
   idUser?: number;

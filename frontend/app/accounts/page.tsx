@@ -34,8 +34,6 @@ function mapRoleToDivision(roleRaw?: AccountUser['role']): AccountDivision {
       : '';
   const upper = roleStr.toUpperCase();
   if (upper.includes('MANAGER')) return 'Manager';
-  if (upper.includes('LAPANGAN')) return 'Admin Lapangan';
-  if (upper.includes('KANTOR')) return 'Admin Kantor';
   return 'Admin';
 }
 
@@ -44,8 +42,7 @@ function mapDivisionToBackendRole(divisi: AccountDivision): {
   roleId: number;
 } {
   if (divisi === 'Manager') return { role: 'MANAGER', roleId: 1 };
-  if (divisi === 'Admin Lapangan') return { role: 'ADMIN_LAPANGAN', roleId: 3 };
-  return { role: 'ADMIN_KANTOR', roleId: 2 };
+  return { role: 'ADMIN', roleId: 2 };
 }
 
 function mapBackendUserToAccount(user: AccountUser, idx: number): AccountItem {
@@ -417,7 +414,7 @@ export default function AccountsPage() {
             Belum ada akun pengguna yang sesuai filter
           </p>
           <p className="text-xs text-stone-400 max-w-sm">
-            Gunakan tombol &quot;+ New Account&quot; di atas untuk mendaftarkan akun staf Admin Lapangan, Admin Kantor, maupun Manajer.
+            Gunakan tombol &quot;+ New Account&quot; di atas untuk mendaftarkan akun staf Admin maupun Manager.
           </p>
         </div>
       ) : (

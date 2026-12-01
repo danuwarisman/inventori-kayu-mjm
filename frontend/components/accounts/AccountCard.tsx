@@ -158,8 +158,6 @@ export default function AccountCard({
               className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
                 account.divisi === 'Manager'
                   ? 'bg-purple-100 text-purple-800'
-                  : account.divisi === 'Admin Kantor'
-                  ? 'bg-blue-100 text-blue-800'
                   : 'bg-lime-100 text-green-800'
               }`}
             >

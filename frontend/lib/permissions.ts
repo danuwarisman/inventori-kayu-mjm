@@ -50,8 +50,6 @@ const ROLE_PERMISSIONS: Record<AppRole, ReadonlySet<Permission>> = {
   manager: new Set<Permission>([
     'purchase:approve',
     'purchase:reject',
-    'sales:approve',
-    'sales:reject',
     'account:create',
     'account:update',
     'settings:manage-data',

@@ -237,8 +237,7 @@ export default function AccountModal({
                 }
                 className="w-full h-10 pl-3 pr-8 bg-white border border-stone-300 rounded text-green-700 font-semibold appearance-none focus:outline-none focus:border-green-700 cursor-pointer"
               >
-                <option value="Admin Lapangan">Admin Lapangan</option>
-                <option value="Admin Kantor">Admin Kantor</option>
+                <option value="Admin">Admin</option>
                 <option value="Manager">Manager</option>
               </select>
               <ChevronDown className="w-4 h-4 text-stone-500 absolute right-2.5 top-3 pointer-events-none" />
