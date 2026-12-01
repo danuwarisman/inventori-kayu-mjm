@@ -5,6 +5,7 @@ import { X, ChevronDown, Check, Plus } from 'lucide-react';
 import {
   PraDryKilnItem,
   PraDryKilnFormData,
+  PraDryKilnBatch,
   PlankGrade,
   PraDryKilnStage,
 } from '@/types/pra-dry-kiln';
@@ -27,6 +28,7 @@ interface BatchModalProps {
   mode: 'input' | 'edit';
   nextBatchIndex: number;
   availableItems?: PraDryKilnItem[];
+  selectedBatch?: PraDryKilnBatch | null;
 }
 
 interface SelectOption {
@@ -213,6 +215,7 @@ function BatchModalContent({
   mode,
   nextBatchIndex,
   availableItems = [],
+  selectedBatch = null,
 }: BatchModalProps) {
   const currentYear = new Date().getFullYear();
   const defaultLogId = `L-${currentYear}-3-A-${nextBatchIndex}`;
@@ -311,17 +314,51 @@ function BatchModalContent({
     };
   }, [mode, defaultLogId, defaultPlankId]);
 
+  // Filter planks based on selected batch's grade and dimension ranges
+  const getFilteredPlanks = () => {
+    let filtered = [...planks];
+    
+    // If we have a selected batch, filter by its specs
+    if (selectedBatch) {
+      // Filter by grade - must match exactly
+      filtered = filtered.filter((p) => p.grade === selectedBatch.grade);
+      
+      // Filter by thickness (ketebalan/tinggi) range
+      filtered = filtered.filter(
+        (p) => p.tinggi >= selectedBatch.ketebalanMin && p.tinggi <= selectedBatch.ketebalanMax
+      );
+      
+      // Filter by length (panjang) range
+      filtered = filtered.filter(
+        (p) => p.panjang >= selectedBatch.panjangMin && p.panjang <= selectedBatch.panjangMax
+      );
+      
+      // Filter by width (lebar) range
+      filtered = filtered.filter(
+        (p) => p.lebar >= selectedBatch.lebarMin && p.lebar <= selectedBatch.lebarMax
+      );
+    }
+    
+    // Also exclude planks that are already in a palet (stage !== 'Sawmill' or similar)
+    // Filter out planks that already have stage indicating they're in a palet
+    filtered = filtered.filter((p) => p.stage === 'finish Sawmill' || p.stage === 'Sawmill');
+    
+    return filtered;
+  };
+
+  const filteredPlanks = getFilteredPlanks();
+
   const logIds = Array.from(
     new Set(
       [
-        ...planks.map((p) => p.id_log),
+        ...filteredPlanks.map((p) => p.id_log),
         initialData?.id_log,
         formData.id_log,
       ].filter((v): v is string => Boolean(v && v.trim()))
     )
   );
-
-  const matchingPlanks = planks.filter((p) => p.id_log === formData.id_log);
+  
+  const matchingPlanks = filteredPlanks.filter((p) => p.id_log === formData.id_log);
   const plankIds = Array.from(
     new Set(
       [
@@ -332,7 +369,7 @@ function BatchModalContent({
     )
   );
 
-  const selectedPlank = planks.find((p) => p.id_plank === formData.id_plank);
+  const selectedPlank = filteredPlanks.find((p) => p.id_plank === formData.id_plank);
   const dimensionOptions = Array.from(new Map(
     matchingPlanks.map((p) => [`${p.panjang}-${p.lebar}-${p.tinggi}`, p])
   ).values());
@@ -348,7 +385,7 @@ function BatchModalContent({
   });
 
   const plankSelectOptions: SelectOption[] = plankIds.map((id) => {
-    const match = planks.find((p) => p.id_plank === id);
+    const match = filteredPlanks.find((p) => p.id_plank === id);
     const dims =
       match?.panjang && match?.lebar && match?.tinggi
         ? ` · ${match.panjang}×${match.lebar}×${match.tinggi} cm`
@@ -367,7 +404,7 @@ function BatchModalContent({
 
   const handleLogChange = (newLogId: string) => {
     const matchedLog = logs.find((l) => l.id_log === newLogId);
-    const matchingPlank = planks.find((p) => p.id_log === newLogId);
+    const matchingPlank = filteredPlanks.find((p) => p.id_log === newLogId);
     updateForm({
       id_log: newLogId,
       ...(matchingPlank
@@ -387,7 +424,7 @@ function BatchModalContent({
   };
 
   const handlePlankChange = (newPlankId: string) => {
-    const matchedPlank = planks.find((p) => p.id_plank === newPlankId);
+    const matchedPlank = filteredPlanks.find((p) => p.id_plank === newPlankId);
     updateForm({
       id_plank: newPlankId,
       ...(matchedPlank
@@ -470,6 +507,19 @@ function BatchModalContent({
             <X className="w-4 h-4" />
           </button>
         </div>
+
+        {selectedBatch && mode === 'input' && (
+          <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-xs">
+            <p className="font-semibold text-green-800 mb-1">Filter Palet Aktif: {selectedBatch.kodePalet || `PAL-${selectedBatch.idPalet}`}</p>
+            <div className="grid grid-cols-3 gap-2 text-[11px] text-green-700">
+              <span>Grade: <span className="font-mono">{selectedBatch.grade}</span></span>
+              <span>Tebal: <span className="font-mono">{selectedBatch.ketebalanMin}–{selectedBatch.ketebalanMax} cm</span></span>
+              <span>Panjang: <span className="font-mono">{selectedBatch.panjangMin}–{selectedBatch.panjangMax} cm</span></span>
+              <span>Lebar: <span className="font-mono">{selectedBatch.lebarMin}–{selectedBatch.lebarMax} cm</span></span>
+              <span className="col-span-3 text-stone-500">Hanya plank yang sesuai grade & rentang dimensi yang ditampilkan.</span>
+            </div>
+          </div>
+        )}
 
         <form
           onSubmit={handleSubmit}

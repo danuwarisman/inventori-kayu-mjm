@@ -193,7 +193,7 @@ Sebelum masuk ke daftar revisi per layer, berikut temuan sinkronisasi paling kru
 ## 4. Infrastruktur, Kompatibilitas, & Persiapan Serah Terima
 
 1. **Hosting & Domain:**
-   * Saat ini sistem sudah terpasang permanen di **`https://mjmtest.waristale.web.id`** (Cloudflare Named Tunnel `systemd` di server `100.90.129.102`, aktif 24 jam).
+   * Saat ini sistem sudah terpasang permanen di **`https://mjmtest.waristale.web.id`** (Cloudflare Named Tunnel `systemd` di server produksi, aktif 24 jam).
    * Untuk keputusan jangka panjang dengan pihak PT (karena pabrik di Sragen tidak punya tim IT dan ingin opsi lokal atau hosting murah): siapkan dokumen perbandingan plus-minus antara **hosting cloud berbayar (domain PT sendiri)** vs **instalasi Docker lokal di PC pabrik** beserta audit spesifikasi PC & browser di pabrik (mengingat PC pabrik kemungkinan memakai Windows/browser versi lama).
 2. **Audit Kompatibilitas Browser PC Pabrik:**
    * Hindari fitur CSS/JS yang terlalu baru bila PC pabrik masih memakai browser versi lama (lakukan uji tampilan di Chrome/Edge versi standar saat QA 3 Desember).

@@ -117,9 +117,7 @@ Modul Pembelian mengelola *Purchase Order* (PO) dari supplier dengan alur rampin
 2. **Backend:** Jalankan `cd backend && npm run start:dev` (API di `http://localhost:3001`).
 
 ### Akses Deployment (Server & Remote)
-* **Akses Publik (Bisa dibuka siapa saja dari HP / Laptop):**
-  Buka tautan Cloudflare Tunnel:
-  `https://conjunction-within-queens-bag.trycloudflare.com`
-* **Akses Jaringan Tailscale:**
-  Buka domain internal:
-  `https://desktop-b4ll9vs.tail29d035.ts.net/`
+* **Akses Publik Permanen (Domain Resmi + Cloudflare Named Tunnel di Server):**
+  Buka tautan utama:
+  `https://mjmtest.waristale.web.id`
+* Akses ini bisa dibuka dari HP, laptop, maupun PC pabrik tanpa perlu memasang aplikasi tambahan.

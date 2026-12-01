@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { FileDown, Plus, ChevronDown, CheckCircle2, X, ArrowRight } from 'lucide-react';
-import { dryKilnApi, getApiErrorMessage } from '@/lib/api';
-import { DryKilnItem, DryKilnStage } from '@/types/dry-kiln';
-import { PraDryKilnItem } from '@/types/pra-dry-kiln';
+import { praDryKilnApi, getApiErrorMessage } from '@/lib/api';
+import { PraDryKilnItem, PraDryKilnBatch, PraDryKilnStage } from '@/types/pra-dry-kiln';
 import PlankTable from '@/components/pra-dry-kiln/PlankTable';
 import BatchModal from '@/components/pra-dry-kiln/BatchModal';
 import NewBatchModal from '@/components/pra-dry-kiln/NewBatchModal';
@@ -23,7 +22,8 @@ export default function PraDryKilnPage() {
   const canCreate = can(user?.role, 'pra-dry-kiln:create');
   const canUpdate = can(user?.role, 'pra-dry-kiln:update');
 
-  // State Data Awal (Zero Dummy Data)
+  // State Data - now using backend API
+  const [batches, setBatches] = useState<PraDryKilnBatch[]>([]);
   const [items, setItems] = useState<PraDryKilnItem[]>([]);
   const [pageError, setPageError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -38,53 +38,48 @@ export default function PraDryKilnPage() {
   const [isNewBatchOpen, setIsNewBatchOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'input' | 'edit'>('input');
   const [selectedItem, setSelectedItem] = useState<PraDryKilnItem | null>(null);
+  const [selectedBatch, setSelectedBatch] = useState<PraDryKilnBatch | null>(null);
+
+  // Fetch batches from backend API
+  const fetchBatches = useCallback(async () => {
+    try {
+      const data = await praDryKilnApi.list({ status: sortimenFilter });
+      if (Array.isArray(data)) {
+        setBatches(data);
+        // Flatten planks from all batches for display
+        const flattenedItems: PraDryKilnItem[] = data.flatMap((batch) =>
+          batch.planks.map((plank) => ({
+            idOven: batch.idPalet,
+            id_plank: plank.kodePlank || `P-${plank.idPlank}`,
+            id_log: plank.kodeLog || `L-${batch.idPalet}`,
+            sortimen: plank.kodeLog ? plank.kodeLog.split('.')[0] : 'A4',
+            panjang: Number(plank.panjang || 0),
+            lebar: Number(plank.lebar || 0),
+            tinggi: Number(plank.tinggi || 0),
+            volume: Number(plank.volumePlank || 0),
+            grade: plank.gradePapan as PraDryKilnItem['grade'],
+            stage: (plank.stage || 'pra-drykiln') as PraDryKilnStage,
+            date: batch.tanggalSticking,
+          }))
+        );
+        setItems(flattenedItems);
+        setPageError(null);
+      }
+    } catch (err) {
+      setBatches([]);
+      setItems([]);
+      setPageError(
+        getApiErrorMessage(
+          err,
+          'Gagal memuat data pra dry-kiln dari server. Periksa koneksi backend.'
+        )
+      );
+    }
+  }, [sortimenFilter, refreshKey]);
 
   useEffect(() => {
-    let cancelled = false;
-
-    dryKilnApi
-      .list({ stage: 'pra', sortimen: sortimenFilter, date: dateFilter })
-      .then((data) => {
-        if (cancelled || !Array.isArray(data)) return;
-        const mapped: PraDryKilnItem[] = data.map((item) => {
-          const rawStage: string = item.stage;
-          return {
-            idOven: item.idOven,
-            id_plank: item.id_plank,
-            id_log: item.id_log,
-            sortimen: item.sortimen,
-            panjang: item.panjang,
-            lebar: item.lebar,
-            tinggi: item.tinggi,
-            volume: item.volume,
-            grade: item.grade,
-            stage:
-              rawStage === 'finish pra-drykiln'
-                ? 'finish pra-drykiln'
-                : 'pra-drykiln',
-            date: item.date,
-          };
-        });
-
-        setItems(mapped);
-        setPageError(null);
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setItems([]);
-          setPageError(
-            getApiErrorMessage(
-              err,
-              'Gagal memuat data pra dry-kiln dari server. Periksa koneksi backend.'
-            )
-          );
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [sortimenFilter, dateFilter, refreshKey]);
+    fetchBatches();
+  }, [fetchBatches]);
 
   const handleRetryLoad = () => {
     setPageError(null);
@@ -102,9 +97,44 @@ export default function PraDryKilnPage() {
     setIsModalOpen(true);
   };
 
-  const handleNewBatchSubmit = (data: PraDryKilnBatchFormData) => {
+  const handleNewBatchSubmit = async (data: PraDryKilnBatchFormData) => {
     setIsNewBatchOpen(false);
-    setTransferSuccess(`Batch ${data.id_palet} berhasil disiapkan dengan range ${data.ketebalan_min}-${data.ketebalan_max} cm, ${data.panjang_min}-${data.panjang_max} cm, ${data.lebar_min}-${data.lebar_max} cm (${data.grade}).`);
+    setPageError(null);
+    
+    try {
+      // Create palet in backend with the specified dimension ranges
+      const payload = {
+        tanggalSticking: toISODate(),
+        statusPalet: 'pra-drykiln',
+        idPlanks: [], // Empty initially, planks will be added later
+      };
+      
+      // The backend expects grade, ketebalanMin/Max, panjangMin/Max, lebarMin/Max
+      // We need to include these in the create payload
+      const createPayload = {
+        ...payload,
+        grade: data.grade,
+        ketebalanMin: data.ketebalan_min,
+        ketebalanMax: data.ketebalan_max,
+        panjangMin: data.panjang_min,
+        panjangMax: data.panjang_max,
+        lebarMin: data.lebar_min,
+        lebarMax: data.lebar_max,
+      };
+      
+      const newBatch = await praDryKilnApi.create(createPayload as any);
+      
+      // Refresh the list
+      setRefreshKey((key) => key + 1);
+      setTransferSuccess(`Batch ${data.id_palet} berhasil dibuat dengan range ${data.ketebalan_min}-${data.ketebalan_max} cm, ${data.panjang_min}-${data.panjang_max} cm, ${data.lebar_min}-${data.lebar_max} cm (${data.grade}).`);
+    } catch (err) {
+      setPageError(
+        `Gagal membuat batch pra dry-kiln. ${getApiErrorMessage(
+          err,
+          'Silakan coba lagi.'
+        )}`
+      );
+    }
   };
 
   const handleOpenEdit = (item: PraDryKilnItem) => {
@@ -119,23 +149,18 @@ export default function PraDryKilnPage() {
     setPageError(null);
 
     try {
-      if (item.idOven) {
-        await dryKilnApi.update(item.idOven, {
-          stage: 'finish pra-drykiln' as DryKilnStage,
-        });
+      // Find the batch this item belongs to
+      const batch = batches.find(b => b.idPalet === item.idOven);
+      if (!batch) {
+        throw new Error('Batch tidak ditemukan');
       }
-      await dryKilnApi.create({
-        id_plank: item.id_plank,
-        id_log: item.id_log,
-        sortimen: item.sortimen,
-        panjang: item.panjang,
-        lebar: item.lebar,
-        tinggi: item.tinggi,
-        volume: item.volume,
-        grade: item.grade,
-        stage: 'in-drykiln',
-        date: toISODate(),
-      });
+      
+      // Update the palet status to finish pra-drykiln
+      await praDryKilnApi.update(batch.idPalet, { statusPalet: 'finish pra-drykiln' });
+      
+      // Create dry kiln entry with idPalet
+      await praDryKilnApi.addPlank(batch.idPalet, Number(item.id_plank));
+      
     } catch (err) {
       setPageError(
         `Gagal mengirim ${item.id_plank} ke Oven Dry-Kiln. ${getApiErrorMessage(
@@ -157,19 +182,6 @@ export default function PraDryKilnPage() {
       `Palet / Papan ${item.id_plank} (${item.sortimen} - ${item.volume.toFixed(3)} m³) berhasil dikirim ke antrean Oven Dry-Kiln.`
     );
   };
-
-  const toDryKilnPayload = (item: PraDryKilnItem): Partial<DryKilnItem> => ({
-    id_plank: item.id_plank,
-    id_log: item.id_log,
-    sortimen: item.sortimen,
-    grade: item.grade,
-    panjang: item.panjang,
-    lebar: item.lebar,
-    tinggi: item.tinggi,
-    volume: item.volume,
-    stage: item.stage as unknown as DryKilnStage,
-    date: item.date,
-  });
 
   const resolvePraStage = (
     rawStage: string | undefined,
@@ -193,19 +205,11 @@ export default function PraDryKilnPage() {
         date: toISODate(),
       };
       try {
-        const saved = await dryKilnApi.create(toDryKilnPayload(newItem));
-        setItems((prev) => [
-          {
-            ...newItem,
-            idOven: saved.idOven,
-            id_plank: saved.id_plank || newItem.id_plank,
-            id_log: saved.id_log || newItem.id_log,
-            volume: saved.volume ?? vol,
-            date: saved.date || newItem.date,
-            stage: resolvePraStage(saved.stage, data.stage),
-          },
-          ...prev,
-        ]);
+        // For adding individual planks, we need to add to an existing palet
+        if (selectedBatch) {
+          await praDryKilnApi.addPlank(selectedBatch.idPalet, Number(data.id_plank));
+          setRefreshKey((key) => key + 1);
+        }
       } catch (err) {
         setPageError(
           `Gagal menyimpan data pra dry-kiln ${newItem.id_plank} ke server. ${getApiErrorMessage(
@@ -216,42 +220,9 @@ export default function PraDryKilnPage() {
         return;
       }
     } else if (modalMode === 'edit' && selectedItem) {
-      const updatedItem: PraDryKilnItem = {
-        ...selectedItem,
-        ...data,
-        volume: vol,
-      };
-      try {
-        const saved = selectedItem.idOven
-          ? await dryKilnApi.update(selectedItem.idOven, toDryKilnPayload(updatedItem))
-          : await dryKilnApi.create({
-              ...toDryKilnPayload(updatedItem),
-              date: selectedItem.date || toISODate(),
-            });
-
-        setItems((prev) =>
-          prev.map((item) =>
-            item.id_plank === selectedItem.id_plank &&
-            item.idOven === selectedItem.idOven
-              ? {
-                  ...updatedItem,
-                  idOven: saved.idOven ?? selectedItem.idOven,
-                  volume: saved.volume ?? vol,
-                  date: saved.date || updatedItem.date,
-                  stage: resolvePraStage(saved.stage, data.stage),
-                }
-              : item
-          )
-        );
-      } catch (err) {
-        setPageError(
-          `Gagal memperbarui data pra dry-kiln ${selectedItem.id_plank} di server. ${getApiErrorMessage(
-            err,
-            'Silakan coba lagi.'
-          )}`
-        );
-        return;
-      }
+      // Edit is handled by updating the palet/plank in backend
+      // For now, just refresh
+      setRefreshKey((key) => key + 1);
     }
   };
 
@@ -330,6 +301,7 @@ export default function PraDryKilnPage() {
                 className="appearance-none pr-8 pl-3 py-1.5 text-xs text-green-700 font-medium bg-white rounded border border-stone-300 focus:outline-none focus:border-green-700 cursor-pointer"
               >
                 <option value="All Sortimen">All Sortimen</option>
+                <option value="A5">A5</option>
                 <option value="A4">A4</option>
                 <option value="A3">A3</option>
                 <option value="A2">A2</option>
@@ -353,7 +325,10 @@ export default function PraDryKilnPage() {
           {canCreate && (
             <button
               type="button"
-              onClick={() => setIsNewBatchOpen(true)}
+              onClick={() => {
+                setSelectedBatch(null);
+                setIsNewBatchOpen(true);
+              }}
               className="px-4 py-2 bg-green-700 hover:bg-green-800 rounded text-xs font-bold text-white flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -406,10 +381,16 @@ export default function PraDryKilnPage() {
         canEdit={canUpdate}
         onEdit={handleOpenEdit}
         onSendToOven={handleSendToOven}
-        onAddPlank={canCreate ? handleOpenInput : undefined}
+        onAddPlank={canCreate ? (item) => {
+          const batch = batches.find(b => b.idPalet === item.idOven);
+          if (batch) {
+            setSelectedBatch(batch);
+            handleOpenInput(item);
+          }
+        } : undefined}
       />
 
-      {/* New Batch hanya metadata palet; Input Plank tetap memakai modal lama. */}
+      {/* New Batch - creates a new palet in backend */}
       <NewBatchModal
         isOpen={isNewBatchOpen}
         onClose={() => setIsNewBatchOpen(false)}
@@ -425,6 +406,7 @@ export default function PraDryKilnPage() {
         mode={modalMode}
         nextBatchIndex={items.length + 1}
         availableItems={items}
+        selectedBatch={selectedBatch}
       />
     </div>
   );

@@ -62,7 +62,7 @@ import { clearSession, getAccessToken, getCurrentUserId } from '@/lib/session';
  *
  * Default `/api-proxy` = same-origin lewat rewrite Next.js (lihat
  * next.config.ts), sehingga aplikasi tetap jalan di host/port apa pun
- * (Tailscale, tunnel, localhost). Bisa dioverride lewat NEXT_PUBLIC_API_URL
+ * (domain publik, tunnel, localhost). Bisa dioverride lewat NEXT_PUBLIC_API_URL
  * saat build bila ingin menembak backend secara langsung.
  */
 export const API_BASE_URL =

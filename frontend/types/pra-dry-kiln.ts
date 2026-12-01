@@ -47,6 +47,14 @@ export interface PraDryKilnCreatePayload {
   tanggalSticking: string;
   statusPalet: string;
   idPlanks: number[];
+  // Specifikasi palet untuk validasi plank
+  grade: PlankGrade;
+  ketebalanMin: number;
+  ketebalanMax: number;
+  panjangMin: number;
+  panjangMax: number;
+  lebarMin: number;
+  lebarMax: number;
 }
 
 /** Body UpdatePraDryKilnDto. */
@@ -72,7 +80,15 @@ export interface PraDryKilnPlank {
 /** Respons GET /pra-dry-kiln. */
 export interface PraDryKilnBatch {
   idPalet: number;
+  kodePalet?: string;
   tanggalSticking: string;
   statusPalet: string;
+  grade: PlankGrade;
+  ketebalanMin: number;
+  ketebalanMax: number;
+  panjangMin: number;
+  panjangMax: number;
+  lebarMin: number;
+  lebarMax: number;
   planks: PraDryKilnPlank[];
 }

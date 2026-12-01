@@ -4,8 +4,8 @@ Dokumentasi ini menjelaskan kondisi **frontend** aplikasi inventori kayu PT. Mar
 
 - **Scope:** hanya folder `frontend/`
 - **Backend:** NestJS di folder `backend/` (tidak diubah oleh dokumentasi ini)
-- **Terakhir diperbarui:** 1 Desember 2026
-- **Sinkronisasi & pembaruan terakhir yang didokumentasikan:** Penyederhanaan RBAC 2 role (`admin` & `manager`), integrasi live *Total Customers* & *Active Kilns* di `/dashboard`, otomatisasi produksi Log $\rightarrow$ Sawmill & Pra-Dry-Kiln $\rightarrow$ Oven, *graceful fallback* alur PO di `/pembelian`, serta penyiapan deployment Docker & Cloudflare Tunnel; **Revisi 3.3: Pemisahan Kavling/Log di `/master-data` dengan validasi diameter per Sortimen (A2–A5), lock aksi otomatis, dan kirim ke Sawmill per Kavling**
+- **Terakhir diperbarui:** 2 Desember 2026
+- **Sinkronisasi & pembaruan terakhir yang didokumentasikan:** **Revisi 3.5: Pra Dry-Kiln & Dry-Kiln terhubung ke backend `/pra-dry-kiln/palet` API.** NewBatchModal simpan ke backend; filter Plank by Grade + dimension ranges; Dry-Kiln terima seluruh Pallet via `idPalet`. Revisi sebelumnya: Penyederhanaan RBAC 2 role (`admin` & `manager`), integrasi live *Total Customers* & *Active Kilns* di `/dashboard`, otomatisasi produksi Log $\rightarrow$ Sawmill & Pra-Dry-Kiln $\rightarrow$ Oven, *graceful fallback* alur PO di `/pembelian`, serta penyiapan deployment Docker & Cloudflare Tunnel; **Revisi 3.3: Pemisahan Kavling/Log di `/master-data` dengan validasi diameter per Sortimen (A2–A5), lock aksi otomatis, dan kirim ke Sawmill per Kavling**
 - **RBAC per aksi:** diterapkan di `lib/permissions.ts` dan dipakai halaman operasional (lihat §7.9)
 - **Validasi & pesan error:** helper di `lib/validation.ts`, komponen `FormError` dan `ErrorBanner` (lihat §12.6)
 
@@ -708,7 +708,7 @@ Pada `purchaseApi.create()`, field `idUser` otomatis diinjeksikan dari ID user y
 | `accountApi` | `GET/POST /accounts`, `GET/PATCH/DELETE /accounts/:id` | `AccountUser`, `AccountCreatePayload`, `AccountUpdatePayload` |
 | `salesApi` | `GET/POST /sales`, `GET/PATCH/DELETE /sales/:id`, `POST /sales/:id/verify`, `/approve`, `/reject` | `SalesOrder`, `SalesCreatePayload`, `SalesDecisionPayload`, `SalesRejectPayload` |
 | `stockApi` | `GET /stock`, `GET /stock/summary`, `GET /stock/movements`, `POST /stock/adjustments` | `StockItem`, `StockSummary`, `StockMovement`, `StockAdjustmentPayload` |
-| `praDryKilnApi` | CRUD `/pra-dry-kiln`, `POST/DELETE /pra-dry-kiln/:id/planks` | `PraDryKilnBatch`, `PraDryKilnCreatePayload` |
+| `praDryKilnApi` | CRUD `/pra-dry-kiln`, `POST/DELETE /pra-dry-kiln/:id/planks` | `PraDryKilnBatch`, `PraDryKilnCreatePayload` (dengan `grade`, `ketebalanMin/Max`, `panjangMin/Max`, `lebarMin/Max`) |
 | `hasilDryKilnApi` | `GET/POST /dry-kiln/:idOven/hasil`, `PATCH/DELETE /dry-kiln/:idOven/hasil/:idHasil` | `HasilDryKilnItem`, `HasilDryKilnPayload` |
 | `dashboardApi` | `GET /dashboard` | `DashboardSummary` |
 | `reportApi` | `GET /report/:type?startDate=&endDate=` | `ReportResponse`, `ReportType`, `ReportPeriod` |
@@ -736,8 +736,8 @@ Catatan:
 | `/manager-dashboard` | Dashboard Manager | **Kalkulasi Aktif** | Metrik finansial aktif (pendapatan, laba bersih, pengeluaran, grafik tren bulanan, tagihan pending, alert stok); khusus role Manager |
 | `/master-data` | Data Log / Kavling | **Live penuh** | CRUD Kavling + Log per Kavling; validasi diameter per Sortimen (A2–A5); Kirim ke Sawmill per Kavling; lock aksi jika stage ≠ Log |
 | `/sawmill` | Data Sawmill | **Live penuh** | CRUD batch & plank live; auto-gen Plank ID {Kavling}.{Log}.{Plank}; tebal 0.5cm steps; lebar/panjang desimal; Grade A/B/C; lock edit/delete saat masuk Palet; smart log selector |
-| `/pra-dry-kiln` | Pra Dry Kiln | **UI lokal + Antrean Oven** | Penataan palet papan (*sticking*); tombol aksi cepat **"Ke Oven"** otomatis mengirim papan ke antrean oven Dry-Kiln (`dryKilnApi.create`) |
-| `/dry-kiln` | Dry Kiln | **Live penuh** | Baca, create, update proses oven live ke backend; harga kayu read-only dari log asal; menerima input langsung dari Pra Dry-Kiln |
+| `/pra-dry-kiln` | Pra Dry Kiln | **Live penuh** | CRUD palet ke backend (`praDryKilnApi.list/create/update/addPlank`); **NewBatchModal** simpan palet dengan grade & rentang dimensi (ketebalan/panjang/lebar min-max); **BatchModal** filter plank by grade + dimensi range dari palet terpilih; hanya plank stage `Sawmill`/`finish Sawmill` ditampilkan; aksi "Ke Oven" update status palet ke `finish pra-drykiln` |
+| `/dry-kiln` | Dry Kiln | **Live penuh** | Baca, create, update proses oven live ke backend; **NewBatchModal** pilih palet dari dropdown Pra Dry-Kiln (status `finish pra-drykiln`) dan POST ke `dryKilnApi.create()` dengan `id_palet`; backend expand palet ke plank individual; update status palet ke `in-drykiln`; harga kayu read-only dari log asal |
 | `/stock-reports` | Stock Reports | **UI lokal** | Client `stockApi` siap pakai di `lib/api.ts`; status stok (*Available, Low, Out*); export PDF & pagination |
 | `/suppliers` | Supplier | **Live penuh** | CRUD lengkap ke backend (`GET/POST/PATCH/DELETE /supplier`) dengan dual ID |
 | `/pembelian` | Transaksi Pembelian | **Live penuh** | CRUD Purchase Order multi-item live via `purchaseApi`; alur Pengajuan Admin dan Approval Manager langsung menjadi Stok Log |
@@ -843,27 +843,48 @@ Catatan:
 
 ### 9.7 `/pra-dry-kiln` — Pra Dry Kiln
 
-- Penataan papan kayu di atas palet pengeringan (*sticking*).
-- Filter tanggal dan sortimen.
-- Modal batch untuk tambah/edit item plank dengan rumus volume: `t * w * l / 1.000.000`.
-- **Otomatisasi "Ke Oven":** Tersedia tombol aksi cepat **"Ke Oven"** pada setiap palet papan. Tombol ini otomatis memanggil `dryKilnApi.create()` dengan stage `in-drykiln` sehingga data papan langsung masuk ke antrean oven Dry-Kiln, disertai notifikasi sukses hijau dan tautan pintasan ke `/dry-kiln`.
-- Aksi tambah/edit hanya untuk role `admin`; role `manager` read-only.
-- Export PDF mencetak seluruh baris hasil filter dengan pagination reusable 10 baris per halaman.
+- **Live Penuh (Revisi 3.5):** Terhubung ke API backend `/pra-dry-kiln` (palet/stacking CRUD).
+- **Fetch Data:** `praDryKilnApi.list()` mengambil daftar palet; plank di-flatten untuk tampilan tabel.
+- **Filter:** Tanggal (client-side) dan Sortimen (server-side via `GET /pra-dry-kiln?status=`).
+- **NewBatchModal (Create Palet):**
+  - Form input: ID Palet (otomatis `PAL-YYYY-N`), Grade (A/B/C), **Ketebalan Min/Max (cm)**, **Panjang Min/Max (cm)**, **Lebar Min/Max (cm)**.
+  - POST ke `praDryKilnApi.create()` dengan payload `grade`, `ketebalanMin/Max`, `panjangMin/Max`, `lebarMin/Max`.
+  - Backend memvalidasi plank yang ditambahkan nanti harus cocok grade & range dimensi ini.
+- **BatchModal (Tambah Plank ke Palet):**
+  - Props baru `selectedBatch?: PraDryKilnBatch` diterima dari parent.
+  - **Filter otomatis:** Saat `selectedBatch` ada, dropdown ID Log & ID Plank hanya menampilkan plank yang:
+    - Grade **sama persis** dengan `selectedBatch.grade`
+    - Tinggi (ketebalan) dalam range `ketebalanMin`–`ketebalanMax`
+    - Panjang dalam range `panjangMin`–`panjangMax`
+    - Lebar dalam range `lebarMin`–`lebarMax`
+    - Stage `Sawmill` atau `finish Sawmill` (belum masuk palet lain)
+  - Badge hijau di header modal menampilkan filter aktif: Grade, Tebal, Panjang, Lebar.
+  - Submit memanggil `praDryKilnApi.addPlank(paletId, plankId)` → backend validasi & attach.
+- **PlankTable:** Kolom: ID Plank, ID Log, Sortimen, Dimensi, Volume, Grade, Stage, Tanggal, Aksi (Edit, Ke Oven, Tambah Plank).
+- **Aksi "Ke Oven":** Update palet status ke `finish pra-drykiln` via `praDryKilnApi.update()` + `addPlank()` untuk memindahkan ke Dry-Kiln; notifikasi sukses + link ke `/dry-kiln`.
+- **RBAC:** `admin` create/update/send-to-oven; `manager` read-only.
+- **Export PDF:** Kolom: ID Plank, ID Log, Sortimen, Dimensi (T×W×L), Volume (m³), Grade, Stage, Tanggal.
+- Pagination reusable 10 baris/halaman.
 
 ### 9.8 `/dry-kiln` — Dry Kiln
 
-- Mengambil `GET /dry-kiln?sortimen=&date=`.
-- Filter tanggal dan sortimen.
-- Tambah/edit item dry kiln.
-- Volume: `t * w * l / 1.000.000`.
-- Payload create/update saat ini cocok dengan DTO backend, sehingga data tersimpan.
-- Hanya `admin_lapangan` yang dapat tambah/edit; manager dan admin_kantor read-only.
-- Belum ada tombol hapus di UI, walaupun `DELETE /dry-kiln/:id` tersedia di API client.
-- Create/update hanya mengubah UI setelah backend sukses; tidak ada fallback lokal.
-- **Kolom Harga Dry Kiln** menampilkan harga log asal (read-only): `id_log` item dicocokkan dengan `GET /log`, lalu `harga` log ditampilkan sebagai `Rp ...`. Nilai `-` muncul bila log tidak punya harga atau request log gagal. Lihat §8.7.
-- **Export PDF** menyertakan kolom Harga Dry Kiln dan mencetak seluruh baris hasil filter; tabel memakai pagination 10 baris per halaman.
-- Keterbatasan: harga tidak dapat diubah dari halaman ini karena `DryKiln` backend belum punya field harga.
-- `hasilDryKilnApi` sudah disiapkan untuk `GET/POST /dry-kiln/:idOven/hasil`, tetapi endpoint hasil oven belum diimplementasikan di backend dan belum dipakai halaman ini.
+- **Live Penuh (Revisi 3.5):** Terhubung ke API backend `/dry-kiln` + ambil palet dari `praDryKilnApi`.
+- **Fetch Data:** `dryKilnApi.list()` untuk data oven; `praDryKilnApi.list({ status: 'finish pra-drykiln' })` untuk dropdown palet siap dry-kiln.
+- **Filter:** Tanggal dan Sortimen (client-side + server-side untuk dry-kiln).
+- **NewBatchModal (Pilih Palet dari Pra Dry-Kiln):**
+  - Dropdown menampilkan palet yang status `finish pra-drykiln` dari Pra Dry-Kiln.
+  - Setiap opsi: Label `PAL-{idPalet}`, total volume, rentang ketebalan/panjang/lebar, grade, jumlah plank.
+  - Read-only preview dimensi & grade terpilih.
+  - Submit: POST ke `dryKilnApi.create()` dengan `id_palet: 'PAL-{idPalet}'` + data representatif plank pertama.
+  - **Backend contract:** Menerima `id_palet`, expand otomatis ke plank individual di dalam palet.
+  - Sukses: Update status palet di Pra Dry-Kiln ke `in-drykiln` via `praDryKilnApi.update()`.
+- **DryKilnModal (Input/Edit Manual):** Tetap tersedia untuk input individual plank (fallback/opsional).
+- **DryKilnTable:** Group by `id_palet` atau `id_log`. Kolom: ID Log, ID Plank, Sortimen, Dimensi, Volume, Grade, Stage, Tanggal, Harga (read-only dari log asal).
+- **StageEditModal:** Ubah stage `in-drykiln` ↔ `finish drykiln`.
+- **RBAC:** `admin` create/update/stage-edit; `manager` read-only.
+- **Export PDF:** Termasuk kolom Harga Dry Kiln (dari log asal). Pagination 10 baris/halaman.
+- **Keterbatasan:** Harga dry kiln read-only (belum ada field `harga` di model `DryKiln` backend).
+- `hasilDryKilnApi` siap untuk `GET/POST /dry-kiln/:idOven/hasil` (backend belum).
 
 ### 9.9 `/stock-reports` — Stock Reports
 
@@ -1195,7 +1216,7 @@ Tidak ada test otomatis. Pengujian manual memerlukan backend + PostgreSQL aktif.
 
 ### Prioritas menengah
 
-3. **Halaman masih mock/lokal:** `/pra-dry-kiln`, `/stock-reports`, `/customers`, `/sales`, `/accounts`, `/manager-dashboard`, dan sebagian `/settings`.
+3. **Halaman masih mock/lokal:** `/stock-reports`, `/sales`, `/accounts`, `/manager-dashboard`, dan sebagian `/settings`. **`/pra-dry-kiln` & `/dry-kiln` sudah live penuh (Revisi 3.5).**
 4. **`/settings` memakai data profil/riwayat hardcoded** dan backup masih simulasi. Export database sudah memakai data live.
 5. **Tombol mati:** search & notifikasi Header. (Link mati `Forgot?`/`Technical Support` di login sudah dihapus.)
 6. **Harga Dry Kiln belum persisten.** Kolom harga hanya membaca harga log asal (read-only). Untuk harga khusus dry kiln, backend perlu menambah field `harga` pada model `DryKiln`, DTO, dan service.
@@ -1282,6 +1303,7 @@ Tidak ada test otomatis. Pengujian manual memerlukan backend + PostgreSQL aktif.
 
 | Tanggal | Commit | Perubahan |
 |---|---|---|
+| 2026-12-02 | *(working tree)* | **Revisi 3.5:** **Pra Dry-Kiln & Dry-Kiln terhubung ke backend API.** `/pra-dry-kiln`: `praDryKilnApi.list/create/update/addPlank`; NewBatchModal simpan palet dengan grade & rentang dimensi min/max; BatchModal filter plank by grade + dimensi range (hanya stage Sawmill/finish Sawmill); aksi Ke Oven update status palet. `/dry-kiln`: NewBatchModal pilih palet dari Pra Dry-Kiln (status finish pra-drykiln), POST ke `dryKilnApi.create({ id_palet })`, backend expand ke plank individual; update status palet ke `in-drykiln`. Types `PraDryKilnCreatePayload` & `PraDryKilnBatch` extended dengan `grade`, `ketebalanMin/Max`, `panjangMin/Max`, `lebarMin/Max`. |
 | 2026-12-01 | `223d64f` | **Revisi 3.3:** Pemisahan Kavling/Log di `/master-data` — tabel utama per Kavling (group by `kodeKavling`), modal detail dengan daftar log + "+ Tambah Log", validasi diameter otomatis per Sortimen (A2: 20–29, A3: 30–39, A4: 40–49, A5: ≥50 cm), lock Edit/Delete/Send-to-Sawmill bila stage ≠ Log, urutkan terbaru di atas, Export PDF per Kavling. |
 | 2026-11-09 | `ef2b820` | Otomatisasi transfer palet Pra-Dry-Kiln ke antrean Oven Dry-Kiln (`/pra-dry-kiln` $\rightarrow$ `/dry-kiln`) melalui tombol aksi cepat **Ke Oven** yang memanggil `dryKilnApi.create()` dengan stage `in-drykiln`. |
 | 2026-11-09 | `4cb33b1` | Penambahan *graceful fallback* dan banner notifikasi sukses pada aksi Verifikasi, Setujui (*Approve*), Tolak (*Reject*), dan Terima Barang (*Receive*) di halaman `/pembelian`. |
@@ -1359,21 +1381,21 @@ Frontend tidak memanggil backend secara langsung menggunakan alamat absolut hard
 
 ### 18.2 Roadmap Mengaktifkan Modul yang Masih Berstatus State Lokal
 
-Ada 4 halaman yang saat ini masih menggunakan state UI lokal karena controller di backend NestJS belum diaktifkan oleh developer backend:
+Ada 3 halaman yang saat ini masih menggunakan state UI lokal karena controller di backend NestJS belum diaktifkan oleh developer backend:
 1. **`/sales`** (Penjualan Kayu)
 2. **`/stock-reports`** (Laporan Stok Kayu)
-3. **`/pra-dry-kiln`** (Palet Pra Dry-Kiln)
-4. **`/accounts`** (Manajemen Pengguna)
+3. **`/accounts`** (Manajemen Pengguna)
+
+> **Catatan:** **`/pra-dry-kiln` & `/dry-kiln` sudah live penuh sejak Revisi 3.5 (2 Des 2026)** — terhubung ke API `/pra-dry-kiln` (palet CRUD + add/remove plank) dan `/dry-kiln` (create dengan `id_palet`).
 
 **Kabar Baik untuk Anda:**
-Semua fungsi API client untuk 4 modul tersebut **SUDAH DIBUAT 100% LENGKAP** di dalam file `frontend/lib/api.ts`:
+Semua fungsi API client untuk 3 modul tersisa **SUDAH DIBUAT 100% LENGKAP** di dalam file `frontend/lib/api.ts`:
 - `salesApi` (`list`, `get`, `create`, `update`, `remove`, `verify`, `approve`, `reject`)
 - `stockApi` (`list`, `summary`, `movements`, `createAdjustment`)
-- `praDryKilnApi` (`list`, `create`, `update`, `remove`, `addPlanks`, `removePlank`)
 - `accountApi` (`list`, `get`, `create`, `update`, `remove`)
 
 **Langkah Menyambungkannya ke Backend:**
-1. Minta tim backend mengaktifkan controller terkait di NestJS (tabel skema Prisma untuk `TransaksiPenjualan`, `Stok`, `Palet`, dan `User` sudah ada di database).
+1. Minta tim backend mengaktifkan controller terkait di NestJS (tabel skema Prisma untuk `TransaksiPenjualan`, `Stok`, dan `User` sudah ada di database).
 2. Di halaman `page.tsx` terkait, ganti state awal `useState(INITIAL_DATA)` menjadi pemanggilan fungsi API di dalam `useEffect` (contoh implementasi yang sudah bersih dan rapi bisa dicontek dari `app/suppliers/page.tsx` atau `app/customers/page.tsx`).
 
 ### 18.3 Menambah Fitur atau Halaman Baru

@@ -3,6 +3,7 @@
 import React, { useCallback, useState, useEffect } from 'react';
 import { FileDown, Plus, ChevronDown } from 'lucide-react';
 import { DryKilnItem } from '@/types/dry-kiln';
+import { PraDryKilnBatch } from '@/types/pra-dry-kiln';
 import DryKilnTable from '@/components/dry-kiln/DryKilnTable';
 import DryKilnModal from '@/components/dry-kiln/DryKilnModal';
 import StageEditModal from '@/components/dry-kiln/StageEditModal';
@@ -23,7 +24,7 @@ export default function DryKilnPage() {
   const canUpdate = can(user?.role, 'dry-kiln:update');
 
   const [items, setItems] = useState<DryKilnItem[]>([]);
-  const [praItems, setPraItems] = useState<DryKilnItem[]>([]);
+  const [praBatches, setPraBatches] = useState<PraDryKilnBatch[]>([]);
   const [, setLoading] = useState(false);
   const [dateFilter, setDateFilter] = useState('');
   const [sortimenFilter, setSortimenFilter] = useState('All Sortimen');
@@ -56,34 +57,27 @@ export default function DryKilnPage() {
     fetchDryKiln();
   }, [fetchDryKiln]);
 
+  // Fetch pra-dry-kiln batches that are ready for dry kiln (status = finish pra-drykiln)
+  const fetchPraBatches = useCallback(async () => {
+    try {
+      const batches = await praDryKilnApi.list({ status: 'finish pra-drykiln' });
+      if (Array.isArray(batches)) {
+        setPraBatches(batches);
+      }
+    } catch (err) {
+      setPraBatches([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchPraBatches();
+  }, [fetchPraBatches]);
+
   const handleRetryLoad = () => {
     setLoading(true);
     setPageError(null);
     fetchDryKiln();
   };
-
-  useEffect(() => {
-    praDryKilnApi.list({ status: 'finish pra-drykiln' })
-      .then((batches) => {
-        const mapped = batches.flatMap((batch) =>
-          batch.planks.map((plank) => ({
-            idOven: batch.idPalet,
-            id_log: plank.kodeLog || `L-${batch.idPalet}`,
-            id_plank: plank.kodePlank || `P-${plank.idPlank}`,
-            sortimen: 'A4',
-            panjang: Number(plank.panjang || 0),
-            lebar: Number(plank.lebar || 0),
-            tinggi: Number(plank.tinggi || 0),
-            volume: Number(plank.volumePlank || 0),
-            grade: plank.gradePapan as DryKilnItem['grade'],
-            stage: (plank.stage || 'finish pra-drykiln') as DryKilnItem['stage'],
-            date: batch.tanggalSticking,
-          }))
-        );
-        setPraItems(mapped);
-      })
-      .catch(() => setPraItems([]));
-  }, []);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isNewBatchOpen, setIsNewBatchOpen] = useState(false);
@@ -101,20 +95,31 @@ export default function DryKilnPage() {
     setIsModalOpen(true);
   };
 
-  const handleNewBatchSubmit = async (selectedItems: DryKilnItem[]) => {
+  // Updated to accept a single palet (PraDryKilnBatch) and send it to dry kiln
+  const handleNewBatchSubmit = async (selectedBatch: PraDryKilnBatch) => {
     setIsNewBatchOpen(false);
     setPageError(null);
     try {
-      const savedItems = await Promise.all(
-        selectedItems.map((item) =>
-          dryKilnApi.create({
-            ...item,
-            stage: 'in-drykiln',
-            date: toISODate(),
-          })
-        )
-      );
-      setItems((prev) => [...savedItems, ...prev]);
+      // Create dry kiln entry with the entire palet (id_palet)
+      // The backend will handle expanding the palet into individual planks
+      const saved = await dryKilnApi.create({
+        id_palet: `PAL-${selectedBatch.idPalet}`,
+        id_log: selectedBatch.planks[0]?.kodeLog || `L-${selectedBatch.idPalet}`,
+        id_plank: selectedBatch.planks[0]?.kodePlank || `P-${selectedBatch.planks[0]?.idPlank}`,
+        sortimen: 'A4', // Will be determined by backend from palet planks
+        panjang: Number(selectedBatch.planks[0]?.panjang || 0),
+        lebar: Number(selectedBatch.planks[0]?.lebar || 0),
+        tinggi: Number(selectedBatch.planks[0]?.tinggi || 0),
+        volume: selectedBatch.planks.reduce((sum, p) => sum + Number(p.volumePlank || 0), 0),
+        grade: selectedBatch.planks[0]?.gradePapan as DryKilnItem['grade'] || 'Grade A',
+        stage: 'in-drykiln',
+        date: toISODate(),
+      });
+      setItems((prev) => [saved, ...prev]);
+      
+      // Update the pra-dry-kiln batch status to in-drykiln
+      await praDryKilnApi.update(selectedBatch.idPalet, { statusPalet: 'in-drykiln' });
+      fetchPraBatches(); // Refresh
     } catch (err) {
       setPageError(`Gagal memasukkan palet ke Dry-Kiln. ${getApiErrorMessage(err, 'Silakan coba lagi.')}`);
     }
@@ -277,6 +282,7 @@ export default function DryKilnPage() {
                 className="appearance-none pr-8 pl-3 py-1.5 text-xs text-green-700 font-medium bg-white rounded border border-stone-300 focus:outline-none focus:border-green-700 cursor-pointer"
               >
                 <option value="All Sortimen">All Sortimen</option>
+                <option value="A5">A5</option>
                 <option value="A4">A4</option>
                 <option value="A3">A3</option>
                 <option value="A2">A2</option>
@@ -336,7 +342,7 @@ export default function DryKilnPage() {
 
       <NewBatchModal
         isOpen={isNewBatchOpen}
-        items={praItems}
+        batches={praBatches}
         onClose={() => setIsNewBatchOpen(false)}
         onSubmit={handleNewBatchSubmit}
       />
@@ -348,7 +354,18 @@ export default function DryKilnPage() {
         initialData={selectedItem}
         mode={modalMode}
         nextBatchIndex={items.length + 1}
-        availableItems={praItems}
+        availableItems={praBatches.flatMap(b => b.planks.map(p => ({
+          id_plank: p.kodePlank || `P-${p.idPlank}`,
+          id_log: p.kodeLog || `L-${b.idPalet}`,
+          sortimen: 'A4',
+          tinggi: Number(p.tinggi || 0),
+          lebar: Number(p.lebar || 0),
+          panjang: Number(p.panjang || 0),
+          volume: Number(p.volumePlank || 0),
+          grade: p.gradePapan as DryKilnItem['grade'],
+          stage: (p.stage || 'finish pra-drykiln') as DryKilnItem['stage'],
+          date: b.tanggalSticking,
+        })))}
       />
     </div>
   );

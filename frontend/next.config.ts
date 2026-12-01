@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async rewrites() {
     // Proxy same-origin ke backend NestJS supaya API tidak bergantung pada
-    // IP/host tempat frontend dibuka (Tailscale, tunnel, localhost, dsb).
+    // IP/host tempat frontend dibuka (domain publik, tunnel, localhost, dsb).
     //
     // Prioritas target backend:
     // 1. process.env.INTERNAL_API_URL (dari environment, .env.local, atau Docker Compose)
