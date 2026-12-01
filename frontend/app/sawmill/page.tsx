@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   FileDown,
   Plus,
@@ -12,6 +12,7 @@ import {
   Check,
   Inbox,
   Layers,
+  Loader2,
 } from 'lucide-react';
 import { toISODate, formatDateID } from '@/lib/dates';
 import { getApiErrorMessage, sawmillApi, logApi } from '@/lib/api';
@@ -35,6 +36,9 @@ import {
 export { type PlankItem, type SawmillItem };
 
 const PAGE_SIZE = 10;
+
+// Allowed thickness values (0.5cm increments)
+const THICKNESS_OPTIONS = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5] as const;
 
 export default function DataSawmillPage() {
   const user = useSessionUser();
@@ -111,15 +115,17 @@ export default function DataSawmillPage() {
   >(null);
   const [selectedSawmill, setSelectedSawmill] = useState<SawmillItem | null>(null);
   const [selectedPlankIndex, setSelectedPlankIndex] = useState<number | null>(null);
+  const [processingSawmillId, setProcessingSawmillId] = useState<string | null>(null);
 
   // Form Batch Sawmill (Log Asal)
   const [formIdLog, setFormIdLog] = useState('');
   const [formSortimen, setFormSortimen] = useState('A4');
   const [formPanjang, setFormPanjang] = useState<number | ''>('');
   const [formDiameter, setFormDiameter] = useState<number | ''>('');
-  const [formSuplier, setFormSuplier] = useState('PT. Suplier');
+  const [formSuplier, setFormSuplier] = useState('');
   const [formStage, setFormStage] = useState<'Sawmill' | 'finish Sawmill'>('Sawmill');
   const [availableLogs, setAvailableLogs] = useState<LogItem[]>([]);
+  const [selectedLogKavling, setSelectedLogKavling] = useState<string | null>(null);
 
   // Form Hasil Plank
   const [formIdPlank, setFormIdPlank] = useState('');
@@ -143,6 +149,16 @@ export default function DataSawmillPage() {
     return Number(((tCm * wCm * lCm) / 1000000).toFixed(3));
   };
 
+  // Generate next Plank ID: {Kavling}.{NoLog}.{NoPapan}
+  const generateNextPlankId = (sawmill: SawmillItem): string => {
+    const kavling = sawmill.kodeKavling || sawmill.id_log_asal.split('.')[0] || `KAV-${new Date().getFullYear()}-${String(sawmillItems.length + 1).padStart(3, '0')}`;
+    // Extract log number from id_log_asal (e.g., "KAV-2026-001.1" -> logNo = 1)
+    const logParts = sawmill.id_log_asal.split('.');
+    const logNo = logParts.length > 1 ? logParts[logParts.length - 1] : '1';
+    const plankNo = sawmill.planks.length + 1;
+    return `${kavling}.${logNo}.${plankNo}`;
+  };
+
   // 1. Handler Buka Modal Sawmill
   const handleOpenInputSawmill = () => {
     logApi
@@ -161,6 +177,7 @@ export default function DataSawmillPage() {
     setFormSuplier('');
     setFormStage('Sawmill');
     setSelectedSawmill(null);
+    setSelectedLogKavling(null);
     setFormError(null);
     setModalType('input-sawmill');
   };
@@ -225,6 +242,7 @@ export default function DataSawmillPage() {
         suplier,
         harga: chosenLog.harga || 0,
         planks: [],
+        kodeKavling: chosenLog.kodeKavling || chosenLog.kode_kavling,
       };
 
       try {
@@ -314,7 +332,7 @@ export default function DataSawmillPage() {
   // 3. Handler Form Input/Edit Hasil Plank
   const handleOpenInputHasil = () => {
     if (!selectedSawmill) return;
-    setFormIdPlank(`P-${new Date().getFullYear()}-${selectedSawmill.planks.length + 1}`);
+    setFormIdPlank(generateNextPlankId(selectedSawmill));
     setFormGrade('Grade A');
     setFormTinggiPlank(5);
     setFormLebarPlank(20);
@@ -391,7 +409,14 @@ export default function DataSawmillPage() {
       return;
     }
 
-    const t = Number(formTinggiPlank);
+    // Validate thickness is in allowed 0.5cm increments
+    const thickness = Number(formTinggiPlank);
+    if (!THICKNESS_OPTIONS.includes(thickness as typeof THICKNESS_OPTIONS[number])) {
+      setFormError(`Tebal harus kelipatan 0.5 cm: ${THICKNESS_OPTIONS.join(', ')} cm`);
+      return;
+    }
+
+    const t = thickness;
     const w = Number(formLebarPlank);
     const l = Number(formPanjangPlank);
     const vol = calcPlankVolume(t, w, l);
@@ -479,6 +504,18 @@ export default function DataSawmillPage() {
     setModalType('detail-hasil');
   };
 
+  // When log selection changes, auto-fill fields and capture kavling
+  const handleLogSelect = (logId: string) => {
+    const chosen = availableLogs.find((l) => l.id_log === logId);
+    if (chosen) {
+      setFormSortimen(chosen.sortimen);
+      setFormPanjang(chosen.panjang);
+      setFormDiameter(chosen.diameter);
+      setFormSuplier(chosen.suplier);
+      setSelectedLogKavling(chosen.kodeKavling || chosen.kode_kavling || null);
+    }
+  };
+
   const filteredItems = sawmillItems.filter((item) => {
     const matchesSortimen =
       sortimenFilter === 'All Sortimen' || item.sortimen === sortimenFilter;
@@ -505,8 +542,8 @@ export default function DataSawmillPage() {
     const columns = [
       'ID Log Asal',
       'Sortimen',
-      'Panjang (mm)',
-      'Diameter (mm)',
+      'Panjang (cm)',
+      'Diameter (cm)',
       'Volume Total (m³)',
       'Stage',
       'Tanggal',
@@ -541,11 +578,7 @@ export default function DataSawmillPage() {
 
     exportToPdf({
       title: 'Laporan Data Sawmill',
-      subtitle: `Tanggal: ${
-        dateFilter ? formatDateID(dateFilter) : 'Semua'
-      } | Sortimen: ${
-        sortimenFilter === 'All Sortimen' ? 'Semua' : sortimenFilter
-      }`,
+      subtitle: `Tanggal: ${dateFilter ? formatDateID(dateFilter) : 'Semua'} | Sortimen: ${sortimenFilter === 'All Sortimen' ? 'Semua' : sortimenFilter}`,
       sections: [
         {
           title: 'Data Sawmill',
@@ -590,6 +623,7 @@ export default function DataSawmillPage() {
                 className="appearance-none pr-8 pl-3 py-1.5 text-xs text-green-700 font-medium bg-white rounded border border-stone-300 focus:outline-none focus:border-green-700 cursor-pointer"
               >
                 <option value="All Sortimen">All Sortimen</option>
+                <option value="A5">A5</option>
                 <option value="A4">A4</option>
                 <option value="A3">A3</option>
                 <option value="A2">A2</option>
@@ -638,7 +672,8 @@ export default function DataSawmillPage() {
             <thead>
               <tr className="border-b border-green-700 text-green-700 font-bold uppercase tracking-wider">
                 <th className="py-3 px-3 text-center">ID LOG</th>
-                <th className="py-3 px-3 text-center">DIMENSIONS (T X W)</th>
+                <th className="py-3 px-3 text-center">KAVLING</th>
+                <th className="py-3 px-3 text-center">DIMENSIONS (D x L)</th>
                 <th className="py-3 px-3 text-center">Total Volume</th>
                 <th className="py-3 px-3 text-center">Stage</th>
                 <th className="py-3 px-3 text-center">Date</th>
@@ -664,7 +699,7 @@ export default function DataSawmillPage() {
               {filteredItems.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={6 + (isManager ? 2 : 0) + (canUpdate ? 1 : 0)}
+                    colSpan={7 + (isManager ? 2 : 0) + (canUpdate ? 1 : 0)}
                     className="py-14 text-center"
                   >
                     <div className="flex flex-col items-center justify-center gap-2 text-stone-400">
@@ -691,8 +726,11 @@ export default function DataSawmillPage() {
                     <td className="py-3 px-3 text-center font-mono font-medium">
                       {item.id_log_asal}
                     </td>
+                    <td className="py-3 px-3 text-center font-mono text-xs text-stone-600">
+                      {item.kodeKavling || item.kode_kavling || '-'}
+                    </td>
                     <td className="py-3 px-3 text-center font-medium">
-                      {item.diameter}mm x {item.panjang}mm
+                      {item.diameter}cm x {item.panjang}cm
                     </td>
                     <td className="py-3 px-3 text-center font-medium">
                       {item.volume_total.toFixed(3)} m³
@@ -826,13 +864,7 @@ export default function DataSawmillPage() {
                         onChange={(e) => {
                           const val = e.target.value;
                           setFormIdLog(val);
-                          const chosen = availableLogs.find((l) => l.id_log === val);
-                          if (chosen) {
-                            setFormSortimen(chosen.sortimen);
-                            setFormPanjang(chosen.panjang);
-                            setFormDiameter(chosen.diameter);
-                            setFormSuplier(chosen.suplier);
-                          }
+                          handleLogSelect(val);
                         }}
                         className="w-full h-10 pl-3 pr-8 bg-white border border-stone-800 rounded font-mono text-green-700 text-xs focus:outline-none focus:border-green-700 cursor-pointer"
                         required
@@ -848,7 +880,7 @@ export default function DataSawmillPage() {
                     </div>
                   ) : (
                     <div className="p-2.5 bg-amber-50 border border-amber-300 rounded text-amber-800 text-[11px]">
-                      Belum ada stok kayu log berstatus <b>&quot;Log&quot;</b> yang siap diolah. Tambahkan log terlebih dahulu melalui Master Data atau Pembelian PO.
+                      Belum ada stok kayu log berstatus <b>"Log"</b> yang siap diolah. Tambahkan log terlebih dahulu melalui Master Data atau Pembelian PO.
                     </div>
                   )
                 ) : (
@@ -977,6 +1009,13 @@ export default function DataSawmillPage() {
                 </div>
               </div>
 
+              <div className="flex flex-col gap-1">
+                <label className="font-semibold text-green-700">KAVLING</label>
+                <div className="w-full h-10 px-4 flex items-center bg-white border border-stone-900 rounded font-mono font-medium text-green-700">
+                  {selectedSawmill.kodeKavling || selectedSawmill.kode_kavling || '-'}
+                </div>
+              </div>
+
               {/* Sub-Table Plank */}
               <div className="overflow-x-auto border border-stone-200 rounded">
                 <table className="w-full text-xs text-left">
@@ -984,9 +1023,9 @@ export default function DataSawmillPage() {
                     <tr className="border-b border-green-700 text-green-700 font-bold uppercase tracking-wider">
                       <th className="py-2.5 px-2 text-center">ID PLANK</th>
                       <th className="py-2.5 px-2 text-center">
-                        DIMENSIONS (T X W X L)
+                        DIMENSIONS (T x W x L)
                       </th>
-                      <th className="py-2.5 px-2 text-center">Total Volume</th>
+                      <th className="py-2.5 px-2 text-center">Volume (m³)</th>
                       <th className="py-2.5 px-2 text-center">Grade</th>
                       <th className="py-2.5 px-2 text-center">Stage</th>
                       {canManagePlanks && (
@@ -1009,8 +1048,8 @@ export default function DataSawmillPage() {
                       </tr>
                     ) : (
                       selectedSawmill.planks.map((plank, pIdx) => {
-                        const isPlankLocked =
-                          Boolean(plank.stage) && plank.stage !== 'Sawmill';
+                        // Lock when plank has entered palet (stage exists and is not 'Sawmill')
+                        const isPlankLocked = Boolean(plank.stage) && plank.stage !== 'Sawmill';
                         return (
                           <tr key={plank.id_plank} className="text-green-700">
                             <td className="py-2 px-2 text-center font-mono font-medium">
@@ -1134,11 +1173,12 @@ export default function DataSawmillPage() {
                   type="text"
                   required
                   maxLength={50}
-                  placeholder="P-2026-X-X-X"
+                  placeholder={generateNextPlankId(selectedSawmill)}
                   value={formIdPlank}
                   onChange={(e) => setFormIdPlank(e.target.value)}
                   className="w-full h-10 px-3 bg-white border border-stone-800 rounded font-mono text-green-700 focus:outline-none focus:border-green-700"
                 />
+                <p className="text-[10px] text-stone-500">Format: {selectedSawmill.kodeKavling || selectedSawmill.kode_kavling || 'KAV-XXXX'}.{selectedSawmill.id_log_asal.split('.').pop() || '1'}.{selectedSawmill.planks.length + 1}</p>
               </div>
 
               <div className="flex flex-col gap-1">
@@ -1168,7 +1208,7 @@ export default function DataSawmillPage() {
                       type="number"
                       required
                       min={0.1}
-                      step="any"
+                      step="0.1"
                       placeholder="100"
                       value={formPanjangPlank}
                       onChange={(e) =>
@@ -1185,7 +1225,7 @@ export default function DataSawmillPage() {
                       type="number"
                       required
                       min={0.1}
-                      step="any"
+                      step="0.1"
                       placeholder="20"
                       value={formLebarPlank}
                       onChange={(e) =>
@@ -1197,21 +1237,27 @@ export default function DataSawmillPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-green-700">Tinggi/Tebal (cm)</label>
-                    <input
-                      type="number"
-                      required
-                      min={0.1}
-                      step="any"
-                      placeholder="5"
-                      value={formTinggiPlank}
-                      onChange={(e) =>
-                        setFormTinggiPlank(
-                          e.target.value === '' ? '' : Number(e.target.value)
-                        )
-                      }
-                      className="w-full h-9 px-2 bg-white border border-stone-300 rounded text-green-700 focus:outline-none focus:border-green-700"
-                    />
+                    <label className="text-[11px] text-green-700">Tebal (cm)</label>
+                    <div className="relative">
+                      <select
+                        value={formTinggiPlank === '' ? '' : String(formTinggiPlank)}
+                        onChange={(e) =>
+                          setFormTinggiPlank(
+                            e.target.value === '' ? '' : Number(e.target.value)
+                          )
+                        }
+                        className="w-full h-9 pl-2 pr-8 bg-white border border-stone-300 rounded text-green-700 focus:outline-none focus:border-green-700 cursor-pointer appearance-none"
+                      >
+                        <option value="">-- Pilih Tebal --</option>
+                        {THICKNESS_OPTIONS.map((t) => (
+                          <option key={t} value={String(t)}>
+                            {t} cm
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-stone-500 absolute right-2.5 top-2.5 pointer-events-none" />
+                    </div>
+                    <p className="text-[10px] text-stone-500 mt-1">Kelipatan 0.5 cm: 1.5–7.5 cm</p>
                   </div>
                 </div>
               </div>
