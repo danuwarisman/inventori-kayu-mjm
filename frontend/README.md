@@ -161,7 +161,7 @@ frontend/
 │  ├─ dashboard/page.tsx         # Dashboard admin (live read)
 │  ├─ manager-dashboard/page.tsx # Dashboard manager (UI/statis)
 │  ├─ master-data/page.tsx       # Data Log / Kavling (grouped by kodeKavling, diameter validation A2–A5)
-│  ├─ sawmill/page.tsx           # Data Sawmill + hasil plank
+│  ├─ sawmill/page.tsx           # Data Sawmill + hasil plank (auto-gen Plank ID, decimal dims, lock on palet)
 │  ├─ pra-dry-kiln/page.tsx      # Pra Dry Kiln (lokal)
 │  ├─ dry-kiln/page.tsx          # Dry Kiln (live)
 │  ├─ stock-reports/page.tsx     # Stock Reports (lokal)
@@ -735,7 +735,7 @@ Catatan:
 | `/dashboard` | Dashboard Admin | **Live penuh** | Statistik live (*Total Logs, Processed Planks, Active Kilns, Total Customers*); form Quick Entry Log live ke backend |
 | `/manager-dashboard` | Dashboard Manager | **Kalkulasi Aktif** | Metrik finansial aktif (pendapatan, laba bersih, pengeluaran, grafik tren bulanan, tagihan pending, alert stok); khusus role Manager |
 | `/master-data` | Data Log / Kavling | **Live penuh** | CRUD Kavling + Log per Kavling; validasi diameter per Sortimen (A2–A5); Kirim ke Sawmill per Kavling; lock aksi jika stage ≠ Log |
-| `/sawmill` | Data Sawmill | **Live penuh** | CRUD batch & plank live; pemilih log (*smart log selector*) hanya menampilkan log yang berstatus `Log`; kalkulasi kubikasi otomatis |
+| `/sawmill` | Data Sawmill | **Live penuh** | CRUD batch & plank live; auto-gen Plank ID {Kavling}.{Log}.{Plank}; tebal 0.5cm steps; lebar/panjang desimal; Grade A/B/C; lock edit/delete saat masuk Palet; smart log selector |
 | `/pra-dry-kiln` | Pra Dry Kiln | **UI lokal + Antrean Oven** | Penataan palet papan (*sticking*); tombol aksi cepat **"Ke Oven"** otomatis mengirim papan ke antrean oven Dry-Kiln (`dryKilnApi.create`) |
 | `/dry-kiln` | Dry Kiln | **Live penuh** | Baca, create, update proses oven live ke backend; harga kayu read-only dari log asal; menerima input langsung dari Pra Dry-Kiln |
 | `/stock-reports` | Stock Reports | **UI lokal** | Client `stockApi` siap pakai di `lib/api.ts`; status stok (*Available, Low, Out*); export PDF & pagination |
@@ -814,12 +814,18 @@ Catatan:
 
 - Filter tanggal (client-side) dan sortimen (server-side).
 - Mengambil `GET /sawmill` yang sudah termasuk `planks`.
+- **Tabel utama:** Kolom ID Log, **Kavling**, Dimensions (D x L), Total Volume, Stage, Date, Detail, Action (+ Supplier & Harga untuk Manager).
 - Fitur:
-  - Tambah batch sawmill.
-  - Edit batch.
+  - Tambah batch sawmill (pilih log dari stok, auto-fill dimensi & supplier).
+  - Edit batch (ubah stage Sawmill/finish Sawmill).
   - Hapus batch (live; backend juga menghapus plank terkait).
-  - Detail hasil plank.
+  - Detail hasil plank (modal dengan tabel plank).
   - Tambah/edit/hapus plank.
+- **Auto-generate Plank ID:** Format `{Kavling}.{NoLog}.{NoPapan}` (contoh: `KAV-2026-001.1.1`, `KAV-2026-001.1.2`). Terisi otomatis saat buka form tambah plank.
+- **Decimal thickness (tebal):** Dropdown kelipatan 0.5 cm — 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5 cm.
+- **Decimal width/length:** Input step 0.1 cm untuk presisi tinggi.
+- **Grade:** A / B / C (dropdown).
+- **Lock Edit/Delete Plank:** Otomatis terkunci ketika plank sudah masuk ke proses selanjutnya (`stage` ada dan bukan `Sawmill`, mis. `Pra Dry Kiln`, `Dry Kiln`). Tooltip menampilkan alasan lock.
 - Volume log: `π/4 * (d/200)² * (p/100)`.
 - Volume plank: `t * w * l / 1.000.000` (cm³ → m³).
 - RBAC: hanya role `admin` yang melihat tombol New Batch, edit batch, serta tambah/edit plank. Role `manager` bersifat read-only.
@@ -832,7 +838,7 @@ Catatan:
 - `PATCH /sawmill/:id` hanya mengirim `stage`/`kodeSawmill`; service backend belum menyimpan perubahan dimensi/supplier, jadi edit batch masih bersifat lokal untuk field tersebut.
 - `DELETE` batch/plank live.
 - Create batch/plank dan edit batch/plank hanya memperbarui UI setelah respons backend sukses; tidak ada fallback lokal.
-- Tombol **Export PDF** mencetak seluruh baris hasil filter (pilih “Save as PDF” di dialog browser).
+- Tombol **Export PDF** mencetak seluruh baris hasil filter (pilih "Save as PDF" di dialog browser).
 - Pagination memotong data 10 baris per halaman.
 
 ### 9.7 `/pra-dry-kiln` — Pra Dry Kiln
