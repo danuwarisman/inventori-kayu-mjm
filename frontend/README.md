@@ -738,7 +738,7 @@ Catatan:
 | `/sawmill` | Data Sawmill | **Live penuh** | CRUD batch & plank live; auto-gen Plank ID {Kavling}.{Log}.{Plank}; tebal 0.5cm steps; lebar/panjang desimal; Grade A/B/C; lock edit/delete saat masuk Palet; smart log selector |
 | `/pra-dry-kiln` | Pra Dry Kiln | **Live penuh** | CRUD palet ke backend (`praDryKilnApi.list/create/update/addPlank`); **NewBatchModal** simpan palet dengan grade & rentang dimensi (ketebalan/panjang/lebar min-max); **BatchModal** filter plank by grade + dimensi range dari palet terpilih; hanya plank stage `Sawmill`/`finish Sawmill` ditampilkan; aksi "Ke Oven" update status palet ke `finish pra-drykiln` |
 | `/dry-kiln` | Dry Kiln | **Live penuh** | Baca, create, update proses oven live ke backend; **NewBatchModal** pilih palet dari dropdown Pra Dry-Kiln (status `finish pra-drykiln`) dan POST ke `dryKilnApi.create()` dengan `id_palet`; backend expand palet ke plank individual; update status palet ke `in-drykiln`; harga kayu read-only dari log asal |
-| `/stock-reports` | Stock Reports | **UI lokal** | Client `stockApi` siap pakai di `lib/api.ts`; status stok (*Available, Low, Out*); export PDF & pagination |
+| `/stock-reports` | Stock Reports | **UI lokal + siap backend** | `stockApi.list/summary/movements/adjust` siap di `lib/api.ts`; `fetchStocks()` terpasang memetakan `StockItem` backend → UI; volume **cm³/1.000.000 = m³** konsisten Sawmill/Dry-Kiln; status stok (*Available, Low, Out*); export PDF & pagination |
 | `/suppliers` | Supplier | **Live penuh** | CRUD lengkap ke backend (`GET/POST/PATCH/DELETE /supplier`) dengan dual ID |
 | `/pembelian` | Transaksi Pembelian | **Live penuh** | CRUD Purchase Order multi-item live via `purchaseApi`; alur Pengajuan Admin dan Approval Manager langsung menjadi Stok Log |
 | `/sales` | Sales | **UI lokal** | Client `salesApi` siap pakai di `lib/api.ts`; input penjualan, modal detail, dan status verifikasi |
@@ -888,13 +888,14 @@ Catatan:
 
 ### 9.9 `/stock-reports` — Stock Reports
 
-- Hanya state lokal; client `stockApi` (`GET /stock`, `/stock/summary`, `/stock/movements`, `POST /stock/adjustments`) sudah tersedia, tetapi endpoint backend belum ada.
+- State lokal + siap backend `stockApi` (`GET /stock`, `/stock/summary`, `/stock/movements`, `POST /stock/adjustments`).
+- **Fetch otomatis:** `fetchStocks()` di `useEffect` memanggil `stockApi.list()` dan memetakan `StockItem` backend → `StockReportItem` UI (thickness/width/length dalam cm, volume m³). Fallback ke state lokal saat backend belum siap (tidak tampilkan error).
+- **Perbaikan satuan volume (Revisi 3.7):** Menggunakan **cm³ / 1.000.000 = m³** (konsisten dengan Sawmill & Dry-Kiln). `calculateVolume(t,w,l)` divisor 1.000.000, input cm. Default form 5 × 20 × 240 cm. Tabel menampilkan "cm". Type `StockReportItem` & `StockReportFormData` komentar unit cm.
 - Filter sortimen, grade, dan tanggal.
-- Modal tambah stok.
+- Modal tambah stok (ambil plank dari Dry-Kiln finish; `thickness = source.tinggi` cm, tidak dikali 10).
 - Status badge: `Available`, `Low Stock`, `Out of Stock`.
-- Volume: `t * w * l / 1.000.000.000` (mm³ → m³).
 - Hanya `admin_lapangan` yang dapat Add Stock; manager dan admin_kantor read-only.
-- **Export PDF** mencetak seluruh baris hasil filter; pagination memotong data 10 baris per halaman (masih state lokal).
+- **Export PDF** mencetak seluruh baris hasil filter; pagination 10 baris/halaman.
 
 ### 9.10 `/suppliers` — Supplier
 
@@ -1216,7 +1217,7 @@ Tidak ada test otomatis. Pengujian manual memerlukan backend + PostgreSQL aktif.
 
 ### Prioritas menengah
 
-3. **Halaman masih mock/lokal:** `/stock-reports`, `/sales`, `/accounts`, `/manager-dashboard`, dan sebagian `/settings`. **`/pra-dry-kiln` & `/dry-kiln` sudah live penuh (Revisi 3.5).**
+3. **Halaman masih mock/lokal:** `/stock-reports` (client `stockApi` terpasang, menunggu backend `/stock`), `/sales`, `/accounts`, `/manager-dashboard`, dan sebagian `/settings`. **`/pra-dry-kiln` & `/dry-kiln` sudah live penuh (Revisi 3.5).**
 4. **`/settings` memakai data profil/riwayat hardcoded** dan backup masih simulasi. Export database sudah memakai data live.
 5. **Tombol mati:** search & notifikasi Header. (Link mati `Forgot?`/`Technical Support` di login sudah dihapus.)
 6. **Harga Dry Kiln belum persisten.** Kolom harga hanya membaca harga log asal (read-only). Untuk harga khusus dry kiln, backend perlu menambah field `harga` pada model `DryKiln`, DTO, dan service.
@@ -1303,6 +1304,8 @@ Tidak ada test otomatis. Pengujian manual memerlukan backend + PostgreSQL aktif.
 
 | Tanggal | Commit | Perubahan |
 |---|---|---|
+| 2026-12-02 | *(working tree)* | **Revisi 3.8:** **`/sales` (Transaksi Penjualan) — Koneksi Backend, Redesign Modal & Invoice.** Hentikan penyimpanan lokal `localStorage`; CRUD kini memakai `salesApi.list/create/approve/reject` (GET/POST/PATCH + aksi `/sales/:id/approve`, `/sales/:id/reject`). `mapSalesOrderToItem()` memetakan `SalesOrder` backend (statusVerifikasi/statusPenjualan → Pending/Approved/Rejected) ke `SalesItem`; membaca spesifikasi plank opsional (kode/sortimen/grade/dimensi/volume) tanpa memfabrikasi data (tampil `-` bila belum tersedia). `SalesStatCards`: ringkas jadi 4 kartu (Total Transaksi, Menunggu Approval, Disetujui, Total Pendapatan approved). `SalesModal`: dropdown Customer dari `customerApi.list()`, input spesifikasi order (Grade, Tebal/Panjang/Lebar cm, Kuantitas, Total Harga), dan checklist plank stok siap jual dari `stockApi.list({ stage })` dengan filter grade/dimensi + pencarian, pilih & atur qty per plank (validasi total qty = kuantitas order). `handlePrintInvoice` & `handlePrintSuratJalan`: hapus kolom Harga Satuan; tampilkan daftar plank spesifik (kode + T×P×L + grade + volume + qty) lalu Total Harga di bawah. Tambah tombol Refresh, loading state, dan banner error. |
+| 2026-12-02 | *(working tree)* | **Revisi 3.7:** **Perbaikan `/stock-reports` (Stock Reports) — Satuan Volume & Siap Backend.** Perbaiki perhitungan volume agar konsisten dengan modul Sawmill & Dry-Kiln: **cm³ / 1.000.000 = m³** (sebelumnya mm³ / 1.000.000.000). `calculateVolume(t,w,l)` pakai divisor 1.000.000 dan input cm. Default form & tabel tampil cm (5 × 20 × 240 cm). `StockReportItem` & `StockReportFormData` type update komentar unit cm. Siapkan integrasi `stockApi.list()` (GET /stock) di `useEffect` — `fetchStocks()` memetakan `StockItem` backend ke `StockReportItem` UI; fallback ke state lokal saat backend belum siap (tidak error). Hapus pola fallback dummy data. |
 | 2026-12-02 | *(working tree)* | **Revisi 3.6:** **Update halaman `/pembelian` (Transaksi Pembelian).** Hapus alur approval Manager: remove `handleApprove`, `handleReject`, riwayat approval. PO baru langsung status `DITERIMA` dan otomatis membuat Kavling di Data Log (backend). `PurchaseStatCards`: hapus kartu "Pesanan Aktif", rename kartu ke-4 ke "Diterima", tambah info pembelian bulan ini (jumlah PO, volume, total Rp). `PurchaseModal`: enable edit `asalSortimen`, `volume`, `hargaPerKubik` di mode Edit jika Kavling belum masuk Sawmill (`kavlingInSawmill` prop). `handlePrintPO`: kolom tabel pakai Volume (m³), Harga per m³, Subtotal; hapus "Diajukan/Disetujui Manager" dari header & tanda tangan PO; ganti tanda tangan dengan Admin Pembelian & Supplier. |
 | 2026-12-02 | *(working tree)* | **Revisi 3.5:** **Pra Dry-Kiln & Dry-Kiln terhubung ke backend API.** `/pra-dry-kiln`: `praDryKilnApi.list/create/update/addPlank`; NewBatchModal simpan palet dengan grade & rentang dimensi min/max; BatchModal filter plank by grade + dimensi range (hanya stage Sawmill/finish Sawmill); aksi Ke Oven update status palet. `/dry-kiln`: NewBatchModal pilih palet dari Pra Dry-Kiln (status finish pra-drykiln), POST ke `dryKilnApi.create({ id_palet })`, backend expand ke plank individual; update status palet ke `in-drykiln`. Types `PraDryKilnCreatePayload` & `PraDryKilnBatch` extended dengan `grade`, `ketebalanMin/Max`, `panjangMin/Max`, `lebarMin/Max`. |
 | 2026-12-01 | `223d64f` | **Revisi 3.3:** Pemisahan Kavling/Log di `/master-data` — tabel utama per Kavling (group by `kodeKavling`), modal detail dengan daftar log + "+ Tambah Log", validasi diameter otomatis per Sortimen (A2: 20–29, A3: 30–39, A4: 40–49, A5: ≥50 cm), lock Edit/Delete/Send-to-Sawmill bila stage ≠ Log, urutkan terbaru di atas, Export PDF per Kavling. |

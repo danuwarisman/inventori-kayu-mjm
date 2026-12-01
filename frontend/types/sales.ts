@@ -9,6 +9,8 @@ export interface SalesItem {
   total_harga: number;    // IDR
   status: SalesStatus;
   catatan_approval?: string;
+  // New: detail planks for invoice printing
+  detailPlanks?: SalesPlankDetail[];
 }
 
 export interface SalesFormData {
@@ -18,6 +20,22 @@ export interface SalesFormData {
   harga_satuan: number | '';
   tanggal: string;
   status: SalesStatus;
+}
+
+/** Detail plank untuk invoice & checklist pemilihan kayu. */
+export interface SalesPlankDetail {
+  idPlank: number;
+  kodePlank: string;
+  idLogAsal: number;
+  kodeLog: string;
+  sortimen: string;
+  grade: string;
+  thickness: number; // cm
+  width: number;     // cm
+  length: number;    // cm
+  volume: number;    // m³
+  quantity: number;  // pcs taken for this order
+  pricePerPiece: number; // IDR
 }
 
 /* ------------------------------------------------------------------ */
@@ -47,6 +65,15 @@ export interface SalesDetail {
   idPlank?: number | null;
   kuantitasTerjual: number;
   hargaSatuan: number;
+  /* Spesifikasi plank (opsional; dikirim backend bila join ke tabel Plank). */
+  kodePlank?: string | null;
+  kodeLog?: string | null;
+  sortimen?: string | null;
+  grade?: string | null;
+  tinggi?: number | null;   // cm
+  lebar?: number | null;    // cm
+  panjang?: number | null;  // cm
+  volume?: number | null;   // m³
 }
 
 /** Body detail pada CreateSalesDto. */
@@ -111,4 +138,19 @@ export interface SalesDecisionPayload {
 /** Body aksi penolakan; alasan wajib diisi. */
 export interface SalesRejectPayload {
   catatan: string;
+}
+
+/** Form data untuk SalesModal yang sudah diredesign. */
+export interface SalesModalFormData {
+  id_transaksi: string;
+  idCustomer: number | '';           // backend customer ID
+  nama_customer: string;             // display name
+  tanggal: string;
+  grade: string;                     // Grade A/B/C
+  thickness: number | '';            // cm
+  length: number | '';               // cm
+  width: number | '';                // cm
+  kuantitas: number | '';            // total pcs
+  harga_total: number | '';          // Total Harga (Rp)
+  selectedPlanks: SalesPlankDetail[]; // checklist planks terpilih
 }

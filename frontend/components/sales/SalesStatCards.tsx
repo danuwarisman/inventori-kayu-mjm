@@ -9,56 +9,50 @@ interface SalesStatCardsProps {
 
 export default function SalesStatCards({ items }: SalesStatCardsProps) {
   const totalTransactions = items.length;
-  const approvedCount = items.filter((i) => i.status === 'Approved').length;
   const pendingCount = items.filter((i) => i.status === 'Pending').length;
-  const rejectedCount = items.filter((i) => i.status === 'Rejected').length;
+  const approvedCount = items.filter((i) => i.status === 'Approved').length;
+  const totalRevenue = items
+    .filter((i) => i.status === 'Approved')
+    .reduce((sum, i) => sum + i.total_harga, 0);
 
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-sans">
       {/* Total Transactions */}
       <div className="p-4 bg-white rounded-md border border-stone-200 shadow-2xs flex flex-col justify-between">
-        <span className="text-sm font-semibold text-green-700">
-          Total Transactions
-        </span>
+        <span className="text-sm font-semibold text-green-700">Total Transaksi</span>
         <div className="my-2">
-          <span className="text-4xl font-bold text-green-700 tracking-tight">
-            {totalTransactions}
-          </span>
+          <span className="text-4xl font-bold text-green-700 tracking-tight">{totalTransactions}</span>
         </div>
-        <span className="text-xs text-green-700/80 font-medium">This Month</span>
+        <span className="text-xs text-green-700/80 font-medium">Semua Status</span>
+      </div>
+
+      {/* Pending Approval */}
+      <div className="p-4 bg-white rounded-md border border-stone-200 shadow-2xs flex flex-col justify-between">
+        <span className="text-sm font-semibold text-green-700">Menunggu Approval</span>
+        <div className="my-2">
+          <span className="text-4xl font-bold text-amber-600 tracking-tight">{pendingCount}</span>
+        </div>
+        <span className="text-xs text-stone-400">Butuh Verifikasi Manager</span>
       </div>
 
       {/* Approved */}
       <div className="p-4 bg-white rounded-md border border-stone-200 shadow-2xs flex flex-col justify-between">
-        <span className="text-sm font-semibold text-green-700">Approved</span>
+        <span className="text-sm font-semibold text-green-700">Disetujui</span>
         <div className="my-2">
-          <span className="text-4xl font-bold text-green-700 tracking-tight">
-            {approvedCount}
-          </span>
+          <span className="text-4xl font-bold text-emerald-700 tracking-tight">{approvedCount}</span>
         </div>
         <span className="text-xs text-stone-400">Transaksi Selesai</span>
       </div>
 
-      {/* Pending */}
+      {/* Total Revenue (Approved only) */}
       <div className="p-4 bg-white rounded-md border border-stone-200 shadow-2xs flex flex-col justify-between">
-        <span className="text-sm font-semibold text-green-700">Pending</span>
+        <span className="text-sm font-semibold text-green-700">Total Pendapatan</span>
         <div className="my-2">
-          <span className="text-4xl font-bold text-amber-600 tracking-tight">
-            {pendingCount}
+          <span className="text-3xl font-bold text-stone-900 tracking-tight">
+            Rp {totalRevenue.toLocaleString('id-ID')}
           </span>
         </div>
-        <span className="text-xs text-stone-400">Menunggu Verifikasi</span>
-      </div>
-
-      {/* Rejected */}
-      <div className="p-4 bg-white rounded-md border border-stone-200 shadow-2xs flex flex-col justify-between">
-        <span className="text-sm font-semibold text-green-700">Rejected</span>
-        <div className="my-2">
-          <span className="text-4xl font-bold text-red-800 tracking-tight">
-            {rejectedCount}
-          </span>
-        </div>
-        <span className="text-xs text-stone-400">Ditolak / Batal</span>
+        <span className="text-xs text-stone-400">Hanya Status Approved</span>
       </div>
     </section>
   );

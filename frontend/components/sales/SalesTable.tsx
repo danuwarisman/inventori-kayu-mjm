@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ShoppingBag, CheckCircle2, XCircle, Printer, Truck } from 'lucide-react';
+import { ShoppingBag, Printer, Truck } from 'lucide-react';
 import { SalesItem } from '@/types/sales';
 import { formatDateID } from '@/lib/dates';
 import Pagination from '@/components/Pagination';
@@ -11,8 +11,6 @@ interface SalesTableProps {
   totalCount: number;
   canCreate?: boolean;
   canApprove?: boolean;
-  onApprove?: (id: string) => void;
-  onReject?: (id: string) => void;
   onPrintInvoice?: (item: SalesItem) => void;
   onPrintSuratJalan?: (item: SalesItem) => void;
 }
@@ -22,8 +20,6 @@ export default function SalesTable({
   totalCount,
   canCreate = false,
   canApprove = false,
-  onApprove,
-  onReject,
   onPrintInvoice,
   onPrintSuratJalan,
 }: SalesTableProps) {
@@ -60,24 +56,19 @@ export default function SalesTable({
               <th className="py-3 px-3 text-center">Total Amount</th>
               <th className="py-3 px-3 text-center">Status</th>
               <th className="py-3 px-3 text-center">Dokumen</th>
-              {canApprove && (
-                <th className="py-3 px-3 text-center w-28">Approval Action</th>
-              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">
             {items.length === 0 ? (
               <tr>
-                <td colSpan={7 + (canApprove ? 1 : 0)} className="py-14 text-center">
+                <td colSpan={7} className="py-14 text-center">
                   <div className="flex flex-col items-center justify-center gap-2 text-stone-400">
                     <ShoppingBag className="w-8 h-8 stroke-[1.5]" />
                     <p className="text-sm font-semibold text-stone-600">
                       Belum ada transaksi penjualan
                     </p>
                     <p className="text-xs text-stone-400">
-                      {canApprove
-                        ? 'Tidak ada pesanan penjualan yang perlu diverifikasi atau ditinjau.'
-                        : canCreate
+                      {canCreate
                         ? 'Klik tombol "Add Sales" untuk mencatat transaksi pemesanan baru.'
                         : 'Belum ada transaksi penjualan yang dapat ditampilkan.'}
                     </p>
@@ -142,36 +133,6 @@ export default function SalesTable({
                       )}
                     </div>
                   </td>
-
-                  {/* Fitur Approval Aksi Eksklusif Manager */}
-                  {canApprove && (
-                    <td className="py-3 px-3 text-center">
-                      {item.status === 'Pending' ? (
-                        <div className="flex items-center justify-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => onApprove && onApprove(item.id_transaksi)}
-                            className="p-1 text-emerald-700 hover:bg-emerald-100 rounded transition-colors"
-                            title="Setujui Pesanan"
-                          >
-                            <CheckCircle2 className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onReject && onReject(item.id_transaksi)}
-                            className="p-1 text-red-700 hover:bg-red-100 rounded transition-colors"
-                            title="Tolak Pesanan"
-                          >
-                            <XCircle className="w-4 h-4" />
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="text-[11px] text-stone-400 font-medium">
-                          Selesai
-                        </span>
-                      )}
-                    </td>
-                  )}
                 </tr>
               ))
             )}
