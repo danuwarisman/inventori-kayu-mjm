@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   FileDown,
   Plus,
@@ -14,6 +14,8 @@ import {
   Factory,
   Flame,
   PackageCheck,
+  ChevronRight,
+  Loader2,
 } from 'lucide-react';
 import { toISODate, formatDateID } from '@/lib/dates';
 import useSessionUser from '@/lib/useSessionUser';
@@ -38,32 +40,41 @@ export { type LogItem };
 
 const PAGE_SIZE = 10;
 
+// Sortimen options with diameter validation ranges (cm)
+const SORTIMEN_OPTIONS = [
+  { value: 'A2', label: 'A2: 20–29 cm', minDiameter: 20, maxDiameter: 29 },
+  { value: 'A3', label: 'A3: 30–39 cm', minDiameter: 30, maxDiameter: 39 },
+  { value: 'A4', label: 'A4: 40–49 cm', minDiameter: 40, maxDiameter: 49 },
+  { value: 'A5', label: 'A5: ≥50 cm', minDiameter: 50, maxDiameter: null },
+] as const;
+
+type SortimenValue = typeof SORTIMEN_OPTIONS[number]['value'];
+
 export default function DataLogPage() {
   const [logs, setLogs] = useState<LogItem[]>([]);
 
   // State Filter & Pencarian
   const [dateFilter, setDateFilter] = useState('');
-  const [sortimenFilter, setSortimenFilter] = useState('All Sortimen');
-
-const SORTIMEN_OPTIONS = [
-  { value: 'A2', label: 'A2: 20–29 cm' },
-  { value: 'A3', label: 'A3: 30–39 cm' },
-  { value: 'A4', label: 'A4: 40–49 cm' },
-];
+  const [sortimenFilter, setSortimenFilter] = useState<SortimenValue | 'All Sortimen'>('All Sortimen');
   const [page, setPage] = useState(1);
   const [pageError, setPageError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [processingLogId, setProcessingLogId] = useState<string | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
+  // Fetch logs from API
   useEffect(() => {
     let cancelled = false;
 
     logApi
-      .list({ sortimen: sortimenFilter })
+      .list({ sortimen: sortimenFilter === 'All Sortimen' ? undefined : sortimenFilter })
       .then((data) => {
         if (!cancelled && Array.isArray(data)) {
-          setLogs(data);
+          // Sort newest first by tanggal_masuk
+          const sorted = [...data].sort((a, b) =>
+            new Date(b.tanggal_masuk).getTime() - new Date(a.tanggal_masuk).getTime()
+          );
+          setLogs(sorted);
           setPageError(null);
         }
       })
@@ -93,8 +104,8 @@ const SORTIMEN_OPTIONS = [
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'batch' | 'log' | 'edit'>('batch');
   const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
-  const [selectedLogDetail, setSelectedLogDetail] = useState<LogItem | null>(null);
-  const [logPlanks, setLogPlanks] = useState<PlankItem[]>([]);
+  const [selectedKavling, setSelectedKavling] = useState<LogItem | null>(null);
+  const [kavlingLogs, setKavlingLogs] = useState<LogItem[]>([]);
   const { confirm, ConfirmDialog } = useConfirm();
 
   // Daftar Supplier dari Master Supplier Backend
@@ -104,7 +115,7 @@ const SORTIMEN_OPTIONS = [
 
   // Form State
   const [formIdLog, setFormIdLog] = useState('');
-  const [formSortimen, setFormSortimen] = useState('A2');
+  const [formSortimen, setFormSortimen] = useState<SortimenValue>('A2');
   const [formPanjang, setFormPanjang] = useState<number | ''>('');
   const [formDiameter, setFormDiameter] = useState<number | ''>('');
   const [formVolume, setFormVolume] = useState<number | ''>('');
@@ -141,6 +152,23 @@ const SORTIMEN_OPTIONS = [
   const canDelete = can(user?.role, 'log:delete');
   const canAct = canUpdate || canDelete;
 
+  // Diameter validation helper
+  const getSortimenRange = (sortimen: SortimenValue) => {
+    return SORTIMEN_OPTIONS.find((s) => s.value === sortimen);
+  };
+
+  const validateDiameter = (diameter: number, sortimen: SortimenValue): string | null => {
+    const range = getSortimenRange(sortimen);
+    if (!range) return null;
+    if (diameter < range.minDiameter) {
+      return `Diameter minimal untuk ${sortimen} adalah ${range.minDiameter} cm`;
+    }
+    if (range.maxDiameter !== null && diameter > range.maxDiameter) {
+      return `Diameter maksimal untuk ${sortimen} adalah ${range.maxDiameter} cm`;
+    }
+    return null;
+  };
+
   const calculateVolume = (panjangCm: number, diameterCm: number): number => {
     if (!panjangCm || !diameterCm) return 0;
     const radiusM = diameterCm / 200;
@@ -148,11 +176,50 @@ const SORTIMEN_OPTIONS = [
     return Number((Math.PI * Math.pow(radiusM, 2) * lengthM).toFixed(3));
   };
 
-  const handleOpenInput = () => {
-    setModalMode('batch');
+  // Group logs by Kavling for main table
+  const kavlingGroups = useMemo(() => {
+    const groups = new Map<string, LogItem[]>();
+    logs.forEach((log) => {
+      const kavlingKey = log.kodeKavling || log.kode_kavling || `NO-KAV-${log.id_log}`;
+      if (!groups.has(kavlingKey)) {
+        groups.set(kavlingKey, []);
+      }
+      groups.get(kavlingKey)!.push(log);
+    });
+    return Array.from(groups.entries()).map(([kodeKavling, groupLogs]) => {
+      const totalVolume = groupLogs.reduce((sum, l) => sum + (l.volume || 0), 0);
+      const firstLog = groupLogs[0];
+      const latestDate = groupLogs.reduce((latest, l) =>
+        new Date(l.tanggal_masuk) > new Date(latest.tanggal_masuk) ? l : latest
+      , groupLogs[0]);
+      return {
+        kodeKavling,
+        sortimen: firstLog.sortimen,
+        totalVolume,
+        tanggalMasuk: latestDate.tanggal_masuk,
+        suplier: firstLog.suplier,
+        idPembelian: firstLog.idPembelian,
+        stage: groupLogs.some(l => l.stage !== 'Log') ? 'Processed' : 'Log',
+        logs: groupLogs,
+        canEdit: groupLogs.every(l => l.stage === 'Log') && canUpdate,
+        canDelete: groupLogs.every(l => l.stage === 'Log') && canDelete,
+        canSendToSawmill: groupLogs.every(l => l.stage === 'Log') && canCreate,
+      };
+    }).sort((a, b) => 
+      new Date(b.tanggalMasuk).getTime() - new Date(a.tanggalMasuk).getTime()
+    );
+  }, [logs, canUpdate, canDelete, canCreate]);
+
+  const handleOpenInput = (kavlingCode?: string, kavlingSortimen?: SortimenValue) => {
+    setModalMode(kavlingCode ? 'log' : 'batch');
     setSelectedLogId(null);
-    setFormIdLog(`L-${new Date().getFullYear()}-${logs.length + 1}`);
-    setFormSortimen('A2');
+    if (kavlingCode) {
+      setFormIdLog(`${kavlingCode}.${kavlingLogs.length + 1}`);
+      if (kavlingSortimen) setFormSortimen(kavlingSortimen);
+    } else {
+      setFormIdLog(`KAV-${new Date().getFullYear()}-${kavlingGroups.length + 1}`);
+      setFormSortimen('A2');
+    }
     setFormPanjang('');
     setFormDiameter('');
     setFormVolume('');
@@ -163,11 +230,21 @@ const SORTIMEN_OPTIONS = [
     setIsModalOpen(true);
   };
 
+  const handleOpenKavlingDetail = (kavling: ReturnType<typeof kavlingGroups>[0]) => {
+    setSelectedKavling({
+      ...kavling.logs[0],
+      kodeKavling: kavling.kodeKavling,
+    } as LogItem);
+    setKavlingLogs(kavling.logs.sort((a, b) => 
+      new Date(b.tanggal_masuk).getTime() - new Date(a.tanggal_masuk).getTime()
+    ));
+  };
+
   const handleOpenEdit = (item: LogItem) => {
     setModalMode('edit');
     setSelectedLogId(item.id_log);
     setFormIdLog(item.id_log);
-    setFormSortimen(item.sortimen);
+    setFormSortimen(item.sortimen as SortimenValue);
     setFormPanjang(item.panjang);
     setFormDiameter(item.diameter);
     setFormVolume(item.volume);
@@ -209,6 +286,15 @@ const SORTIMEN_OPTIONS = [
       return;
     }
 
+    // Validate diameter against sortimen for log mode
+    if (modalMode === 'log' || modalMode === 'edit') {
+      const diameterError = validateDiameter(Number(formDiameter), formSortimen);
+      if (diameterError) {
+        setFormError(diameterError);
+        return;
+      }
+    }
+
     const p = modalMode === 'batch' ? 1 : Number(formPanjang) || 0;
     const d = modalMode === 'batch' ? 1 : Number(formDiameter) || 0;
     const volumeValue = modalMode === 'batch'
@@ -231,11 +317,15 @@ const SORTIMEN_OPTIONS = [
         tanggal_masuk: toISODate(),
         suplier,
         harga: hargaValue,
+        kodeKavling: modalMode === 'log' ? selectedKavling?.kodeKavling : undefined,
       };
 
       try {
         const saved = await logApi.create(newLogPayload);
         setLogs((prev) => [saved, ...prev]);
+        if (modalMode === 'log' && selectedKavling) {
+          setKavlingLogs((prev) => [saved, ...prev]);
+        }
         setPage(1);
       } catch (err) {
         setFormError(
@@ -272,6 +362,13 @@ const SORTIMEN_OPTIONS = [
             item.id_log === selectedLogId ? { ...item, ...saved } : item
           )
         );
+        if (selectedKavling) {
+          setKavlingLogs((prev) =>
+            prev.map((item) =>
+              item.id_log === selectedLogId ? { ...item, ...saved } : item
+            )
+          );
+        }
       } catch (err) {
         setFormError(
           `Gagal memperbarui log ${idLog} di server. Perubahan tidak disimpan. ${getApiErrorMessage(
@@ -286,67 +383,61 @@ const SORTIMEN_OPTIONS = [
     setIsModalOpen(false);
   };
 
-
-  const handleSendToSawmill = async (item: LogItem) => {
+  const handleSendKavlingToSawmill = async (kavling: ReturnType<typeof kavlingGroups>[0]) => {
     const ok = await confirm({
-      title: 'Kirim Log ke Sawmill',
-      message: `Kirim kayu log ${item.id_log} (${item.sortimen}, ${item.panjang}x${item.diameter} cm) ke proses Sawmill?`,
+      title: 'Kirim Kavling ke Sawmill',
+      message: `Kirim seluruh kayu log di Kavling ${kavling.kodeKavling} (${kavling.logs.length} batang, ${kavling.totalVolume.toFixed(3)} m³) ke proses Sawmill?`,
       confirmLabel: 'Ya, Kirim ke Sawmill',
       variant: 'warning',
     });
-    if (!ok) {
-      return;
-    }
+    if (!ok) return;
 
-    setProcessingLogId(item.id_log);
+    setProcessingLogId(kavling.kodeKavling);
     setPageError(null);
     setSuccessBanner(null);
 
     try {
-      await sawmillApi.create({
-        idLog: item.idLog,
-        id_log_asal: item.id_log,
-        sortimen: item.sortimen,
-        panjang: item.panjang,
-        diameter: item.diameter,
-        volume_total: item.volume,
-        stage: 'Sawmill',
-        suplier: item.suplier,
-        harga: item.harga || 0,
-        tanggal: toISODate(),
-        planks: [],
-      });
+      for (const log of kavling.logs) {
+        await sawmillApi.create({
+          idLog: log.idLog,
+          id_log_asal: log.id_log,
+          sortimen: log.sortimen,
+          panjang: log.panjang,
+          diameter: log.diameter,
+          volume_total: log.volume,
+          stage: 'Sawmill',
+          suplier: log.suplier,
+          harga: log.harga || 0,
+          tanggal: toISODate(),
+          planks: [],
+        });
+      }
 
       setLogs((prev) =>
         prev.map((l) =>
-          l.id_log === item.id_log
+          kavling.logs.some(kl => kl.id_log === l.id_log)
             ? { ...l, stage: 'Sawmill', statusLog: 'Sawmill' }
             : l
         )
       );
 
       setSuccessBanner(
-        `Kayu log ${item.id_log} berhasil dialihkan ke antrean proses Sawmill!`
+        `Kavling ${kavling.kodeKavling} berhasil dialihkan ke antrean proses Sawmill!`
       );
+      if (selectedKavling?.kodeKavling === kavling.kodeKavling) {
+        setKavlingLogs((prev) =>
+          prev.map((l) => ({ ...l, stage: 'Sawmill', statusLog: 'Sawmill' }))
+        );
+      }
     } catch (err) {
       setPageError(
-        `Gagal memproses log ${item.id_log} ke Sawmill: ${getApiErrorMessage(
+        `Gagal memproses Kavling ${kavling.kodeKavling} ke Sawmill: ${getApiErrorMessage(
           err,
           'Silakan periksa koneksi backend dan coba lagi.'
         )}`
       );
     } finally {
       setProcessingLogId(null);
-    }
-  };
-
-  const handleOpenLogDetail = async (item: LogItem) => {
-    setSelectedLogDetail(item);
-    try {
-      const planks = await sawmillApi.listPlanks();
-      setLogPlanks(planks.filter((plank) => plank.id_log === item.id_log));
-    } catch {
-      setLogPlanks([]);
     }
   };
 
@@ -365,6 +456,9 @@ const SORTIMEN_OPTIONS = [
         await logApi.delete(item.idLog);
       }
       setLogs((prev) => prev.filter((l) => l.id_log !== item.id_log));
+      if (selectedKavling) {
+        setKavlingLogs((prev) => prev.filter((l) => l.id_log !== item.id_log));
+      }
     } catch (err) {
       setPageError(
         `Gagal menghapus log ${item.id_log} dari server. ${getApiErrorMessage(
@@ -375,23 +469,23 @@ const SORTIMEN_OPTIONS = [
     }
   };
 
-  const filteredLogs = logs.filter((log) => {
+  const filteredKavlingGroups = kavlingGroups.filter((kavling) => {
     const matchesSortimen =
-      sortimenFilter === 'All Sortimen' || log.sortimen === sortimenFilter;
-    const matchesDate = !dateFilter || log.tanggal_masuk === dateFilter;
+      sortimenFilter === 'All Sortimen' || kavling.sortimen === sortimenFilter;
+    const matchesDate = !dateFilter || kavling.tanggalMasuk === dateFilter;
     const q = globalSearch.trim().toLowerCase();
     const matchesGlobal =
       !q ||
-      log.id_log.toLowerCase().includes(q) ||
-      log.sortimen.toLowerCase().includes(q) ||
-      (log.suplier || '').toLowerCase().includes(q) ||
-      log.stage.toLowerCase().includes(q);
+      kavling.kodeKavling.toLowerCase().includes(q) ||
+      kavling.sortimen.toLowerCase().includes(q) ||
+      kavling.suplier.toLowerCase().includes(q) ||
+      kavling.logs.some(l => l.id_log.toLowerCase().includes(q));
     return matchesSortimen && matchesDate && matchesGlobal;
   });
 
-  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filteredKavlingGroups.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const paginatedLogs = filteredLogs.slice(
+  const paginatedKavling = filteredKavlingGroups.slice(
     (currentPage - 1) * PAGE_SIZE,
     currentPage * PAGE_SIZE
   );
@@ -426,25 +520,24 @@ const SORTIMEN_OPTIONS = [
   });
 
   const handleExportPdf = () => {
-    const columns = ['ID Kavling', 'Sortimen', 'Total Volume (m³)', 'Tanggal'];
-
-    const rows = filteredLogs.map((item) => [
-      item.id_log,
+    const columns = ['ID Kavling', 'Sortimen', 'Total Volume (m³)', 'Tanggal', 'Jumlah Log', 'Supplier'];
+    const rows = filteredKavlingGroups.map((item) => [
+      item.kodeKavling,
       item.sortimen,
-      item.volume.toFixed(3),
-      formatDateID(item.tanggal_masuk),
+      item.totalVolume.toFixed(3),
+      formatDateID(item.tanggalMasuk),
+      item.logs.length.toString(),
+      item.suplier,
     ]);
 
     exportToPdf({
-      title: 'Laporan Data Log',
-      subtitle: `Tanggal: ${
-        dateFilter ? formatDateID(dateFilter) : 'Semua'
-      } | Sortimen: ${
+      title: 'Laporan Data Kavling',
+      subtitle: `Tanggal: ${dateFilter ? formatDateID(dateFilter) : 'Semua'} | Sortimen: ${
         sortimenFilter === 'All Sortimen' ? 'Semua' : sortimenFilter
       }`,
       sections: [
         {
-          title: 'Data Log',
+          title: 'Data Kavling',
           columns,
           rows,
         },
@@ -452,10 +545,10 @@ const SORTIMEN_OPTIONS = [
     });
   };
 
-  const totalPlankVolume = logPlanks.reduce((total, plank) => total + plank.volume, 0);
-  const rendement = selectedLogDetail && selectedLogDetail.volume > 0
-    ? (totalPlankVolume / selectedLogDetail.volume) * 100
-    : 0;
+  const currentSortimenRange = getSortimenRange(formSortimen);
+  const diameterError = modalMode !== 'batch' && formDiameter !== ''
+    ? validateDiameter(Number(formDiameter), formSortimen)
+    : null;
 
   return (
     <div className="flex flex-col gap-5 p-6 max-w-[1440px] mx-auto font-sans">
@@ -479,13 +572,13 @@ const SORTIMEN_OPTIONS = [
 
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-green-700 tracking-tight whitespace-nowrap">
-              Log Sortimen
+              Sortimen
             </span>
             <div className="relative">
               <select
                 value={sortimenFilter}
                 onChange={(e) => {
-                  setSortimenFilter(e.target.value);
+                  setSortimenFilter(e.target.value as SortimenValue | 'All Sortimen');
                   setPage(1);
                 }}
                 className="appearance-none pr-8 pl-3 py-1.5 text-xs text-green-700 font-medium bg-white rounded border border-stone-300 focus:outline-none focus:border-green-700 cursor-pointer"
@@ -515,11 +608,11 @@ const SORTIMEN_OPTIONS = [
           {canCreate && (
             <button
               type="button"
-              onClick={handleOpenInput}
+              onClick={() => handleOpenInput()}
               className="px-4 py-2 bg-green-700 hover:bg-green-800 rounded text-xs font-bold text-white flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>New Batch</span>
+              <span>New Kavling</span>
             </button>
           )}
         </div>
@@ -550,7 +643,7 @@ const SORTIMEN_OPTIONS = [
         />
       )}
 
-      {/* 2. Main Data Table */}
+      {/* 2. Main Kavling Table */}
       <section className="p-4 bg-white rounded-[10px] border border-stone-200 shadow-2xs flex flex-col gap-3">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
@@ -560,6 +653,8 @@ const SORTIMEN_OPTIONS = [
                 <th className="py-3 px-3 text-center">SORTIMEN</th>
                 <th className="py-3 px-3 text-center">TOTAL VOLUME</th>
                 <th className="py-3 px-3 text-center">TANGGAL</th>
+                <th className="py-3 px-3 text-center">JML LOG</th>
+                <th className="py-3 px-3 text-center">SUPPLIER</th>
                 <th className="py-3 px-3 text-center w-12">DETAIL</th>
 
                 {/* Kolom Aksi sesuai izin role */}
@@ -569,37 +664,37 @@ const SORTIMEN_OPTIONS = [
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {filteredLogs.length === 0 ? (
+              {filteredKavlingGroups.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={5 + (canAct ? 1 : 0)}
+                    colSpan={7 + (canAct ? 1 : 0)}
                     className="py-14 text-center"
                   >
                     <div className="flex flex-col items-center justify-center gap-2 text-stone-400">
                       <Inbox className="w-8 h-8 stroke-[1.5]" />
                       <p className="text-sm font-semibold text-stone-600">
-                        Belum ada data kayu log
+                        Belum ada data Kavling
                       </p>
                       <p className="text-xs text-stone-400">
                         {isManager
-                          ? 'Belum ada data stok kayu log yang dimasukkan oleh staf lapangan.'
+                          ? 'Belum ada data Kavling kayu yang dimasukkan oleh staf lapangan.'
                           : canCreate
-                          ? 'Gunakan tombol "+ New Batch" untuk meregistrasikan kayu gelondongan pertama.'
-                          : 'Belum ada data log yang dapat ditampilkan.'}
+                          ? 'Gunakan tombol "+ New Kavling" untuk meregistrasikan Kavling kayu gelondongan pertama.'
+                          : 'Belum ada data Kavling yang dapat ditampilkan.'}
                       </p>
                     </div>
                   </td>
                 </tr>
               ) : (
-                paginatedLogs.map((item) => (
+                paginatedKavling.map((kavling) => (
                   <tr
-                    key={item.id_log}
+                    key={kavling.kodeKavling}
                     className="text-green-700 hover:bg-stone-50 transition-colors"
                   >
                     <td className="py-3 px-3 text-center font-mono font-medium">
                       <span className="inline-flex items-center gap-1.5">
-                        <span>{item.id_log}</span>
-                        {item.idPembelian != null && (
+                        <span>{kavling.kodeKavling}</span>
+                        {kavling.idPembelian != null && (
                           <span
                             className="px-1.5 py-0.2 rounded text-[10px] font-sans font-bold bg-blue-100 text-blue-700 border border-blue-200"
                             title="Kavling berasal dari transaksi Pembelian (PO)"
@@ -610,20 +705,26 @@ const SORTIMEN_OPTIONS = [
                       </span>
                     </td>
                     <td className="py-3 px-3 text-center font-normal">
-                      {item.sortimen}
+                      {kavling.sortimen}
                     </td>
                     <td className="py-3 px-3 text-center font-medium">
-                      {item.volume.toFixed(3)} m³
+                      {kavling.totalVolume.toFixed(3)} m³
                     </td>
                     <td className="py-3 px-3 text-center font-normal text-stone-600">
-                      {formatDateID(item.tanggal_masuk)}
+                      {formatDateID(kavling.tanggalMasuk)}
+                    </td>
+                    <td className="py-3 px-3 text-center font-mono text-green-700">
+                      {kavling.logs.length}
+                    </td>
+                    <td className="py-3 px-3 text-center font-normal text-stone-600">
+                      {kavling.suplier}
                     </td>
                     <td className="py-3 px-3 text-center">
                       <button
                         type="button"
-                        onClick={() => handleOpenLogDetail(item)}
+                        onClick={() => handleOpenKavlingDetail(kavling)}
                         className="p-1 text-green-700 hover:bg-green-100/70 rounded transition-colors inline-flex items-center justify-center cursor-pointer"
-                        title="Lihat detail log"
+                        title="Lihat detail log dalam Kavling"
                       >
                         <Eye className="w-4 h-4" />
                       </button>
@@ -632,54 +733,52 @@ const SORTIMEN_OPTIONS = [
                     {canAct && (
                       <td className="py-3 px-3 text-center">
                         <div className="inline-flex items-center gap-1.5">
-                          {item.stage === 'Log' ? (
+                          {kavling.stage === 'Log' && kavling.canSendToSawmill ? (
                             <button
                               type="button"
-                              onClick={() => handleSendToSawmill(item)}
-                              disabled={processingLogId === item.id_log}
+                              onClick={() => handleSendKavlingToSawmill(kavling)}
+                              disabled={processingLogId === kavling.kodeKavling}
                               className="px-2.5 py-1 text-xs font-semibold rounded bg-amber-600 hover:bg-amber-700 text-white shadow-xs inline-flex items-center gap-1 cursor-pointer transition disabled:opacity-50"
-                              title="Kirim kayu log ini ke proses Sawmill"
+                              title="Kirim seluruh Kavling ke proses Sawmill"
                             >
                               <Factory className="w-3.5 h-3.5" />
-                              <span>{processingLogId === item.id_log ? 'Memproses...' : 'Ke Sawmill'}</span>
+                              <span>{processingLogId === kavling.kodeKavling ? 'Memproses...' : 'Ke Sawmill'}</span>
                             </button>
-                          ) : (
+                          ) : kavling.stage !== 'Log' ? (
                             <span className="px-2 py-0.5 text-[10px] font-medium text-amber-800 bg-amber-100 rounded border border-amber-300 inline-flex items-center gap-1">
                               <Factory className="w-2.5 h-2.5 text-amber-700" />
                               Sawmill
                             </span>
-                          )}
+                          ) : null}
 
-                          {canUpdate && (
+                          {kavling.canEdit && (
                             <button
                               type="button"
-                              disabled={item.idPembelian != null || item.stage !== 'Log'}
-                              onClick={() => handleOpenEdit(item)}
-                              className="p-1 text-green-700 hover:bg-green-100/70 rounded transition-colors inline-flex items-center justify-center cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-                              title={
-                                item.idPembelian != null
-                                  ? 'Log dari transaksi pembelian (PO) tidak dapat diubah'
-                                  : item.stage !== 'Log'
-                                  ? 'Log yang sudah masuk proses produksi tidak dapat diubah'
-                                  : 'Edit Log'
-                              }
+                              onClick={() => handleOpenInput(kavling.kodeKavling, kavling.sortimen as SortimenValue)}
+                              className="p-1 text-green-700 hover:bg-green-100/70 rounded transition-colors inline-flex items-center justify-center cursor-pointer"
+                              title="Tambah Log ke Kavling ini"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+
+                          {kavling.canEdit && kavling.logs.length === 1 && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEdit(kavling.logs[0])}
+                              className="p-1 text-blue-700 hover:bg-blue-100/70 rounded transition-colors inline-flex items-center justify-center cursor-pointer"
+                              title="Edit Log tunggal"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
                           )}
-                          {canDelete && (
+
+                          {kavling.canDelete && kavling.logs.length === 1 && (
                             <button
                               type="button"
-                              disabled={item.idPembelian != null || item.stage !== 'Log'}
-                              onClick={() => handleDeleteLog(item)}
-                              className="p-1 text-red-600 hover:bg-red-100/70 rounded transition-colors inline-flex items-center justify-center cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-                              title={
-                                item.idPembelian != null
-                                  ? 'Log dari transaksi pembelian (PO) tidak dapat dihapus'
-                                  : item.stage !== 'Log'
-                                  ? 'Log yang sudah masuk proses produksi tidak dapat dihapus'
-                                  : 'Hapus Log'
-                              }
+                              onClick={() => handleDeleteLog(kavling.logs[0])}
+                              className="p-1 text-red-600 hover:bg-red-100/70 rounded transition-colors inline-flex items-center justify-center cursor-pointer"
+                              title="Hapus Log tunggal"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -697,8 +796,8 @@ const SORTIMEN_OPTIONS = [
         <Pagination
           page={currentPage}
           pageSize={PAGE_SIZE}
-          totalItems={filteredLogs.length}
-          totalCount={logs.length}
+          totalItems={filteredKavlingGroups.length}
+          totalCount={kavlingGroups.length}
           onPageChange={setPage}
         />
       </section>
@@ -733,80 +832,138 @@ const SORTIMEN_OPTIONS = [
         })}
       </section>
 
-      {/* 4. Modal: Input Log & Edit Log */}
-      {selectedLogDetail && (
+      {/* 4. Modal: Kavling Detail (with Log list + Add Log) */}
+      {selectedKavling && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="relative w-full max-w-[680px] p-5 bg-orange-50 rounded-[10px] border border-stone-300 shadow-xl flex flex-col gap-4">
-            <div className="flex justify-between items-center pb-2 border-b border-stone-300/60">
-              <h2 className="text-stone-800 text-xl font-bold font-sans">Detail Log</h2>
-              <button type="button" onClick={() => setSelectedLogDetail(null)} className="p-1 text-stone-500 hover:text-stone-900 rounded">
+          <div className="relative w-full max-w-[800px] p-5 bg-orange-50 rounded-[10px] border border-stone-300 shadow-xl flex flex-col gap-4 max-h-[85vh] overflow-hidden">
+            <div className="flex justify-between items-center pb-2 border-b border-stone-300/60 flex-shrink-0">
+              <h2 className="text-stone-800 text-xl font-bold font-sans">
+                Detail Kavling: {selectedKavling.kodeKavling}
+              </h2>
+              <button type="button" onClick={() => { setSelectedKavling(null); setKavlingLogs([]); }} className="p-1 text-stone-500 hover:text-stone-900 rounded">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-4 bg-white/80 rounded-[10px] border border-stone-800/80 text-xs">
-              <div className="flex flex-col gap-1 mb-4">
-                <label className="font-semibold text-green-700">ID KAVLING</label>
-                <div className="w-full h-10 px-4 flex items-center bg-white border border-stone-900 rounded font-mono font-medium text-green-700">
-                  {selectedLogDetail.id_log}
+
+            <div className="p-4 bg-white/80 rounded-[10px] border border-stone-800/80 text-xs flex flex-col flex-1 overflow-hidden">
+              {/* Kavling Summary */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 p-3 bg-green-50 rounded border border-green-200">
+                <div>
+                  <p className="text-xs font-semibold text-green-700">Sortimen</p>
+                  <p className="font-mono text-green-800">{selectedKavling.sortimen}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-green-700">Total Volume</p>
+                  <p className="font-mono text-green-800">{kavlingLogs.reduce((s, l) => s + l.volume, 0).toFixed(3)} m³</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-green-700">Jumlah Log</p>
+                  <p className="font-mono text-green-800">{kavlingLogs.length}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-green-700">Supplier</p>
+                  <p className="font-mono text-green-800">{selectedKavling.suplier}</p>
                 </div>
               </div>
-              <div className="overflow-x-auto border border-stone-200 rounded">
-                <table className="w-full text-xs text-left">
-                  <thead>
-                    <tr className="border-b border-green-700 text-green-700 font-bold uppercase tracking-wider">
-                      <th className="py-2.5 px-2 text-center">ID LOG</th>
-                      <th className="py-2.5 px-2 text-center">SORTIMEN</th>
-                      <th className="py-2.5 px-2 text-center">DIMENSIONS (P - D)</th>
-                      <th className="py-2.5 px-2 text-center">TOTAL VOLUME</th>
-                      <th className="py-2.5 px-2 text-center">RENDEMEN</th>
-                      <th className="py-2.5 px-2 text-center">TANGGAL</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="text-green-700">
-                      <td className="py-2 px-2 text-center font-mono font-medium">{selectedLogDetail.id_log}</td>
-                      <td className="py-2 px-2 text-center">{selectedLogDetail.sortimen}</td>
-                      <td className="py-2 px-2 text-center">{selectedLogDetail.panjang}cm - {selectedLogDetail.diameter}cm</td>
-                      <td className="py-2 px-2 text-center font-medium">{selectedLogDetail.volume.toFixed(3)} m³</td>
-                      <td className="py-2 px-2 text-center font-medium">{rendement.toFixed(2)}%</td>
-                      <td className="py-2 px-2 text-center text-stone-600">{formatDateID(selectedLogDetail.tanggal_masuk)}</td>
-                    </tr>
-                  </tbody>
-                </table>
+
+              {/* Log List Table */}
+              <div className="flex-1 overflow-auto">
+                {kavlingLogs.length === 0 ? (
+                  <div className="py-8 text-center text-stone-400">
+                    <p className="font-semibold">Belum ada log dalam Kavling ini</p>
+                    <p className="text-xs">Klik tombol "+ Log" untuk menambah batang log</p>
+                  </div>
+                ) : (
+                  <table className="w-full text-xs text-left">
+                    <thead>
+                      <tr className="border-b border-green-700 text-green-700 font-bold uppercase tracking-wider sticky top-0 bg-white/90 backdrop-blur-sm z-10">
+                        <th className="py-2.5 px-2 text-center">ID LOG</th>
+                        <th className="py-2.5 px-2 text-center">PANJANG (cm)</th>
+                        <th className="py-2.5 px-2 text-center">DIAMETER (cm)</th>
+                        <th className="py-2.5 px-2 text-center">VOLUME (m³)</th>
+                        <th className="py-2.5 px-2 text-center">STATUS</th>
+                        {(canUpdate || canDelete) && (
+                          <th className="py-2.5 px-2 text-center w-16">ACTION</th>
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-stone-100">
+                      {kavlingLogs.map((log) => (
+                        <tr key={log.id_log} className="text-green-700 hover:bg-stone-50 transition-colors">
+                          <td className="py-2 px-2 text-center font-mono font-medium">{log.id_log}</td>
+                          <td className="py-2 px-2 text-center">{log.panjang}</td>
+                          <td className="py-2 px-2 text-center">{log.diameter}</td>
+                          <td className="py-2 px-2 text-center font-medium">{log.volume.toFixed(3)}</td>
+                          <td className="py-2 px-2 text-center">
+                            {log.stage === 'Log' ? (
+                              <span className="px-2 py-0.5 text-[10px] font-medium text-green-800 bg-green-100 rounded border border-green-300">Log</span>
+                            ) : (
+                              <span className="px-2 py-0.5 text-[10px] font-medium text-amber-800 bg-amber-100 rounded border border-amber-300">
+                                {log.stage}
+                              </span>
+                            )}
+                          </td>
+                          {(canUpdate || canDelete) && (
+                            <td className="py-2 px-2 text-center">
+                              <div className="inline-flex items-center gap-1">
+                                {canUpdate && log.stage === 'Log' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenEdit(log)}
+                                    className="p-1 text-blue-700 hover:bg-blue-100/70 rounded transition-colors cursor-pointer"
+                                    title="Edit Log"
+                                  >
+                                    <Pencil className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                                {canDelete && log.stage === 'Log' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteLog(log)}
+                                    className="p-1 text-red-600 hover:bg-red-100/70 rounded transition-colors cursor-pointer"
+                                    title="Hapus Log"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </div>
-              <div className="flex justify-end pt-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedLogDetail(null);
-                    setSelectedLogId(null);
-                    setModalMode('log');
-                    setFormPanjang('');
-                    setFormDiameter('');
-                    setFormVolume('');
-                    setFormError(null);
-                    setIsModalOpen(true);
-                  }}
-                  className="h-9 px-4 bg-green-700 hover:bg-green-800 text-white font-bold rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Input Log</span>
-                </button>
-              </div>
+
+              {/* Add Log Button */}
+              {canCreate && kavlingLogs.every(l => l.stage === 'Log') && (
+                <div className="flex justify-end pt-3 border-t border-stone-200">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenInput(selectedKavling.kodeKavling!, selectedKavling.sortimen as SortimenValue)}
+                    className="h-9 px-4 bg-green-700 hover:bg-green-800 text-white font-bold rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>+ Tambah Log</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
       )}
 
+      {/* 5. Modal: Input Batch / Log / Edit Log */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="relative w-full max-w-[560px] p-5 bg-orange-50 rounded-[10px] border border-stone-300 shadow-xl flex flex-col gap-3">
-            <div className="flex justify-between items-center pb-2 border-b border-stone-300/60">
+          <div className="relative w-full max-w-[560px] p-5 bg-orange-50 rounded-[10px] border border-stone-300 shadow-xl flex flex-col gap-3 max-h-[90vh] overflow-auto">
+            <div className="flex justify-between items-center pb-2 border-b border-stone-300/60 flex-shrink-0">
               <h2 className="text-stone-800 text-xl font-bold font-sans">
                 {modalMode === 'batch'
-                  ? 'Input Batch'
+                  ? 'Input Kavling Baru'
                   : modalMode === 'log'
-                  ? 'Input Log'
+                  ? 'Tambah Log ke Kavling'
                   : 'Edit Log'}
               </h2>
               <button
@@ -826,16 +983,16 @@ const SORTIMEN_OPTIONS = [
               onInput={() => {
                 if (formError) setFormError(null);
               }}
-              className="p-4 bg-white/80 rounded-[10px] border border-stone-800/80 flex flex-col gap-3 text-xs"
+              className="p-4 bg-white/80 rounded-[10px] border border-stone-800/80 flex flex-col gap-3 text-xs flex-shrink-0"
             >
               {/* ID LOG */}
               <div className="flex flex-col gap-1">
-                <label className="font-semibold text-green-700">ID KAVLING</label>
+                <label className="font-semibold text-green-700">ID LOG</label>
                 <input
                   type="text"
                   required
                   maxLength={50}
-                  placeholder="KAV-2026-X-X-X"
+                  placeholder={modalMode === 'batch' ? 'KAV-2026-X' : 'KAV-2026-X.1'}
                   value={formIdLog}
                   onChange={(e) => setFormIdLog(e.target.value)}
                   className="w-full h-10 px-3 bg-white border border-stone-800 rounded font-mono text-green-700 focus:outline-none focus:border-green-700"
@@ -848,7 +1005,11 @@ const SORTIMEN_OPTIONS = [
                 <div className="relative">
                   <select
                     value={formSortimen}
-                    onChange={(e) => setFormSortimen(e.target.value)}
+                    onChange={(e) => {
+                      setFormSortimen(e.target.value as SortimenValue);
+                      // Reset diameter when sortimen changes
+                      setFormDiameter('');
+                    }}
                     className="w-full h-10 pl-3 pr-8 bg-white border border-stone-300 rounded text-green-700 font-medium appearance-none focus:outline-none focus:border-green-700 cursor-pointer"
                   >
                     {SORTIMEN_OPTIONS.map((option) => (
@@ -859,6 +1020,12 @@ const SORTIMEN_OPTIONS = [
                   </select>
                   <ChevronDown className="w-4 h-4 text-stone-500 absolute right-2.5 top-3 pointer-events-none" />
                 </div>
+                {/* Diameter range hint */}
+                {currentSortimenRange && (
+                  <p className="text-[10px] text-stone-500 mt-1">
+                    Diameter valid: {currentSortimenRange.minDiameter}–{currentSortimenRange.maxDiameter ? currentSortimenRange.maxDiameter : '∞'} cm
+                  </p>
+                )}
               </div>
 
               {/* Ukuran batch memakai kubikasi; input log memakai dimensi fisik */}
@@ -905,11 +1072,16 @@ const SORTIMEN_OPTIONS = [
                       required
                       min={0.1}
                       step="any"
-                      placeholder="20"
+                      placeholder={currentSortimenRange ? String(currentSortimenRange.minDiameter) : '20'}
                       value={formDiameter}
                       onChange={(e) => setFormDiameter(e.target.value === '' ? '' : Number(e.target.value))}
-                      className="w-full h-9 px-3 bg-white border border-stone-300 rounded text-green-700 focus:outline-none focus:border-green-700"
+                      className={`w-full h-9 px-3 bg-white rounded text-green-700 focus:outline-none focus:border-green-700 ${
+                        diameterError ? 'border-red-500' : 'border-stone-300'
+                      }`}
                     />
+                    {diameterError && (
+                      <p className="text-[10px] text-red-600 mt-0.5">{diameterError}</p>
+                    )}
                   </div>
                 </div>
               )}
@@ -966,7 +1138,7 @@ const SORTIMEN_OPTIONS = [
                     {modalMode === 'batch' ? (
                       <>
                         <Plus className="w-3.5 h-3.5" />
-                        <span>Simpan Batch</span>
+                        <span>Simpan Kavling</span>
                       </>
                     ) : modalMode === 'log' ? (
                       <>
