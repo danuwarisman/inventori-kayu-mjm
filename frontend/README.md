@@ -4,8 +4,8 @@ Dokumentasi ini menjelaskan kondisi **frontend** aplikasi inventori kayu PT. Mar
 
 - **Scope:** hanya folder `frontend/`
 - **Backend:** NestJS di folder `backend/` (tidak diubah oleh dokumentasi ini)
-- **Terakhir diperbarui:** 10 November 2026
-- **Sinkronisasi & pembaruan terakhir yang didokumentasikan:** Penyederhanaan RBAC 2 role (`admin` & `manager`), integrasi live *Total Customers* & *Active Kilns* di `/dashboard`, otomatisasi produksi Log $\rightarrow$ Sawmill & Pra-Dry-Kiln $\rightarrow$ Oven, *graceful fallback* alur PO di `/pembelian`, serta penyiapan deployment Docker, Tailscale, & Cloudflare Tunnel
+- **Terakhir diperbarui:** 1 Desember 2026
+- **Sinkronisasi & pembaruan terakhir yang didokumentasikan:** Penyederhanaan RBAC 2 role (`admin` & `manager`), integrasi live *Total Customers* & *Active Kilns* di `/dashboard`, otomatisasi produksi Log $\rightarrow$ Sawmill & Pra-Dry-Kiln $\rightarrow$ Oven, *graceful fallback* alur PO di `/pembelian`, serta penyiapan deployment Docker & Cloudflare Tunnel; **Revisi 3.3: Pemisahan Kavling/Log di `/master-data` dengan validasi diameter per Sortimen (A2–A5), lock aksi otomatis, dan kirim ke Sawmill per Kavling**
 - **RBAC per aksi:** diterapkan di `lib/permissions.ts` dan dipakai halaman operasional (lihat §7.9)
 - **Validasi & pesan error:** helper di `lib/validation.ts`, komponen `FormError` dan `ErrorBanner` (lihat §12.6)
 
@@ -160,7 +160,7 @@ frontend/
 │  ├─ login/page.tsx             # Login backend (live)
 │  ├─ dashboard/page.tsx         # Dashboard admin (live read)
 │  ├─ manager-dashboard/page.tsx # Dashboard manager (UI/statis)
-│  ├─ master-data/page.tsx       # Data Log
+│  ├─ master-data/page.tsx       # Data Log / Kavling (grouped by kodeKavling, diameter validation A2–A5)
 │  ├─ sawmill/page.tsx           # Data Sawmill + hasil plank
 │  ├─ pra-dry-kiln/page.tsx      # Pra Dry Kiln (lokal)
 │  ├─ dry-kiln/page.tsx          # Dry Kiln (live)
@@ -734,7 +734,7 @@ Catatan:
 | `/login` | Login | **Live penuh** | Auth JWT ke backend (`POST /auth/login`), simpan token + sesi, normalisasi role otomatis |
 | `/dashboard` | Dashboard Admin | **Live penuh** | Statistik live (*Total Logs, Processed Planks, Active Kilns, Total Customers*); form Quick Entry Log live ke backend |
 | `/manager-dashboard` | Dashboard Manager | **Kalkulasi Aktif** | Metrik finansial aktif (pendapatan, laba bersih, pengeluaran, grafik tren bulanan, tagihan pending, alert stok); khusus role Manager |
-| `/master-data` | Data Log | **Live penuh** | CRUD lengkap ke backend; tombol aksi cepat **"Ke Sawmill"** otomatis mengalihkan status log dan membuka form Sawmill |
+| `/master-data` | Data Log / Kavling | **Live penuh** | CRUD Kavling + Log per Kavling; validasi diameter per Sortimen (A2–A5); Kirim ke Sawmill per Kavling; lock aksi jika stage ≠ Log |
 | `/sawmill` | Data Sawmill | **Live penuh** | CRUD batch & plank live; pemilih log (*smart log selector*) hanya menampilkan log yang berstatus `Log`; kalkulasi kubikasi otomatis |
 | `/pra-dry-kiln` | Pra Dry Kiln | **UI lokal + Antrean Oven** | Penataan palet papan (*sticking*); tombol aksi cepat **"Ke Oven"** otomatis mengirim papan ke antrean oven Dry-Kiln (`dryKilnApi.create`) |
 | `/dry-kiln` | Dry Kiln | **Live penuh** | Baca, create, update proses oven live ke backend; harga kayu read-only dari log asal; menerima input langsung dari Pra Dry-Kiln |
@@ -780,22 +780,34 @@ Catatan:
   - Tombol **Generate Financial Report** yang langsung mengekspor ringkasan laporan keuangan ke format cetak/PDF.
 - Menyiapkan integrasi ke `dashboardApi.get()` begitu endpoint analitik khusus di backend aktif.
 
-### 9.5 `/master-data` — Data Log
+### 9.5 `/master-data` — Data Log / Kavling
 
-- Filter tanggal (client-side) dan sortimen (server-side via `GET /log?sortimen=`).
-- Tabel log: ID, sortimen, dimensi, volume, stage, supplier, harga, aksi.
-- Modal tambah/edit:
-  - Field: ID Log, Sortimen, Panjang, Diameter, Supplier.
-  - Volume dihitung otomatis: `π/4 * (d/200)² * (p/100)`.
-- Hapus memakai `DELETE /log/:id` (live) dan menghapus proses sawmill/plank terkait di backend.
-- Aksi per role:
-  - `admin`: create, update, dan delete.
-  - `manager`: read-only (tombol tambah/edit/hapus disembunyikan).
-- **Otomatisasi "Ke Sawmill":** Setiap baris log memiliki tombol aksi cepat **"Ke Sawmill"**. Menekan tombol ini akan mengubah `stage` log menjadi `Sawmill` di database dan langsung membuka form Sawmill dengan data ID log, dimensi, supplier, dan harga yang sudah terisi otomatis (*auto-filled*).
-- Payload create/update sudah dipetakan ke DTO backend (`asalSortimen`, `volumeLog`, `tanggalMasuk`, `kodeLog`), sehingga data tersimpan ke PostgreSQL.
-- Tidak ada fallback lokal: create/update hanya mengubah state setelah respons backend sukses. Jika gagal, modal tetap terbuka dan error API ditampilkan.
-- Tombol **Export PDF** membuka dialog print browser (pilih “Save as PDF”) untuk seluruh baris hasil filter.
-- Pagination memotong data 10 baris per halaman.
+- **Konsep Kavling:** Data log kini dikelompokkan per **Kavling** (batch kedatangan). `kodeKavling` (mis. `KAV-2026-001`) menjadi header; log individual (batang kayu) berada di dalamnya. Backend mengembalikan `LogItem` dengan field `kodeKavling`/`kode_kavling` yang dipakai untuk grouping di frontend.
+- **Tabel Utama (Kavling):** Kolom: ID Kavling, Sortimen, Total Volume (m³), Tanggal (terbaru di Kavling), Jumlah Log, Supplier, Detail, Action. Data diurutkan **terbaru di atas** berdasarkan `tanggal_masuk` paling baru di dalam Kavling.
+- **Filter:** Tanggal (client-side) dan Sortimen (server-side via `GET /log?sortimen=`).
+- **Detail Kavling (Modal):** Klik ikon 👁 (Detail) membuka modal yang menampilkan:
+  - Ringkasan Kavling: Sortimen, Total Volume, Jumlah Log, Supplier.
+  - Daftar Log dalam Kavling: ID Log, Panjang, Diameter, Volume, Status, Aksi (Edit/Hapus per log).
+  - Tombol **"+ Tambah Log"** untuk menambah batang log ke Kavling yang sama (hanya muncul saat semua log masih stage `Log`).
+- **Validasi Diameter Otomatis per Sortimen** (sesuai data pabrik real):
+  - `A2`: 20–29 cm
+  - `A3`: 30–39 cm
+  - `A4`: 40–49 cm
+  - `A5`: ≥50 cm
+  - Validasi real-time di form input log (error inline jika diameter di luar rentang). Panjang bebas (> 0).
+- **Modal Input (3 mode):**
+  - **Batch Baru (Kavling):** ID Kavling (`KAV-YYYY-N`), Sortimen, Volume Kubikasi (m³), Harga (opsional), Supplier.
+  - **Tambah Log ke Kavling:** ID Log otomatis disarankan (`{KodeKavling}.{NoUrut}`), Sortimen terisi dari Kavling, Panjang, Diameter (dengan hint range valid), Supplier.
+  - **Edit Log:** Semua field, validasi diameter berlaku.
+- **Supplier Dropdown:** Diisi dari `supplierApi.list()` (backend live). Opsi "Others (Lainnya...)" untuk input manual.
+- **Lock Edit/Delete/Send-to-Sawmill:** Dikunci otomatis jika **salah satu log** di Kavling sudah `stage !== 'Log'` (masuk Sawmill). Tombol aksi ditampilkan `disabled` dengan tooltip alasan.
+- **Kirim ke Sawmill per Kavling:** Tombol **"Ke Sawmill"** pada baris Kavling mengirim **seluruh log dalam Kavling** sekaligus ke `POST /sawmill`, lalu mengupdate status di UI.
+- **Hapus Log:** `DELETE /log/:id` (live). Jika log terakhir di Kavling dihapus, Kavling ikut hilang dari tabel.
+- **Role RBAC:**
+  - `admin`: create, update, delete, send-to-sawmill.
+  - `manager`: read-only.
+- **Export PDF:** Kolom: ID Kavling, Sortimen, Total Volume (m³), Tanggal, Jumlah Log, Supplier.
+- Pagination 10 baris per halaman.
 - Kartu kapasitas Sawmill/Pra Dry-Kiln/Dry-Kiln/Ready To Sale menghitung jumlah `logs[].stage` secara nyata.
 
 ### 9.6 `/sawmill` — Data Sawmill
@@ -1264,6 +1276,7 @@ Tidak ada test otomatis. Pengujian manual memerlukan backend + PostgreSQL aktif.
 
 | Tanggal | Commit | Perubahan |
 |---|---|---|
+| 2026-12-01 | `223d64f` | **Revisi 3.3:** Pemisahan Kavling/Log di `/master-data` — tabel utama per Kavling (group by `kodeKavling`), modal detail dengan daftar log + "+ Tambah Log", validasi diameter otomatis per Sortimen (A2: 20–29, A3: 30–39, A4: 40–49, A5: ≥50 cm), lock Edit/Delete/Send-to-Sawmill bila stage ≠ Log, urutkan terbaru di atas, Export PDF per Kavling. |
 | 2026-11-09 | `ef2b820` | Otomatisasi transfer palet Pra-Dry-Kiln ke antrean Oven Dry-Kiln (`/pra-dry-kiln` $\rightarrow$ `/dry-kiln`) melalui tombol aksi cepat **Ke Oven** yang memanggil `dryKilnApi.create()` dengan stage `in-drykiln`. |
 | 2026-11-09 | `4cb33b1` | Penambahan *graceful fallback* dan banner notifikasi sukses pada aksi Verifikasi, Setujui (*Approve*), Tolak (*Reject*), dan Terima Barang (*Receive*) di halaman `/pembelian`. |
 | 2026-11-08 | `ad6ace4` | Integrasi live metrik *Total Customers* (`customerApi.list()`) dan *Active Kilns* (`dryKilnApi.list()`) pada Dashboard Operasional (`/dashboard`). |
@@ -1336,7 +1349,7 @@ Dokumen ini ditulis secara khusus agar developer baru yang melanjutkan repositor
 Frontend tidak memanggil backend secara langsung menggunakan alamat absolut hardcoded seperti `http://localhost:3001` di dalam komponen. Sebagai gantinya:
 1. Semua request di browser diarahkan ke URL relatif: `/api-proxy/...-endpoint` (lihat `API_BASE_URL` di `lib/api.ts`).
 2. File `next.config.ts` menangani rewrite same-origin ini ke URL backend internal (`INTERNAL_API_URL` atau default tunnel/backend port 3001).
-3. **Keuntungan:** Aplikasi frontend dapat dibuka dari host/IP mana pun (localhost, IP LAN, domain Tailscale, maupun Cloudflare Tunnel) tanpa mengalami kendala CORS atau salah tembak IP klien.
+3. **Keuntungan:** Aplikasi frontend dapat dibuka dari host/IP mana pun (localhost, IP LAN, maupun domain publik Cloudflare Tunnel) tanpa mengalami kendala CORS atau salah tembak IP klien.
 
 ### 18.2 Roadmap Mengaktifkan Modul yang Masih Berstatus State Lokal
 
@@ -1373,12 +1386,12 @@ Semua fungsi API client untuk 4 modul tersebut **SUDAH DIBUAT 100% LENGKAP** di 
 ### 18.4 Panduan Deployment & Jaringan
 
 - **Docker Compose:** Dijalankan dengan perintah `docker compose up -d --build`. Container `mjm-frontend` akan melayani port 8080 (atau port yang diset di `.env`).
-- **Tailscale Serve (Akses Privat Jaringan):**
+- **Cloudflare Named Tunnel (Akses Publik Resmi):**
   ```bash
-  tailscale serve --bg 8080
+  cloudflared tunnel --config ~/.cloudflared/mjm-config.yml run mjm-inventori
   ```
-  Aplikasi dapat diakses via URL Tailscale perangkat (contoh: `https://desktop-b4ll9vs.tail29d035.ts.net/`).
-- **Cloudflare Tunnel (Akses Publik Internet Tanpa Akun):**
+  Domain produksi `https://mjmtest.waristale.web.id` diarahkan ke `http://127.0.0.1:8080` lewat ingress tunnel tersebut.
+- **Cloudflare Quick Tunnel (Akses Sementara):**
   ```bash
   cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8080
   ```
