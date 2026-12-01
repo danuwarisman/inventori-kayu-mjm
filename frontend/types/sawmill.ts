@@ -22,6 +22,8 @@ export interface SawmillItem {
   idSawmill?: number;
   id_sawmill: string;
   kodeSawmill?: string;
+  kodeKavling?: string | null;
+  kode_kavling?: string | null;
   id_log_asal: string;
   idLog?: number;
   sortimen: string;

@@ -230,12 +230,12 @@ export default function DataLogPage() {
     setIsModalOpen(true);
   };
 
-  const handleOpenKavlingDetail = (kavling: ReturnType<typeof kavlingGroups>[0]) => {
+  const handleOpenKavlingDetail = (kavling: (typeof kavlingGroups)[number]) => {
     setSelectedKavling({
       ...kavling.logs[0],
       kodeKavling: kavling.kodeKavling,
     } as LogItem);
-    setKavlingLogs(kavling.logs.sort((a, b) => 
+    setKavlingLogs(kavling.logs.sort((a: LogItem, b: LogItem) => 
       new Date(b.tanggal_masuk).getTime() - new Date(a.tanggal_masuk).getTime()
     ));
   };
@@ -383,7 +383,7 @@ export default function DataLogPage() {
     setIsModalOpen(false);
   };
 
-  const handleSendKavlingToSawmill = async (kavling: ReturnType<typeof kavlingGroups>[0]) => {
+  const handleSendKavlingToSawmill = async (kavling: (typeof kavlingGroups)[number]) => {
     const ok = await confirm({
       title: 'Kirim Kavling ke Sawmill',
       message: `Kirim seluruh kayu log di Kavling ${kavling.kodeKavling} (${kavling.logs.length} batang, ${kavling.totalVolume.toFixed(3)} m³) ke proses Sawmill?`,
@@ -415,7 +415,7 @@ export default function DataLogPage() {
 
       setLogs((prev) =>
         prev.map((l) =>
-          kavling.logs.some(kl => kl.id_log === l.id_log)
+          kavling.logs.some((kl: LogItem) => kl.id_log === l.id_log)
             ? { ...l, stage: 'Sawmill', statusLog: 'Sawmill' }
             : l
         )
