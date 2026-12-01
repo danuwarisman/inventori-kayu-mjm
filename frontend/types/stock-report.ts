@@ -5,11 +5,11 @@ export interface StockReportItem {
   id_log: string;
   sortimen: string;
   grade: string;
-  thickness: number; // mm
-  width: number;     // mm
-  length: number;    // mm
+  thickness: number; // cm (konsisten dengan Sawmill & Dry-Kiln)
+  width: number;     // cm
+  length: number;    // cm
   dimensions: string;
-  volume: number;    // m³ (tetap dipertahankan untuk kompatibilitas data)
+  volume: number;    // m³ (cm³ / 1.000.000)
   availablePlanks?: number;
   totalPlanks?: number;
   status: StockStatus;
@@ -20,9 +20,9 @@ export interface StockReportFormData {
   id_log: string;
   sortimen: string;
   grade: string;
-  thickness: number | '';
-  width: number | '';
-  length: number | '';
+  thickness: number | ''; // cm
+  width: number | '';     // cm
+  length: number | '';    // cm
   status: StockStatus;
   availablePlanks: number | '';
   totalPlanks: number | '';

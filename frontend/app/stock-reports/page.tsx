@@ -14,7 +14,7 @@ import { exportToPdf } from '@/lib/export';
 import useSessionUser from '@/lib/useSessionUser';
 import { useGlobalSearch } from '@/lib/useGlobalSearch';
 import { can } from '@/lib/permissions';
-import { dryKilnApi, getApiErrorMessage } from '@/lib/api';
+import { dryKilnApi, stockApi, getApiErrorMessage } from '@/lib/api';
 import Pagination from '@/components/Pagination';
 import ErrorBanner from '@/components/ErrorBanner';
 import {
@@ -66,6 +66,39 @@ export default function StockReportsPage() {
   const [finishedDryKiln, setFinishedDryKiln] = useState<DryKilnItem[]>([]);
   const [selectedPalletId, setSelectedPalletId] = useState('');
   const [pageError, setPageError] = useState<string | null>(null);
+  const [isLoadingStocks, setIsLoadingStocks] = useState(false);
+
+  // Fetch stok dari backend /stock (akan aktif saat backend siap)
+  const fetchStocks = useCallback(async () => {
+    setIsLoadingStocks(true);
+    try {
+      const items = await stockApi.list();
+      // Map StockItem (backend) -> StockReportItem (UI)
+      const mapped: StockReportItem[] = items.map((item) => ({
+        id_palet: item.kodePlank ?? undefined,
+        id_log: item.kodeLog ?? String(item.idLogAsal),
+        sortimen: item.sortimen,
+        grade: item.grade,
+        thickness: item.tinggi,  // cm (backend sudah dalam cm)
+        width: item.lebar,       // cm
+        length: item.panjang,    // cm
+        dimensions: `${item.tinggi}cm x ${item.lebar}cm x ${item.panjang}cm`,
+        volume: item.volume,     // m³
+        availablePlanks: 1,
+        totalPlanks: 1,
+        status: item.status,
+        date: new Date().toISOString().split('T')[0],
+      }));
+      setStocks(mapped);
+      setPageError(null);
+    } catch (err) {
+      // Backend /stock belum siap - gunakan state lokal (zero dummy data)
+      // Jangan tampilkan error agar UI tetap bisa dipakai untuk input manual
+      console.debug('[StockReports] Backend /stock belum tersedia, menggunakan state lokal', err);
+    } finally {
+      setIsLoadingStocks(false);
+    }
+  }, []);
 
   const fetchFinishedDryKiln = useCallback(() => {
     return dryKilnApi
@@ -87,11 +120,13 @@ export default function StockReportsPage() {
 
   useEffect(() => {
     fetchFinishedDryKiln();
-  }, [fetchFinishedDryKiln]);
+    fetchStocks(); // Siap untuk backend /stock
+  }, [fetchFinishedDryKiln, fetchStocks]);
 
   const handleRetryLoad = () => {
     setPageError(null);
     fetchFinishedDryKiln();
+    fetchStocks();
   };
 
   const eligiblePallets = useMemo<EligiblePallet[]>(() => {
@@ -122,24 +157,25 @@ export default function StockReportsPage() {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Form State
+  // Form State (satuan cm, konsisten dengan Sawmill & Dry-Kiln)
   const [formData, setFormData] = useState<StockReportFormData>({
     id_log: '',
     sortimen: 'A4',
     grade: 'Grade A',
-    thickness: 50,
-    width: 200,
-    length: 2400,
+    thickness: 5,    // cm
+    width: 20,       // cm
+    length: 240,     // cm
     status: 'Available',
     availablePlanks: 20,
     totalPlanks: 20,
   });
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Hitung volume kubikasi: T(mm) * W(mm) * L(mm) / 1.000.000.000 (m³)
+  // Hitung volume kubikasi: T(cm) * W(cm) * L(cm) / 1.000.000 (m³)
+  // Konsisten dengan modul Sawmill & Dry-Kiln (cm³ / 1.000.000 = m³)
   const calculateVolume = (t: number, w: number, l: number): number => {
     if (!t || !w || !l) return 0;
-    return Number(((t * w * l) / 1000000000).toFixed(3));
+    return Number(((t * w * l) / 1000000).toFixed(3));
   };
 
   const getStockStatus = (available: number, total: number): StockStatus => {
@@ -162,9 +198,9 @@ export default function StockReportsPage() {
       id_log: `L-${currentYear}-3-A-${stocks.length + 1}`,
       sortimen: 'A4',
       grade: 'Grade A',
-      thickness: 50,
-      width: 200,
-      length: 2400,
+      thickness: 5,    // cm
+      width: 20,       // cm
+      length: 240,     // cm
       status: 'Available',
       availablePlanks: 20,
       totalPlanks: 20,
@@ -214,7 +250,7 @@ export default function StockReportsPage() {
       thickness: t,
       width: w,
       length: l,
-      dimensions: `${t}mm x ${w}mm x ${l}mm`,
+      dimensions: `${t}cm x ${w}cm x ${l}cm`,
       volume: vol,
       availablePlanks: selectedPallet.items.length,
       totalPlanks: selectedPallet.items.length,
@@ -442,13 +478,13 @@ export default function StockReportsPage() {
                       {item.id_palet ?? '-'}
                     </td>
                     <td className="py-3 px-3 text-center whitespace-nowrap">
-                      {item.thickness} mm
+                      {item.thickness} cm
                     </td>
                     <td className="py-3 px-3 text-center whitespace-nowrap">
-                      {item.length} mm
+                      {item.length} cm
                     </td>
                     <td className="py-3 px-3 text-center whitespace-nowrap">
-                      {item.width} mm
+                      {item.width} cm
                     </td>
                     <td className="py-3 px-3 text-center">
                       <span className="inline-block px-2 py-0.5 border border-green-700 rounded-xs text-[11px] font-semibold">
@@ -522,9 +558,9 @@ export default function StockReportsPage() {
                         id_log: source.id_log,
                         sortimen: source.sortimen,
                         grade: source.grade as PlankGrade,
-                        thickness: source.tinggi * 10,
-                        width: source.lebar * 10,
-                        length: source.panjang * 10,
+                        thickness: source.tinggi,   // cm (konsisten dengan Dry-Kiln)
+                        width: source.lebar,       // cm
+                        length: source.panjang,    // cm
                       });
                     }
                   }}
