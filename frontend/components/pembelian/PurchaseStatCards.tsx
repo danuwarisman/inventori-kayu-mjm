@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ShoppingBag, DollarSign, Clock, CheckCircle2 } from 'lucide-react';
+import { ShoppingBag, DollarSign, CheckCircle2, Calendar } from 'lucide-react';
 import { PurchaseOrder } from '@/types/purchase';
 
 interface PurchaseStatCardsProps {
@@ -15,9 +15,24 @@ export default function PurchaseStatCards({ orders }: PurchaseStatCardsProps) {
     return sum + (order.totalHarga ?? 0);
   }, 0);
 
-  const activeCount = orders.filter(
-    (o) => o.statusPembelian !== 'DIBATALKAN' && o.statusPembelian !== 'DITOLAK'
+  const diterimaCount = orders.filter(
+    (o) => o.statusPembelian === 'DITERIMA'
   ).length;
+
+  // Pembelian bulan ini
+  const now = new Date();
+  const currentMonth = now.getMonth();
+  const currentYear = now.getFullYear();
+  const monthlyOrders = orders.filter((o) => {
+    const orderDate = new Date(o.tanggalBeli);
+    return orderDate.getMonth() === currentMonth && orderDate.getFullYear() === currentYear;
+  });
+  const monthlyCount = monthlyOrders.length;
+  const monthlyVolume = monthlyOrders.reduce((sum, o) => {
+    const vol = o.detailPembelian?.reduce((s, d) => s + (d.volume || 0), 0) || 0;
+    return sum + vol;
+  }, 0);
+  const monthlyTotal = monthlyOrders.reduce((sum, o) => sum + (o.totalHarga ?? 0), 0);
 
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 font-sans">
@@ -61,31 +76,11 @@ export default function PurchaseStatCards({ orders }: PurchaseStatCardsProps) {
         </div>
       </div>
 
-      {/* Menunggu Verifikasi/Approval */}
+      {/* Diterima */}
       <div className="p-4 bg-white rounded-xl shadow-xs border border-neutral-200 flex flex-col justify-between gap-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-            Pesanan Aktif
-          </span>
-          <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600">
-            <Clock className="w-4 h-4" />
-          </div>
-        </div>
-        <div>
-          <div className="text-2xl font-bold text-amber-600">
-            {activeCount.toLocaleString('id-ID')}
-          </div>
-          <p className="text-[11px] text-stone-400 mt-0.5">
-            Draft & verifikasi berjalan
-          </p>
-        </div>
-      </div>
-
-      {/* Selesai / Disetujui */}
-      <div className="p-4 bg-white rounded-xl shadow-xs border border-neutral-200 flex flex-col justify-between gap-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-            Selesai / Diterima
+            Diterima
           </span>
           <div className="w-8 h-8 rounded-lg bg-teal-50 flex items-center justify-center text-teal-700">
             <CheckCircle2 className="w-4 h-4" />
@@ -93,10 +88,30 @@ export default function PurchaseStatCards({ orders }: PurchaseStatCardsProps) {
         </div>
         <div>
           <div className="text-2xl font-bold text-teal-700">
-            {orders.filter((o) => o.statusPembelian === 'DISETUJUI' || o.statusPembelian === 'DITERIMA').length.toLocaleString('id-ID')}
+            {diterimaCount.toLocaleString('id-ID')}
           </div>
           <p className="text-[11px] text-stone-400 mt-0.5">
-            Pesanan disetujui / diterima
+            Pesanan status DITERIMA
+          </p>
+        </div>
+      </div>
+
+      {/* Pembelian Bulan Ini */}
+      <div className="p-4 bg-white rounded-xl shadow-xs border border-neutral-200 flex flex-col justify-between gap-3">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
+            Bulan Ini
+          </span>
+          <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-700">
+            <Calendar className="w-4 h-4" />
+          </div>
+        </div>
+        <div>
+          <div className="text-2xl font-bold text-blue-700">
+            {monthlyCount.toLocaleString('id-ID')} PO
+          </div>
+          <p className="text-[11px] text-stone-400 mt-0.5">
+            {monthlyVolume.toFixed(2)} m³ • Rp {monthlyTotal.toLocaleString('id-ID')}
           </p>
         </div>
       </div>

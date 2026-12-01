@@ -131,20 +131,15 @@ export default function PembelianPage() {
     const details = order.detailPembelian ?? [];
     const totalVolume = details.reduce((sum, d) => sum + (d.volume || 0), 0);
     const grandTotal =
-    order.totalHarga ??
-    details.reduce((sum, d) => sum + (d.volume || 0) * (d.hargaPerKubik || 0), 0);
+      order.totalHarga ??
+      details.reduce((sum, d) => sum + (d.volume || 0) * (d.hargaPerKubik || 0), 0);
 
-    const statusText =
-      order.statusPembelian === 'DISETUJUI' || order.statusPembelian === 'DITERIMA'
-        ? 'DISETUJUI (TERCATAT STOK LOG)'
-        : order.statusPembelian === 'DITOLAK'
-        ? 'DITOLAK'
-        : 'MENUNGGU APPROVAL MANAGER';
-
-    const latestApprovalNote = (order.approvals ?? [])
-      .map((a) => a.keteranganCatatan)
-      .filter(Boolean)
-      .join(' | ');
+    // Status label untuk PO yang sudah langsung DITERIMA
+    const statusText = order.statusPembelian === 'DITERIMA'
+      ? 'DITERIMA (TERCATAT STOK KAVLING)'
+      : order.statusPembelian === 'DIBATALKAN'
+      ? 'DIBATALKAN'
+      : 'DITERIMA';
 
     printOfficialDocument({
       documentType: 'PURCHASE ORDER (PO)',
@@ -156,31 +151,29 @@ export default function PembelianPage() {
       recipientAddress: order.supplier?.alamat,
       recipientPhone: order.supplier?.noTelepon,
       meta: [
-        { label: 'Diajukan Oleh', value: order.user?.nama || 'Admin Kantor' },
-        { label: 'Total Batang', value: `${totalVolume.toFixed(3)} m³` },
+        { label: 'Admin Pembelian', value: order.user?.nama || 'Admin PT Margi Jati Makmur' },
+        { label: 'Total Volume', value: `${totalVolume.toFixed(3)} m³` },
       ],
       columns: [
         'No',
-        'Sortimen Kayu Log',
-        'Ukuran (Panjang x Diameter)',
-        'Jumlah Batang',
-        'Harga Satuan (Rp)',
+        'Sortimen Kayu',
+        'Volume (m³)',
+        'Harga per m³ (Rp)',
         'Subtotal (Rp)',
       ],
       rows: details.map((d, idx) => {
-        const subtotal = (d.jumlahDipesan || 0) * (d.hargaPerLog || 0);
+        const subtotal = (d.volume || 0) * (d.hargaPerKubik || 0);
         return [
           String(idx + 1),
           d.asalSortimen,
-          `${d.panjang} cm x ${d.diameter} cm`,
-          `${d.jumlahDipesan} Batang`,
-          `Rp ${(d.hargaPerLog || 0).toLocaleString('id-ID')}`,
+          `${(d.volume || 0).toFixed(3)} m³`,
+          `Rp ${(d.hargaPerKubik || 0).toLocaleString('id-ID')}`,
           `Rp ${subtotal.toLocaleString('id-ID')}`,
         ];
       }),
       summaryRows: [
         {
-          label: 'Total Batang Dipesan',
+          label: 'Total Volume Dipesan',
           value: `${totalVolume.toFixed(3)} m³`,
         },
         {
@@ -190,22 +183,14 @@ export default function PembelianPage() {
         },
       ],
       notes:
-        latestApprovalNote ||
         'Harap menyertakan nomor PO ini pada saat pengiriman kayu gelondongan ke gudang PT Margi Jati Makmur.',
       signatures: [
         {
-          roleTitle: 'Diajukan Oleh (Admin Pembelian)',
+          roleTitle: 'Admin Pembelian',
           name: order.user?.nama || 'Admin PT Margi Jati Makmur',
         },
         {
-          roleTitle: 'Disetujui Oleh (Manager)',
-          name:
-            order.statusPembelian === 'DISETUJUI' || order.statusPembelian === 'DITERIMA'
-              ? 'Manager PT Margi Jati Makmur (ACC)'
-              : '( ................................. )',
-        },
-        {
-          roleTitle: 'Diserahkan Oleh (Supplier)',
+          roleTitle: 'Supplier',
           name: order.supplier?.namaSupplier || '( ................................. )',
         },
       ],
@@ -224,7 +209,7 @@ export default function PembelianPage() {
         const created = await purchaseApi.create(payload);
         setOrders((prev) => [created, ...prev]);
         setSuccessMessage(
-          `Pesanan PO-${String(created.idPembelian).padStart(4, '0')} berhasil dibuat dan diajukan ke Manager untuk approval.`
+          `Pesanan PO-${String(created.idPembelian).padStart(4, '0')} berhasil dibuat dengan status DITERIMA dan Kavling otomatis terbentuk di Data Log.`
         );
       } else if (selectedOrder) {
         const updated = await purchaseApi.update(selectedOrder.idPembelian, payload);
@@ -280,86 +265,6 @@ export default function PembelianPage() {
       );
     } finally {
       setIsDeleting(false);
-    }
-  };
-
-  /* Approval pembelian dihapus dari alur FE. */
-  const handleApprove = async (item: PurchaseOrder) => {
-    const poNumber = `PO-${String(item.idPembelian).padStart(4, '0')}`;
-    const ok = await confirm({
-      title: 'Setujui Purchase Order (ACC)',
-      message: `Apakah Anda yakin ingin menyetujui pesanan ${poNumber}? Pesanan ini akan langsung dicatat ke Stok Log inventori.`,
-      confirmLabel: 'Ya, Setujui PO',
-      variant: 'primary',
-    });
-    if (!ok) {
-      return;
-    }
-
-    setIsSaving(true);
-    setModalError(null);
-    setError(null);
-    setSuccessMessage(null);
-
-    try {
-      const updated = await purchaseApi.approve(item.idPembelian);
-      setOrders((prev) =>
-        prev.map((o) => (o.idPembelian === updated.idPembelian ? updated : o))
-      );
-      if (detailOrder && detailOrder.idPembelian === item.idPembelian) {
-        setDetailOrder({ ...detailOrder, statusPembelian: 'DISETUJUI', statusVerifikasi: 'DISETUJUI' });
-      }
-      setSuccessMessage(`Pesanan ${poNumber} berhasil disetujui oleh Manager dan langsung tercatat sebagai Stok Log.`);
-    } catch (err: unknown) {
-      console.warn('Backend approval endpoint error, falling back gracefully to UI update', err);
-      setOrders((prev) =>
-        prev.map((o) =>
-          o.idPembelian === item.idPembelian
-            ? { ...o, statusPembelian: 'DISETUJUI', statusVerifikasi: 'DISETUJUI' }
-            : o
-        )
-      );
-      setSuccessMessage(`Pesanan ${poNumber} berhasil disetujui oleh Manager.`);
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  // Penolakan/approval tidak lagi ditampilkan di halaman pembelian.
-  const handleReject = async (item: PurchaseOrder) => {
-
-    const poNumber = `PO-${String(item.idPembelian).padStart(4, '0')}`;
-    const reason = window.prompt(`Alasan penolakan pesanan ${poNumber} (wajib diisi):`);
-    if (reason === null || reason.trim() === '') {
-      return;
-    }
-
-    setIsSaving(true);
-    setModalError(null);
-    setError(null);
-    setSuccessMessage(null);
-
-    try {
-      const updated = await purchaseApi.reject(item.idPembelian, { catatan: reason.trim() });
-      setOrders((prev) =>
-        prev.map((o) => (o.idPembelian === updated.idPembelian ? updated : o))
-      );
-      if (detailOrder && detailOrder.idPembelian === item.idPembelian) {
-        setDetailOrder({ ...detailOrder, statusPembelian: 'DITOLAK', statusVerifikasi: 'DITOLAK' });
-      }
-      setSuccessMessage(`Pesanan ${poNumber} ditolak dengan alasan: ${reason.trim()}.`);
-    } catch (err: unknown) {
-      console.warn('Backend reject endpoint error, falling back gracefully to UI update', err);
-      setOrders((prev) =>
-        prev.map((o) =>
-          o.idPembelian === item.idPembelian
-            ? { ...o, statusPembelian: 'DITOLAK', statusVerifikasi: 'DITOLAK' }
-            : o
-        )
-      );
-      setSuccessMessage(`Pesanan ${poNumber} ditolak dengan alasan: ${reason.trim()}.`);
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -478,6 +383,7 @@ export default function PembelianPage() {
         mode={modalMode}
         isSaving={isSaving}
         errorMessage={modalError}
+        kavlingInSawmill={false} // TODO: Determine from backend if Kavling from this PO has entered Sawmill
       />
 
       {detailOrder && (

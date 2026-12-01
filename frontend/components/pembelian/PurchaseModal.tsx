@@ -22,6 +22,8 @@ interface PurchaseModalProps {
   mode: 'input' | 'edit';
   isSaving?: boolean;
   errorMessage?: string | null;
+  /** Jika true, item detail tidak bisa diedit karena Kavling sudah masuk Sawmill */
+  kavlingInSawmill?: boolean;
 }
 
 const DEFAULT_ROW: PurchaseDetailRow = {
@@ -40,6 +42,7 @@ export default function PurchaseModal({
   mode,
   isSaving = false,
   errorMessage = null,
+  kavlingInSawmill = false,
 }: PurchaseModalProps) {
   const [idSupplier, setIdSupplier] = useState<string>('');
   const [tanggalBeli, setTanggalBeli] = useState<string>(toISODate());
@@ -247,7 +250,7 @@ export default function PurchaseModal({
                   Tentukan spesifikasi sortimen, dimensi potongan, dan harga beli per batang.
                 </p>
               </div>
-              {mode === 'input' && (
+              {(mode === 'input' || (mode === 'edit' && !kavlingInSawmill)) && (
                 <button
                   type="button"
                   onClick={handleAddRow}
@@ -275,7 +278,7 @@ export default function PurchaseModal({
                       <span className="font-bold text-stone-700">
                         Item #{index + 1}
                       </span>
-                      {mode === 'input' && detailRows.length > 1 && (
+                      {(mode === 'input' || (mode === 'edit' && !kavlingInSawmill)) && detailRows.length > 1 && (
                         <button
                           type="button"
                           onClick={() => handleRemoveRow(index)}
@@ -297,7 +300,7 @@ export default function PurchaseModal({
                           required
                           placeholder="cth. Jati A1 / Sengon Log"
                           value={row.asalSortimen}
-                          disabled={mode === 'edit'}
+                          disabled={mode === 'edit' && kavlingInSawmill}
                           onChange={(e) =>
                             handleUpdateRow(index, 'asalSortimen', e.target.value)
                           }
@@ -307,7 +310,7 @@ export default function PurchaseModal({
 
                       <div className="flex flex-col gap-1">
                         <label className="text-[11px] font-medium text-stone-600">Volume (m³)</label>
-                        <input type="number" step="0.001" min="0.001" required placeholder="cth. 2.5" value={row.volume} disabled={mode === 'edit'} onChange={(e) => handleUpdateRow(index, 'volume', e.target.value)} className="h-8 px-2.5 bg-white border border-stone-300 rounded text-stone-900 text-xs focus:outline-none focus:border-green-700 disabled:bg-stone-100" />
+                        <input type="number" step="0.001" min="0.001" required placeholder="cth. 2.5" value={row.volume} disabled={mode === 'edit' && kavlingInSawmill} onChange={(e) => handleUpdateRow(index, 'volume', e.target.value)} className="h-8 px-2.5 bg-white border border-stone-300 rounded text-stone-900 text-xs focus:outline-none focus:border-green-700 disabled:bg-stone-100" />
                       </div>
                       <div className="flex flex-col gap-1">
                         <label className="text-[11px] font-medium text-stone-600">Harga per m³ (satu harga)</label>
