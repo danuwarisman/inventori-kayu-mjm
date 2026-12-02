@@ -15,6 +15,10 @@ export class CreateLogDto {
   @IsString()
   @IsOptional()
   id_log?: string;
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  kodeKavling?: string;
 
   @IsString()
   @IsNotEmpty()

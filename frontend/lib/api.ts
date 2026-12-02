@@ -1,4 +1,4 @@
-/**
+﻿/**
  * API client frontend -> backend NestJS.
  *
  * CATATAN KONTRAK (per skema Prisma backend saat ini):
@@ -13,6 +13,7 @@ import { LogItem } from '@/types/log';
 import { SawmillItem, PlankItem } from '@/types/sawmill';
 import {
   DryKilnItem,
+  DryKilnCreatePayload,
   HasilDryKilnItem,
   HasilDryKilnPayload,
 } from '@/types/dry-kiln';
@@ -372,6 +373,7 @@ function toBackendLogPayload(data: Partial<LogItem>) {
 
   return compactPayload({
     kodeLog: data.kodeLog ?? data.id_log,
+    kodeKavling: data.kodeKavling ?? data.kode_kavling,
     asalSortimen: data.sortimen,
     panjang: p,
     diameter: d,
@@ -650,8 +652,46 @@ export const sawmillApi = {
 /* Dry Kiln Endpoints                                                  */
 /* ------------------------------------------------------------------ */
 
+function normalizeDryKilnItem(raw: any): DryKilnItem {
+  const planks = Array.isArray(raw.planks)
+    ? raw.planks.map((plank: any) => ({
+        idPlank: toNumber(plank.idPlank),
+        kodePlank: plank.kodePlank ?? `P-${plank.idPlank}`,
+        kodeLog: plank.kodeLog ?? '-',
+        idLog: plank.idLog == null ? null : toNumber(plank.idLog),
+        grade: plank.grade ?? raw.grade ?? 'Grade A',
+        panjang: toNumber(plank.panjang),
+        lebar: toNumber(plank.lebar),
+        tinggi: toNumber(plank.tinggi),
+        volume: toNumber(plank.volume),
+        stage: plank.stage ?? raw.stage ?? '',
+      }))
+    : [];
+
+  const idPalet = toNumber(raw.idPalet);
+
+  return {
+    ...raw,
+    idOven: toNumber(raw.idOven),
+    idPalet,
+    id_palet: raw.id_palet ?? `PAL-${idPalet}`,
+    id_backend: toNumber(raw.id_backend ?? raw.idOven),
+    id_log: raw.id_log ?? planks[0]?.kodeLog ?? '-',
+    id_plank: raw.id_plank ?? planks[0]?.kodePlank ?? '-',
+    sortimen: raw.sortimen ?? '',
+    panjang: toNumber(raw.panjang),
+    lebar: toNumber(raw.lebar),
+    tinggi: toNumber(raw.tinggi),
+    volume: toNumber(raw.volume),
+    grade: raw.grade ?? planks[0]?.grade ?? 'Grade A',
+    stage: raw.stage ?? 'in-drykiln',
+    date: raw.date ?? raw.tanggalMasuk ?? '',
+    jumlahPlank: toNumber(raw.jumlahPlank ?? planks.length),
+    planks,
+  };
+}
+
 export const dryKilnApi = {
-  /** GET /dry-kiln -> daftar item dalam pengeringan (Dry Kiln) */
   list: async (filters?: {
     sortimen?: string;
     stage?: string;
@@ -662,40 +702,37 @@ export const dryKilnApi = {
     if (filters?.stage) params.set('stage', filters.stage);
     if (filters?.date) params.set('date', filters.date);
     const qs = params.toString() ? `?${params.toString()}` : '';
-    const data = await request<DryKilnItem[]>(`/dry-kiln${qs}`);
-    return Array.isArray(data) ? data : [];
+    const data = await request<any[]>(`/dry-kiln${qs}`);
+    return Array.isArray(data) ? data.map(normalizeDryKilnItem) : [];
   },
 
-  /** GET /dry-kiln/:id -> detail oven */
   get: async (id: number): Promise<DryKilnItem> => {
-    return request<DryKilnItem>(`/dry-kiln/${id}`);
+    const data = await request<any>(`/dry-kiln/${id}`);
+    return normalizeDryKilnItem(data);
   },
 
-  /** POST /dry-kiln -> masukkan kayu/plank ke proses Dry Kiln */
-  create: async (data: Partial<DryKilnItem>): Promise<DryKilnItem> => {
-    return request<DryKilnItem>('/dry-kiln', {
+  create: async (data: DryKilnCreatePayload): Promise<DryKilnItem> => {
+    const result = await request<any>('/dry-kiln', {
       method: 'POST',
       body: JSON.stringify(data),
     });
+    return normalizeDryKilnItem(result);
   },
 
-  /** PATCH /dry-kiln/:id -> perbarui status atau hasil dry kiln */
   update: async (id: number, data: Partial<DryKilnItem>): Promise<DryKilnItem> => {
-    return request<DryKilnItem>(`/dry-kiln/${id}`, {
+    const result = await request<any>(`/dry-kiln/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(data),
     });
+    return normalizeDryKilnItem(result);
   },
 
-  /** DELETE /dry-kiln/:id -> hapus catatan dry kiln */
   delete: async (id: number): Promise<{ success: boolean; message: string }> => {
     return request<{ success: boolean; message: string }>(`/dry-kiln/${id}`, {
       method: 'DELETE',
     });
   },
 };
-
-/* ------------------------------------------------------------------ */
 /* Helper umum untuk endpoint baru                                     */
 /* ------------------------------------------------------------------ */
 
@@ -721,7 +758,7 @@ function buildQuery(
 /**
  * Catatan kontrak:
  * Endpoint di bawah ini mengikuti modul backend yang **direncanakan**
- * (lihat roadmap backend B5–B16). Selama modul tersebut belum ada,
+ * (lihat roadmap backend B5Ã¢â‚¬â€œB16). Selama modul tersebut belum ada,
  * pemanggilan akan menghasilkan 404 dan pesan error dari `request`.
  */
 
@@ -1226,81 +1263,111 @@ export const stockApi = {
 /* ------------------------------------------------------------------ */
 
 function normalizePraDryKilnBatch(batch: PraDryKilnBatch): PraDryKilnBatch {
+  const raw = batch as any;
+
+  const source = Array.isArray(raw.detailPalet)
+    ? raw.detailPalet
+        .filter((detail: any) => detail?.plank)
+        .map((detail: any) => detail.plank)
+    : Array.isArray(raw.planks)
+      ? raw.planks
+      : [];
+
+  const planks = source.map((plank: any) => ({
+    idPlank: Number(plank.idPlank),
+    kodePlank: plank.kodePlank ?? `P-${plank.idPlank}`,
+    gradePapan: plank.gradePapan ?? raw.grade ?? '',
+    volumePlank: toNumber(plank.volumePlank),
+    panjang: toNumber(plank.panjang),
+    lebar: toNumber(plank.lebar),
+    tinggi: toNumber(plank.tinggi),
+    idLog: plank.idLogAsal ?? plank.idLog ?? null,
+    idLogAsal: plank.idLogAsal ?? null,
+    kodeLog: plank.stokLog?.kodeLog ?? plank.kodeLog ?? null,
+    sortimen: plank.stokLog?.asalSortimen ?? plank.sortimen ?? raw.sortimen ?? '',
+    stage: plank.stage ?? raw.stage ?? null,
+  }));
+
+  const range = (key: 'tinggi' | 'panjang' | 'lebar') => {
+    const values = planks
+      .map((plank: any) => toNumber(plank[key]))
+      .filter((value: number) => value > 0);
+
+    return {
+      min: values.length ? Math.min(...values) : 0,
+      max: values.length ? Math.max(...values) : 0,
+    };
+  };
+
+  const t = range('tinggi');
+  const p = range('panjang');
+  const l = range('lebar');
+
   return {
-    ...batch,
-    planks: (batch.planks ?? []).map((plank) => ({
-      ...plank,
-      volumePlank: toNumber(plank.volumePlank),
-    })),
+    ...raw,
+    idPalet: Number(raw.idPalet),
+    totalVolume: toNumber(raw.totalVolume),
+    grade: raw.grade ?? planks[0]?.gradePapan ?? 'Grade A',
+    sortimen: raw.sortimen ?? planks[0]?.sortimen ?? '',
+    ketebalanMin: t.min,
+    ketebalanMax: t.max,
+    panjangMin: p.min,
+    panjangMax: p.max,
+    lebarMin: l.min,
+    lebarMax: l.max,
+    planks,
   };
 }
 
 export const praDryKilnApi = {
-  /** GET /pra-dry-kiln -> daftar palet/stacking. */
-  list: async (filters?: { status?: string }): Promise<PraDryKilnBatch[]> => {
-    const qs = buildQuery({ status: filters?.status });
-    const data = await request<PraDryKilnBatch[]>(`/pra-dry-kiln${qs}`);
+  list: async (): Promise<PraDryKilnBatch[]> => {
+    const data = await request<PraDryKilnBatch[]>('/pra-dry-kiln/palet');
     return (Array.isArray(data) ? data : []).map(normalizePraDryKilnBatch);
   },
 
-  /** GET /pra-dry-kiln/:id -> detail palet. */
   get: async (id: number): Promise<PraDryKilnBatch> => {
-    return normalizePraDryKilnBatch(
-      await request<PraDryKilnBatch>(`/pra-dry-kiln/${id}`)
-    );
+    const data = await request<PraDryKilnBatch>(`/pra-dry-kiln/palet/${id}`);
+    return normalizePraDryKilnBatch(data);
   },
 
-  /** POST /pra-dry-kiln -> buat palet dan lampirkan plank. */
-  create: async (
-    data: PraDryKilnCreatePayload
-  ): Promise<PraDryKilnBatch> => {
-    return normalizePraDryKilnBatch(
-      await request<PraDryKilnBatch>('/pra-dry-kiln', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      })
-    );
+  create: async (data: PraDryKilnCreatePayload): Promise<PraDryKilnBatch> => {
+    const result = await request<PraDryKilnBatch>('/pra-dry-kiln/palet', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return normalizePraDryKilnBatch(result);
   },
 
-  /** PATCH /pra-dry-kiln/:id -> ubah tanggal/status palet. */
   update: async (
     id: number,
     data: PraDryKilnUpdatePayload
   ): Promise<PraDryKilnBatch> => {
-    return normalizePraDryKilnBatch(
-      await request<PraDryKilnBatch>(`/pra-dry-kiln/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify(data),
-      })
-    );
-  },
-
-  /** DELETE /pra-dry-kiln/:id -> hapus palet. */
-  remove: async (id: number): Promise<void> => {
-    await request<unknown>(`/pra-dry-kiln/${id}`, { method: 'DELETE' });
-  },
-
-  /** POST /pra-dry-kiln/:id/planks -> tambah plank ke palet. */
-  addPlank: async (
-    idPalet: number,
-    idPlank: number
-  ): Promise<PraDryKilnBatch> => {
-    return normalizePraDryKilnBatch(
-      await request<PraDryKilnBatch>(`/pra-dry-kiln/${idPalet}/planks`, {
-        method: 'POST',
-        body: JSON.stringify({ idPlank }),
-      })
-    );
-  },
-
-  /** DELETE /pra-dry-kiln/:id/planks/:idPlank -> keluarkan plank. */
-  removePlank: async (idPalet: number, idPlank: number): Promise<void> => {
-    await request<unknown>(`/pra-dry-kiln/${idPalet}/planks/${idPlank}`, {
-      method: 'DELETE',
+    const result = await request<PraDryKilnBatch>(`/pra-dry-kiln/palet/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
     });
+    return normalizePraDryKilnBatch(result);
+  },
+
+  remove: async (id: number): Promise<void> => {
+    await request<unknown>(`/pra-dry-kiln/palet/${id}`, { method: 'DELETE' });
+  },
+
+  addPlank: async (idPalet: number, idPlank: number): Promise<PraDryKilnBatch> => {
+    const batch = await praDryKilnApi.get(idPalet);
+    const ids = batch.planks.map((plank) => plank.idPlank);
+    if (!ids.includes(idPlank)) ids.push(idPlank);
+    return praDryKilnApi.update(idPalet, { idPlanks: ids });
+  },
+
+  removePlank: async (idPalet: number, idPlank: number): Promise<void> => {
+    const batch = await praDryKilnApi.get(idPalet);
+    const ids = batch.planks
+      .map((plank) => plank.idPlank)
+      .filter((id) => id !== idPlank);
+    await praDryKilnApi.update(idPalet, { idPlanks: ids });
   },
 };
-
 /* ------------------------------------------------------------------ */
 /* Hasil Dry Kiln Endpoints                                            */
 /* ------------------------------------------------------------------ */
@@ -1458,4 +1525,9 @@ export const healthApi = {
     });
   },
 };
+
+
+
+
+
 

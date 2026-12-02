@@ -1,22 +1,45 @@
-export type PlankGrade = 'Grade A' | 'Grade B' | 'Grade C';
+﻿export type PlankGrade = 'Grade A' | 'Grade B' | 'Grade C';
 export type DryKilnStage = 'in-drykiln' | 'finish drykiln' | 'pra-drykiln' | 'finish pra-drykiln';
 
-export interface DryKilnItem {
-  idOven?: number;
-  id_palet?: string;
-  id_backend?: number;
-  id_log: string;
-  id_plank: string;
-  sortimen: string;
-  panjang: number; // cm
-  lebar: number;   // cm
-  tinggi: number;  // cm
-  volume: number;  // m³
+export interface DryKilnPlank {
+  idPlank: number;
+  kodePlank: string;
   grade: PlankGrade;
-  stage: DryKilnStage;
-  date: string;
+  panjang: number;
+  lebar: number;
+  tinggi: number;
+  volume: number;
+  stage: string;
+  idLog?: number | null;
+  kodeLog?: string | null;
 }
 
+export interface DryKilnItem {
+  idOven: number;
+  idPalet: number;
+  id_palet: string;
+  id_backend: number;
+  id_log: string;
+  id_plank: string;
+  kodeOven?: string;
+  sortimen: string;
+  panjang: number;
+  lebar: number;
+  tinggi: number;
+  volume: number;
+  grade: PlankGrade;
+  stage: DryKilnStage;
+  statusPengeringan?: string;
+  date: string;
+  tanggalMasuk?: string;
+  tanggalKeluar?: string | null;
+  jumlahPlank: number;
+  planks: DryKilnPlank[];
+}
+export interface DryKilnCreatePayload {
+  idPalet: number;
+  date?: string;
+}
 export interface DryKilnFormData {
   id_log: string;
   id_plank: string;
@@ -58,3 +81,4 @@ export interface HasilDryKilnPayload {
   kadarAirAkhir: number;
   statusKelayakan: StatusKelayakanKayu;
 }
+

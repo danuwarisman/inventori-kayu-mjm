@@ -1,4 +1,4 @@
-export type PlankGrade = 'Grade A' | 'Grade B' | 'Grade C';
+﻿export type PlankGrade = 'Grade A' | 'Grade B' | 'Grade C';
 export type PraDryKilnStage = 'pra-drykiln' | 'finish pra-drykiln';
 
 export interface PraDryKilnItem {
@@ -6,10 +6,10 @@ export interface PraDryKilnItem {
   id_plank: string;
   id_log: string;
   sortimen: string;
-  panjang: number; // cm
-  lebar: number;   // cm
-  tinggi: number;  // cm
-  volume: number;  // m³
+  panjang: number;
+  lebar: number;
+  tinggi: number;
+  volume: number;
   grade: PlankGrade;
   stage: PraDryKilnStage;
   date: string;
@@ -38,32 +38,16 @@ export interface PraDryKilnBatchFormData {
   stage: PraDryKilnStage;
 }
 
-/* ------------------------------------------------------------------ */
-/* Kontrak backend Pra Dry Kiln (model `Palet` + `DetailPalet`)        */
-/* ------------------------------------------------------------------ */
-
-/** Body CreatePraDryKilnDto: buat palet dan lampirkan plank yang sudah ada. */
 export interface PraDryKilnCreatePayload {
   tanggalSticking: string;
-  statusPalet: string;
   idPlanks: number[];
-  // Specifikasi palet untuk validasi plank
-  grade: PlankGrade;
-  ketebalanMin: number;
-  ketebalanMax: number;
-  panjangMin: number;
-  panjangMax: number;
-  lebarMin: number;
-  lebarMax: number;
 }
 
-/** Body UpdatePraDryKilnDto. */
 export interface PraDryKilnUpdatePayload {
   tanggalSticking?: string;
-  statusPalet?: string;
+  idPlanks?: number[];
 }
 
-/** Plank yang tergabung dalam satu palet. */
 export interface PraDryKilnPlank {
   idPlank: number;
   kodePlank?: string | null;
@@ -73,16 +57,27 @@ export interface PraDryKilnPlank {
   lebar?: number | string | null;
   tinggi?: number | string | null;
   idLog?: number | null;
+  idLogAsal?: number | null;
   kodeLog?: string | null;
+  sortimen?: string;
   stage?: string | null;
 }
 
-/** Respons GET /pra-dry-kiln. */
+export interface PraDryKilnDetail {
+  idDetailPalet?: number;
+  idPalet: number;
+  idPlank: number;
+  plank: PraDryKilnPlank;
+}
+
 export interface PraDryKilnBatch {
   idPalet: number;
   kodePalet?: string;
   tanggalSticking: string;
   statusPalet: string;
+  sortimen?: string;
+  totalVolume?: number;
+  stage?: string;
   grade: PlankGrade;
   ketebalanMin: number;
   ketebalanMax: number;
@@ -91,4 +86,5 @@ export interface PraDryKilnBatch {
   lebarMin: number;
   lebarMax: number;
   planks: PraDryKilnPlank[];
+  detailPalet?: PraDryKilnDetail[];
 }

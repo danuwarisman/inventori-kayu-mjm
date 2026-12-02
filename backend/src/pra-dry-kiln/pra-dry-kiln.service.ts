@@ -1,4 +1,4 @@
-
+﻿
 import {
   BadRequestException,
   Injectable,
@@ -50,6 +50,19 @@ export class PraDryKilnService {
       if (existingPalet) {
         throw new BadRequestException(
           `Plank ID ${plank.idPlank} sudah terdaftar pada Palet lain.`,
+        );
+      }
+
+      const bagianDariPaletSaatIni = plank.detailPalet.some(
+        (detail: any) => detail.idPalet === currentPaletId,
+      );
+
+      if (
+        plank.stage !== 'Sawmill' &&
+        !(plank.stage === 'Pra-Dry Kiln' && bagianDariPaletSaatIni)
+      ) {
+        throw new BadRequestException(
+          `Plank ID ${plank.idPlank} tidak berada pada tahap yang dapat dimasukkan ke Palet.`,
         );
       }
     }
@@ -228,6 +241,17 @@ export class PraDryKilnService {
         );
       }
 
+      const dryKilnAktif = await tx.dryKiln.findFirst({
+        where: { idPalet: id, deletedAt: null },
+      });
+
+      if (dryKilnAktif) {
+        throw new BadRequestException(
+          'Palet tidak dapat diubah karena sudah masuk proses Dry Kiln',
+        );
+      }
+
+
       // Jika plank tidak dikirim, gunakan plank yang saat ini terdaftar
       const idPlanks =
         dto.idPlanks ??
@@ -341,6 +365,17 @@ export class PraDryKilnService {
           `Palet dengan ID ${id} tidak ditemukan.`,
         );
       }
+
+      const dryKilnAktif = await tx.dryKiln.findFirst({
+        where: { idPalet: id, deletedAt: null },
+      });
+
+      if (dryKilnAktif) {
+        throw new BadRequestException(
+          'Palet tidak dapat diubah karena sudah masuk proses Dry Kiln',
+        );
+      }
+
 
       const idPlanks = palet.detailPalet.map(
         (detail: any) => detail.idPlank,

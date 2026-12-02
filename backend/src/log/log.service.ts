@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+﻿import { randomUUID } from 'node:crypto';
 import {
   Injectable,
   NotFoundException,
@@ -91,72 +91,129 @@ export class LogService {
   }
 
   async create(dto: CreateLogDto) {
-  const p = Number(dto.panjang) || 0;
-  const d = Number(dto.diameter) || 0;
+    const p = Number(dto.panjang) || 0;
+    const d = Number(dto.diameter) || 0;
 
-  let vol = dto.volumeLog;
-  if (vol === undefined || vol === null) {
-    const rM = d / 200;
-    const lM = p / 100;
-    vol = Number((Math.PI * Math.pow(rM, 2) * lM).toFixed(3));
+    let vol = dto.volumeLog;
+    if (vol === undefined || vol === null) {
+      const rM = d / 200;
+      const lM = p / 100;
+      vol = Number((Math.PI * Math.pow(rM, 2) * lM).toFixed(3));
+    }
+
+    const sortimen = dto.asalSortimen || 'Sortimen A';
+    const status = dto.statusLog || dto.stage || 'Log';
+    const tanggal = dto.tanggalMasuk
+      ? new Date(dto.tanggalMasuk)
+      : new Date();
+    const tahun = new Date().getFullYear();
+    const kodeKavlingInput = dto.kodeKavling?.trim();
+
+    if (kodeKavlingInput && status !== 'Log') {
+      throw new BadRequestException(
+        'Log baru ke Kavling harus memiliki status Log',
+      );
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      let idKavling: number;
+
+      if (kodeKavlingInput) {
+        // Gunakan Kavling yang sudah ada.
+        const kavling = await tx.kavling.findFirst({
+          where: {
+            kodeKavling: kodeKavlingInput,
+            deletedAt: null,
+          },
+        });
+
+        if (!kavling) {
+          throw new NotFoundException(
+            `Kavling ${kodeKavlingInput} tidak ditemukan`,
+          );
+        }
+
+        // Periksa seluruh Log aktif dalam Kavling.
+        const existingLogs = await tx.stokLog.findMany({
+          where: {
+            idKavling: kavling.idKavling,
+            deletedAt: null,
+          },
+          select: {
+            asalSortimen: true,
+            statusLog: true,
+            idPembelian: true,
+          },
+        });
+
+        if (existingLogs.some((log) => log.idPembelian !== null)) {
+          throw new BadRequestException(
+            'Kavling dari transaksi pembelian tidak dapat ditambahkan Log manual',
+          );
+        }
+
+        if (existingLogs.some((log) => log.statusLog !== 'Log')) {
+          throw new BadRequestException(
+            'Kavling sudah masuk proses produksi dan tidak dapat ditambahkan Log',
+          );
+        }
+
+        if (existingLogs.some((log) => log.asalSortimen !== sortimen)) {
+          throw new BadRequestException(
+            'Sortimen Log baru harus sama dengan sortimen dalam Kavling',
+          );
+        }
+
+        idKavling = kavling.idKavling;
+      } else {
+        // Jika tidak memilih Kavling, buat Kavling baru.
+        const kavling = await tx.kavling.create({
+          data: {
+            kodeKavling: `TEMP-${randomUUID()}`,
+          },
+        });
+
+        const kodeKavling = `KAV-${tahun}-${String(
+          kavling.idKavling,
+        ).padStart(3, '0')}`;
+
+        const updatedKavling = await tx.kavling.update({
+          where: { idKavling: kavling.idKavling },
+          data: { kodeKavling },
+        });
+
+        idKavling = updatedKavling.idKavling;
+      }
+
+      // Buat Log dengan relasi ke Kavling yang dipilih.
+      const created = await tx.stokLog.create({
+        data: {
+          idKavling,
+          kodeLog: undefined,
+          asalSortimen: sortimen,
+          panjang: p,
+          diameter: d,
+          dimensiLog: `${p} x ${d}`,
+          volumeLog: vol,
+          statusLog: status,
+          suplier: dto.suplier || 'PT. Suplier',
+          harga: dto.harga ? Number(dto.harga) : 0,
+          tanggalMasuk: tanggal,
+        },
+      });
+
+      // Kode Log tetap dibuat otomatis.
+      const formattedKode = `L-${tahun}-${created.idLog}`;
+
+      const updatedLog = await tx.stokLog.update({
+        where: { idLog: created.idLog },
+        data: { kodeLog: formattedKode },
+        include: { kavling: true },
+      });
+
+      return this.mapLog(updatedLog);
+    });
   }
-
-  const sortimen = dto.asalSortimen || 'Sortimen A';
-  const status = dto.statusLog || dto.stage || 'Log';
-  const tanggal = dto.tanggalMasuk
-    ? new Date(dto.tanggalMasuk)
-    : new Date();
-
-  const tahun = new Date().getFullYear();
-
-  return this.prisma.$transaction(async (tx) => {
-    // Buat Kavling terlebih dahulu dengan kode sementara yang unik.
-    const kavling = await tx.kavling.create({
-      data: {
-        kodeKavling: `TEMP-${randomUUID()}`,
-      },
-    });
-
-    // Bentuk kode Kavling berdasarkan ID database.
-    const kodeKavling = `KAV-${tahun}-${String(
-      kavling.idKavling,
-    ).padStart(3, '0')}`;
-
-    const updatedKavling = await tx.kavling.update({
-      where: { idKavling: kavling.idKavling },
-      data: { kodeKavling },
-    });
-
-    // Buat Log yang terhubung dengan Kavling tersebut.
-    const created = await tx.stokLog.create({
-      data: {
-        idKavling: updatedKavling.idKavling,
-        kodeLog: undefined,
-        asalSortimen: sortimen,
-        panjang: p,
-        diameter: d,
-        dimensiLog: `${p} x ${d}`,
-        volumeLog: vol,
-        statusLog: status,
-        suplier: dto.suplier || 'PT. Suplier',
-        harga: dto.harga ? Number(dto.harga) : 0,
-        tanggalMasuk: tanggal,
-      },
-    });
-
-    // Kode Log tetap terpisah dari kode Kavling.
-    const formattedKode = `L-${tahun}-${created.idLog}`;
-
-    const updatedLog = await tx.stokLog.update({
-      where: { idLog: created.idLog },
-      data: { kodeLog: formattedKode },
-      include: { kavling: true },
-    });
-
-    return this.mapLog(updatedLog);
-  });
-}
-
   async update(id: number, dto: UpdateLogDto) {
     const existing = await this.prisma.stokLog.findFirst({
   where: {
@@ -173,6 +230,35 @@ if (existing.idPembelian !== null) {
     'Log dari transaksi pembelian tidak dapat diubah',
   );
 }
+    if (existing.statusLog !== 'Log') {
+      throw new BadRequestException(
+        'Hanya Log dengan status Log yang dapat diubah',
+      );
+    }
+    const requestedStatus = dto.statusLog ?? dto.stage;
+    if (requestedStatus !== undefined && requestedStatus !== existing.statusLog) {
+      throw new BadRequestException(
+        'Status Log hanya dapat diubah melalui proses produksi',
+      );
+    }
+
+    const [prosesSawmill, plank, detailPenjualan] = await Promise.all([
+      this.prisma.prosesSawmill.findFirst({
+        where: { idLog: id, deletedAt: null },
+      }),
+      this.prisma.plank.findFirst({
+        where: { idLogAsal: id, deletedAt: null },
+      }),
+      this.prisma.detailPenjualan.findFirst({
+        where: { idLog: id },
+      }),
+    ]);
+
+    if (prosesSawmill || plank || detailPenjualan) {
+      throw new BadRequestException(
+        'Log yang sudah digunakan dalam proses produksi atau penjualan tidak dapat diubah',
+      );
+    }
     const p = dto.panjang !== undefined ? Number(dto.panjang) : Number(existing.panjang);
     const d = dto.diameter !== undefined ? Number(dto.diameter) : Number(existing.diameter);
 

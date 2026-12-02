@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
@@ -86,7 +86,7 @@ export default function PraDryKilnPage() {
     setRefreshKey((key) => key + 1);
   };
 
-  // Volume Calculation: T(cm) * W(cm) * L(cm) / 1.000.000 (m³)
+  // Volume Calculation: T(cm) * W(cm) * L(cm) / 1.000.000 (mÂ³)
   const calculateVolume = (t: number, w: number, l: number): number => {
     return Number(((t * w * l) / 1000000).toFixed(3));
   };
@@ -97,46 +97,26 @@ export default function PraDryKilnPage() {
     setIsModalOpen(true);
   };
 
-  const handleNewBatchSubmit = async (data: PraDryKilnBatchFormData) => {
-    setIsNewBatchOpen(false);
+  const handleNewBatchSubmit = async (payload: PraDryKilnCreatePayload) => {
     setPageError(null);
-    
+    setTransferSuccess(null);
+
     try {
-      // Create palet in backend with the specified dimension ranges
-      const payload = {
-        tanggalSticking: toISODate(),
-        statusPalet: 'pra-drykiln',
-        idPlanks: [], // Empty initially, planks will be added later
-      };
-      
-      // The backend expects grade, ketebalanMin/Max, panjangMin/Max, lebarMin/Max
-      // We need to include these in the create payload
-      const createPayload = {
-        ...payload,
-        grade: data.grade,
-        ketebalanMin: data.ketebalan_min,
-        ketebalanMax: data.ketebalan_max,
-        panjangMin: data.panjang_min,
-        panjangMax: data.panjang_max,
-        lebarMin: data.lebar_min,
-        lebarMax: data.lebar_max,
-      };
-      
-      const newBatch = await praDryKilnApi.create(createPayload as any);
-      
-      // Refresh the list
+      const newBatch = await praDryKilnApi.create(payload);
+      setIsNewBatchOpen(false);
       setRefreshKey((key) => key + 1);
-      setTransferSuccess(`Batch ${data.id_palet} berhasil dibuat dengan range ${data.ketebalan_min}-${data.ketebalan_max} cm, ${data.panjang_min}-${data.panjang_max} cm, ${data.lebar_min}-${data.lebar_max} cm (${data.grade}).`);
+      setTransferSuccess(
+        `Palet ${newBatch.idPalet} berhasil dibuat dengan ${payload.idPlanks.length} Plank.`
+      );
     } catch (err) {
       setPageError(
-        `Gagal membuat batch pra dry-kiln. ${getApiErrorMessage(
+        `Gagal membuat Palet Pra Dry-Kiln. ${getApiErrorMessage(
           err,
-          'Silakan coba lagi.'
+          'Silakan periksa pilihan Plank dan coba lagi.'
         )}`
       );
     }
   };
-
   const handleOpenEdit = (item: PraDryKilnItem) => {
     setModalMode('edit');
     setSelectedItem(item);
@@ -179,7 +159,7 @@ export default function PraDryKilnPage() {
       )
     );
     setTransferSuccess(
-      `Palet / Papan ${item.id_plank} (${item.sortimen} - ${item.volume.toFixed(3)} m³) berhasil dikirim ke antrean Oven Dry-Kiln.`
+      `Palet / Papan ${item.id_plank} (${item.sortimen} - ${item.volume.toFixed(3)} mÂ³) berhasil dikirim ke antrean Oven Dry-Kiln.`
     );
   };
 
@@ -260,7 +240,7 @@ export default function PraDryKilnPage() {
             'ID Log',
             'Sortimen',
             'Dimensi (T x W x L)',
-            'Volume (m³)',
+            'Volume (mÂ³)',
             'Grade',
             'Stage',
             'Tanggal',

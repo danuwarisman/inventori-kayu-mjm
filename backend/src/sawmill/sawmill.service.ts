@@ -1,4 +1,4 @@
-import {
+﻿import {
   Injectable,
   NotFoundException,
   BadRequestException,
@@ -30,7 +30,7 @@ export class SawmillService {
       panjang: p.panjang ? Number(p.panjang) : 0,
       volume: p.volumePlank ? Number(p.volumePlank) : 0,
       volumePlank: p.volumePlank ? Number(p.volumePlank) : 0,
-      stage: p.stage || 'Sawmill',
+      stage: 'Sawmill',
     }));
 
     return {
@@ -147,7 +147,7 @@ export class SawmillService {
         data: {
           idLog: log.idLog,
           kodeSawmill: dto.kodeSawmill || undefined,
-          statusSawmill: dto.stage || 'Sawmill',
+          statusSawmill: 'Sawmill',
           tanggalProses: dto.tanggal
             ? new Date(dto.tanggal)
             : new Date(),
@@ -191,7 +191,7 @@ export class SawmillService {
               lebar,
               panjang,
               volumePlank: volume,
-              stage: p.stage || 'Sawmill',
+              stage: 'Sawmill',
             },
           });
         }
@@ -220,6 +220,16 @@ export class SawmillService {
       );
     }
 
+    const requestedStatus = dto.stage ?? dto.statusSawmill;
+    if (
+      requestedStatus !== undefined &&
+      requestedStatus !== existing.statusSawmill
+    ) {
+      throw new BadRequestException(
+        'Status Sawmill dikelola otomatis oleh sistem',
+      );
+    }
+
     const updated = await this.prisma.prosesSawmill.update({
       where: { idSawmill: id },
       data: {
@@ -238,28 +248,80 @@ export class SawmillService {
 
   
   async remove(id: number) {
-    const sawmill = await this.prisma.prosesSawmill.findFirst({
-      where: {
-        idSawmill: id,
-        deletedAt: null,
-      },
+    return this.prisma.$transaction(async (tx) => {
+      const sawmill = await tx.prosesSawmill.findFirst({
+        where: {
+          idSawmill: id,
+          deletedAt: null,
+        },
+        include: {
+          stokLog: true,
+          planks: {
+            where: { deletedAt: null },
+            include: {
+              detailPalet: {
+                where: { deletedAt: null },
+              },
+              hasilDryKiln: {
+                where: { deletedAt: null },
+              },
+              detailPenjualan: {
+                where: { deletedAt: null },
+              },
+            },
+          },
+        },
+      });
+
+      if (!sawmill) {
+        throw new NotFoundException(`Sawmill #${id} tidak ditemukan`);
+      }
+
+      if (!sawmill.stokLog || sawmill.stokLog.deletedAt) {
+        throw new BadRequestException(
+          'Log sumber Sawmill tidak ditemukan atau sudah dihapus',
+        );
+      }
+
+      const plankTerpakai = sawmill.planks.find(
+        (plank) =>
+          plank.detailPalet.length > 0 ||
+          plank.hasilDryKiln.length > 0 ||
+          plank.detailPenjualan.length > 0,
+      );
+
+      if (plankTerpakai) {
+        throw new BadRequestException(
+          `Sawmill tidak dapat dihapus karena Plank ${plankTerpakai.kodePlank || plankTerpakai.idPlank} sudah digunakan pada proses Palet, Dry Kiln, atau Penjualan`,
+        );
+      }
+
+      const now = new Date();
+
+      await tx.plank.updateMany({
+        where: {
+          idSawmill: id,
+          deletedAt: null,
+        },
+        data: { deletedAt: now },
+      });
+
+      await tx.prosesSawmill.update({
+        where: { idSawmill: id },
+        data: { deletedAt: now },
+      });
+
+      await tx.stokLog.update({
+        where: { idLog: sawmill.idLog },
+        data: { statusLog: 'Log' },
+      });
+
+      return {
+        success: true,
+        message: `Sawmill #${id} dan seluruh Plank terkait berhasil dihapus`,
+      };
     });
-
-    if (!sawmill) {
-      throw new NotFoundException(`Sawmill #${id} tidak ditemukan`);
-    }
-
-    await this.prisma.prosesSawmill.update({
-      where: { idSawmill: id },
-      data: { deletedAt: new Date() },
-    });
-
-    return {
-      success: true,
-      message: `Sawmill #${id} berhasil dihapus`,
-    };
   }
-
 
   /* ---------------- Plank Handlers ---------------- */
 
@@ -299,7 +361,7 @@ if (!sawmill) {
         lebar: w,
         panjang: l,
         volumePlank: v,
-        stage: dto.stage || 'Sawmill',
+        stage: 'Sawmill',
       },
     });
 
@@ -349,6 +411,12 @@ if (!sawmill) {
       );
     }
 
+    if (dto.stage !== undefined && dto.stage !== existing.stage) {
+      throw new BadRequestException(
+        'Status Plank dikelola otomatis oleh sistem',
+      );
+    }
+
     const t =
       dto.tinggi !== undefined
         ? Number(dto.tinggi)
@@ -389,7 +457,6 @@ if (!sawmill) {
           ? { dimensiPlank: `${t} x ${w} x ${l}` }
           : {}),
         ...(v !== undefined ? { volumePlank: v } : {}),
-        ...(dto.stage ? { stage: dto.stage } : {}),
       },
     });
   }
@@ -445,6 +512,7 @@ if (!sawmill) {
   const planks = await this.prisma.plank.findMany({
     where: {
       deletedAt: null,
+      stage: 'Sawmill',
       stokLog: {
         deletedAt: null,
       },
@@ -467,7 +535,10 @@ if (!sawmill) {
       lebar: p.lebar ? Number(p.lebar) : 0,
       panjang: p.panjang ? Number(p.panjang) : 0,
       volume: p.volumePlank ? Number(p.volumePlank) : 0,
-      stage: p.stage || 'Sawmill',
+      stage: 'Sawmill',
     }));
   }
 }
+
+
+

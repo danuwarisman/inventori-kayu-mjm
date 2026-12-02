@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+﻿import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateDryKilnDto } from './dto/create-dry-kiln.dto';
 import { UpdateDryKilnDto } from './dto/update-dry-kiln.dto';
@@ -7,171 +11,302 @@ import { UpdateDryKilnDto } from './dto/update-dry-kiln.dto';
 export class DryKilnService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private readonly includePalet = {
+    palet: {
+      include: {
+        detailPalet: {
+          where: { deletedAt: null },
+          include: {
+            plank: {
+              include: {
+                stokLog: true,
+              },
+            },
+          },
+        },
+      },
+    },
+  };
+
   private mapDryKiln(item: any) {
-    const p = item.panjang ? Number(item.panjang) : 0;
-    const w = item.lebar ? Number(item.lebar) : 0;
-    const t = item.tinggi ? Number(item.tinggi) : 0;
-    const v = item.volume ? Number(item.volume) : 0;
-    const kodeLog = item.kodeLog || 'L-0';
-    const kodePlank = item.kodePlank || `P-${item.idOven}`;
-    const year = new Date().getFullYear();
-    const palletSequence = String(item.idPalet || item.idOven).padStart(3, '0');
+    const palet = item.palet;
+    const details = palet?.detailPalet ?? [];
+    const planks = details
+      .filter((detail: any) => detail.plank && !detail.plank.deletedAt)
+      .map((detail: any) => detail.plank);
+
+    const firstPlank = planks[0];
+    const date = item.tanggalMasuk
+      ? new Date(item.tanggalMasuk).toISOString().split('T')[0]
+      : new Date().toISOString().split('T')[0];
 
     return {
       idOven: item.idOven,
-      id_palet: `PAL-L-${year}-${palletSequence}`,
-      id_log: kodeLog,
-      id_plank: kodePlank,
+      idPalet: item.idPalet,
+      id_palet: palet ? `PAL-${palet.idPalet}` : `PAL-${item.idPalet}`,
+      id_backend: item.idOven,
+      id_log: firstPlank?.stokLog?.kodeLog ?? '-',
+      id_plank: firstPlank?.kodePlank ?? `PAL-${item.idPalet}`,
       kodeOven: item.kodeOven,
-      sortimen: item.sortimen || 'Sortimen A',
-      panjang: p,
-      lebar: w,
-      tinggi: t,
-      volume: v,
-      grade: item.grade || 'Grade A',
-      stage: item.stage || item.statusPengeringan || 'in-drykiln',
-      statusPengeringan: item.statusPengeringan || item.stage || 'in-drykiln',
-      date: item.tanggalMasuk
-        ? new Date(item.tanggalMasuk).toISOString().split('T')[0]
-        : new Date().toISOString().split('T')[0],
+      sortimen: palet?.sortimen ?? item.sortimen ?? '-',
+      panjang: firstPlank?.panjang ? Number(firstPlank.panjang) : 0,
+      lebar: firstPlank?.lebar ? Number(firstPlank.lebar) : 0,
+      tinggi: firstPlank?.tinggi ? Number(firstPlank.tinggi) : 0,
+      volume: Number(palet?.totalVolume ?? item.volume ?? 0),
+      grade: palet?.grade ?? item.grade ?? 'Grade A',
+      stage: item.stage ?? item.statusPengeringan ?? 'in-drykiln',
+      statusPengeringan:
+        item.statusPengeringan ?? item.stage ?? 'in-drykiln',
+      date,
       tanggalMasuk: item.tanggalMasuk,
       tanggalKeluar: item.tanggalKeluar,
+      jumlahPlank: planks.length,
+      planks: planks.map((plank: any) => ({
+        idPlank: plank.idPlank,
+        kodePlank: plank.kodePlank,
+        grade: plank.gradePapan,
+        panjang: Number(plank.panjang ?? 0),
+        lebar: Number(plank.lebar ?? 0),
+        tinggi: Number(plank.tinggi ?? 0),
+        volume: Number(plank.volumePlank ?? 0),
+        stage: plank.stage,
+      })),
     };
   }
 
   async findAll(sortimen?: string, stage?: string, date?: string) {
-    const where: any = {};
+    const where: any = {
+      deletedAt: null,
+      palet: {
+        deletedAt: null,
+      },
+    };
+
     if (sortimen && sortimen !== 'All Sortimen') {
       where.sortimen = sortimen;
     }
+
     if (stage === 'pra') {
       where.stage = { in: ['pra-drykiln', 'finish pra-drykiln'] };
     } else if (stage === 'oven') {
       where.stage = { in: ['in-drykiln', 'finish drykiln'] };
     } else if (stage) {
       where.stage = stage;
-    } else {
-      where.OR = [{ stage: { not: 'finish pra-drykiln' } }, { stage: null }];
     }
 
     const items = await this.prisma.dryKiln.findMany({
       where,
+      include: this.includePalet,
       orderBy: { idOven: 'desc' },
     });
 
-    const mapped = items.map((i) => this.mapDryKiln(i));
+    const mapped = items.map((item) => this.mapDryKiln(item));
 
     if (date) {
-      return mapped.filter((i) => i.date === date);
+      return mapped.filter((item) => item.date === date);
     }
 
     return mapped;
   }
 
   async findOne(id: number) {
-    const item = await this.prisma.dryKiln.findUnique({
-      where: { idOven: id },
+    const item = await this.prisma.dryKiln.findFirst({
+      where: { idOven: id, deletedAt: null },
+      include: this.includePalet,
     });
+
     if (!item) {
       throw new NotFoundException(`Dry Kiln entry #${id} tidak ditemukan`);
     }
+
     return this.mapDryKiln(item);
   }
 
   async create(dto: CreateDryKilnDto) {
-    const p = Number(dto.panjang) || 0;
-    const w = Number(dto.lebar) || 0;
-    const t = Number(dto.tinggi) || 0;
-    let v = dto.volume;
-    if (v === undefined || v === null) {
-      v = Number(((t * w * p) / 1000000).toFixed(3));
-    }
+    return this.prisma.$transaction(async (tx) => {
+      const palet = await tx.palet.findFirst({
+        where: {
+          idPalet: dto.idPalet,
+          deletedAt: null,
+        },
+        include: {
+          detailPalet: {
+            where: { deletedAt: null },
+            include: {
+              plank: true,
+            },
+          },
+          dryKilns: {
+            where: { deletedAt: null },
+          },
+        },
+      });
 
-    const stage = dto.stage || 'in-drykiln';
-    const entryDate = dto.date || dto.tanggalMasuk ? new Date(dto.date || dto.tanggalMasuk!) : new Date();
+      if (!palet) {
+        throw new NotFoundException(
+          `Palet #${dto.idPalet} tidak ditemukan atau sudah dihapus`,
+        );
+      }
 
-    const created = await this.prisma.dryKiln.create({
-      data: {
-        kodeLog: dto.kodeLog || dto.id_log || 'L-0',
-        kodePlank: dto.kodePlank || dto.id_plank || undefined,
-        sortimen: dto.sortimen || 'Sortimen A',
-        grade: dto.grade || 'Grade A',
-        panjang: p,
-        lebar: w,
-        tinggi: t,
-        volume: v,
-        statusPengeringan: stage,
-        stage: stage,
-        tanggalMasuk: entryDate,
-      },
-    });
+      if (palet.stage !== 'Pra-Dry Kiln') {
+        throw new BadRequestException(
+          'Palet tidak berada pada tahap Pra Dry Kiln',
+        );
+      }
 
-    let result = created;
-    if (!created.kodePlank) {
-      const code = `P-${new Date().getFullYear()}-${created.idOven}`;
-      result = await this.prisma.dryKiln.update({
+      if (palet.dryKilns.length > 0) {
+        throw new BadRequestException(
+          'Palet ini sudah pernah dimasukkan ke Dry Kiln',
+        );
+      }
+
+      const activeDetails = palet.detailPalet.filter(
+        (detail) => detail.plank && !detail.plank.deletedAt,
+      );
+
+      if (activeDetails.length === 0) {
+        throw new BadRequestException(
+          'Palet tidak memiliki Plank aktif',
+        );
+      }
+
+      const plankIds = activeDetails.map((detail) => detail.idPlank);
+
+      const invalidPlank = activeDetails.find(
+        (detail) => detail.plank.stage !== 'Pra-Dry Kiln',
+      );
+
+      if (invalidPlank) {
+        throw new BadRequestException(
+          'Semua Plank dalam Palet harus berada pada tahap Pra-Dry Kiln',
+        );
+      }
+
+      const entryDate = dto.date ? new Date(dto.date) : new Date();
+
+      if (Number.isNaN(entryDate.getTime())) {
+        throw new BadRequestException('Tanggal masuk Dry Kiln tidak valid');
+      }
+
+      const created = await tx.dryKiln.create({
+        data: {
+          idPalet: palet.idPalet,
+          sortimen: palet.sortimen,
+          grade: palet.grade,
+          volume: palet.totalVolume,
+          tanggalMasuk: entryDate,
+          statusPengeringan: 'in-drykiln',
+          stage: 'in-drykiln',
+        },
+      });
+
+      await tx.plank.updateMany({
+        where: {
+          idPlank: { in: plankIds },
+          deletedAt: null,
+        },
+        data: {
+          stage: 'in-drykiln',
+        },
+      });
+
+      await tx.palet.update({
+        where: { idPalet: palet.idPalet },
+        data: {
+          stage: 'in-drykiln',
+          statusPalet: 'Dalam Dry Kiln',
+        },
+      });
+
+      const result = await tx.dryKiln.findUnique({
         where: { idOven: created.idOven },
-        data: { kodePlank: code },
+        include: this.includePalet,
       });
-    }
 
-    if (result.kodePlank) {
-      await this.prisma.plank.updateMany({
-        where: { kodePlank: result.kodePlank, deletedAt: null },
-        data: { stage },
-      });
-    }
-
-    return this.mapDryKiln(result);
+      return this.mapDryKiln(result);
+    });
   }
 
   async update(id: number, dto: UpdateDryKilnDto) {
-    const existing = await this.prisma.dryKiln.findUnique({
-      where: { idOven: id },
+    const existing = await this.prisma.dryKiln.findFirst({
+      where: { idOven: id, deletedAt: null },
     });
+
     if (!existing) {
       throw new NotFoundException(`Dry Kiln entry #${id} tidak ditemukan`);
-    }
-
-    const p = dto.panjang !== undefined ? Number(dto.panjang) : Number(existing.panjang);
-    const w = dto.lebar !== undefined ? Number(dto.lebar) : Number(existing.lebar);
-    const t = dto.tinggi !== undefined ? Number(dto.tinggi) : Number(existing.tinggi);
-
-    let v = dto.volume;
-    if (v === undefined && (dto.panjang !== undefined || dto.lebar !== undefined || dto.tinggi !== undefined)) {
-      v = Number(((t * w * p) / 1000000).toFixed(3));
     }
 
     const updated = await this.prisma.dryKiln.update({
       where: { idOven: id },
       data: {
-        ...(dto.id_log ? { kodeLog: dto.id_log } : {}),
-        ...(dto.id_plank ? { kodePlank: dto.id_plank } : {}),
-        ...(dto.sortimen ? { sortimen: dto.sortimen } : {}),
-        ...(dto.grade ? { grade: dto.grade } : {}),
-        ...(dto.panjang !== undefined ? { panjang: p } : {}),
-        ...(dto.lebar !== undefined ? { lebar: w } : {}),
-        ...(dto.tinggi !== undefined ? { tinggi: t } : {}),
-        ...(v !== undefined ? { volume: v } : {}),
-        ...(dto.stage ? { stage: dto.stage, statusPengeringan: dto.stage } : {}),
         ...(dto.date ? { tanggalMasuk: new Date(dto.date) } : {}),
       },
+      include: this.includePalet,
     });
-
-    if (dto.stage && updated.kodePlank) {
-      await this.prisma.plank.updateMany({
-        where: { kodePlank: updated.kodePlank, deletedAt: null },
-        data: { stage: dto.stage },
-      });
-    }
 
     return this.mapDryKiln(updated);
   }
 
   async remove(id: number) {
-    await this.prisma.dryKiln.delete({
-      where: { idOven: id },
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.dryKiln.findFirst({
+        where: { idOven: id, deletedAt: null },
+        include: {
+          palet: {
+            include: {
+              detailPalet: {
+                where: { deletedAt: null },
+              },
+            },
+          },
+          hasilDryKiln: {
+            where: { deletedAt: null },
+          },
+        },
+      });
+
+      if (!existing) {
+        throw new NotFoundException(`Dry Kiln entry #${id} tidak ditemukan`);
+      }
+
+      if (existing.hasilDryKiln.length > 0) {
+        throw new BadRequestException(
+          'Dry Kiln tidak dapat dihapus karena sudah memiliki hasil pengeringan',
+        );
+      }
+
+      await tx.dryKiln.update({
+        where: { idOven: id },
+        data: { deletedAt: new Date() },
+      });
+
+      if (existing.idPalet !== null) {
+        const plankIds =
+          existing.palet?.detailPalet.map((detail) => detail.idPlank) ?? [];
+
+        if (plankIds.length > 0) {
+          await tx.plank.updateMany({
+            where: {
+              idPlank: { in: plankIds },
+              deletedAt: null,
+            },
+            data: { stage: 'Pra-Dry Kiln' },
+          });
+        }
+
+        await tx.palet.update({
+          where: { idPalet: existing.idPalet },
+          data: {
+            stage: 'Pra-Dry Kiln',
+            statusPalet: 'Aktif',
+          },
+        });
+      }
+
+      return {
+        success: true,
+        message: `Dry Kiln #${id} berhasil dihapus`,
+      };
     });
-    return { success: true, message: `Dry Kiln #${id} berhasil dihapus` };
   }
 }
