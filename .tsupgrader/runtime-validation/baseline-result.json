@@ -1,0 +1,121 @@
+{
+  "planHash": "b5d0a676fb1d7f049b42ac66e04d4e9a16fcbef5080a41b10dad7abeec4f4ead",
+  "phase": "baseline",
+  "recordedAtUtc": "2026-12-02T09:55:24.4062345Z",
+  "retryCount": 0,
+  "resetBaseline": true,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "production-builds",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E inventori-kayu-mjm-root@1.0.0 build\r\n\u003E npm run build --prefix backend \u0026\u0026 npm run build --prefix frontend\r\n\r\n\r\n\u003E backend@0.0.1 build\r\n\u003E nest build\r\n\r\n\r\n\u003E frontend@0.1.0 build\r\n\u003E next build\r\n\r\n\u25B2 Next.js 16.3.2 (Turbopack)\r\n\u26A0 Warning: Next.js inferred your workspace root, but it may not be correct.\r\n We detected multiple lockfiles and selected the directory of C:\\Users\\d514\\Documents\\mjm-baru\\inventori-kayu-mjm\\package-lock.json as the root directory.\r\n To silence this warning, set \u0060turbopack.root\u0060 in your Next.js config, or consider removing one of the lockfiles if it\u0027s not needed.\r\n   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.\r\n Detected additional lockfiles: \r\n   * C:\\Users\\d514\\Documents\\mjm-baru\\inventori-kayu-mjm\\frontend\\package-lock.json\r\n\r\n\u2713 Running next.config.ts took 197ms\r\n\r\n\u26A0 The \u0022middleware\u0022 file convention is deprecated. Please use \u0022proxy\u0022 instead.\r\n\r\n  To migrate automatically, run:\r\n  npx @next/codemod@canary middleware-to-proxy .\r\n\r\n  Learn more: https://nextjs.org/docs/messages/middleware-to-proxy\r\n  Creating an optimized production build ...\r\n\u2713 Compiled successfully in 5.8s\r\n  Running TypeScript ...\r\n  Finished TypeScript in 3.7s ...\r\n  Collecting page data using 7 workers ...\r\n  Generating static pages using 7 workers (0/18) ...\r\n  Generating static pages using 7 workers (4/18) \r\n  Generating static pages using 7 workers (8/18) \r\n  Generating static pages using 7 workers (13/18) \r\n\u2713 Generating static pages using 7 workers (18/18) in 1435ms\r\n  Finalizing page optimization ...\r\n\r\nRoute (app)\r\n\u250C \u25CB /\r\n\u251C \u25CB /_not-found\r\n\u251C \u25CB /accounts\r\n\u251C \u25CB /customers\r\n\u251C \u25CB /dashboard\r\n\u251C \u25CB /dry-kiln\r\n\u251C \u25CB /login\r\n\u251C \u25CB /manager-dashboard\r\n\u251C \u25CB /master-data\r\n\u251C \u25CB /pembelian\r\n\u251C \u25CB /pra-dry-kiln\r\n\u251C \u25CB /sales\r\n\u251C \u25CB /sawmill\r\n\u251C \u25CB /settings\r\n\u251C \u25CB /stock-reports\r\n\u2514 \u25CB /suppliers\r\n\r\n\r\n\u0192 Proxy (Middleware)\r\n\r\n\u25CB  (Static)  prerendered as static content\r\n\r\n",
+        "durationMs": 39201
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 1,
+        "outputSample": "\r\n\u003E backend@0.0.1 test\r\n\u003E jest\r\n\r\nFAIL src/app.controller.spec.ts\r\n  \u25CF Test suite failed to run\r\n\r\n    TypeError: Cannot read properties of undefined (reading \u0027value\u0027)\r\n\r\n    \u001B[0m \u001B[90m 18 |\u001B[39m         \u001B[36mfor\u001B[39m (\u001B[36mvar\u001B[39m p \u001B[36min\u001B[39m contextIn\u001B[33m.\u001B[39maccess) context\u001B[33m.\u001B[39maccess[p] \u001B[33m=\u001B[39m contextIn\u001B[33m.\u001B[39maccess[p]\u001B[33m;\u001B[39m\r\n     \u001B[90m 19 |\u001B[39m         context\u001B[33m.\u001B[39maddInitializer \u001B[33m=\u001B[39m \u001B[36mfunction\u001B[39m (f) { \u001B[36mif\u001B[39m (done) \u001B[36mthrow\u001B[39m \u001B[36mnew\u001B[39m \u001B[33mTypeError\u001B[39m(\u001B[32m\u0022Cannot add initializers after decoration has completed\u0022\u001B[39m)\u001B[33m;\u001B[39m extraInitializers\u001B[33m.\u001B[39mpush(accept(f \u001B[33m||\u001B[39m \u001B[36mnull\u001B[39m))\u001B[33m;\u001B[39m }\u001B[33m;\u001B[39m\r\n    \u001B[31m\u001B[1m\u003E\u001B[22m\u001B[39m\u001B[90m 20 |\u001B[39m         \u001B[36mvar\u001B[39m result \u001B[33m=\u001B[39m (\u001B[35m0\u001B[39m\u001B[33m,\u001B[39m decorators[i])(kind \u001B[33m===\u001B[39m \u001B[32m\u0022accessor\u0022\u001B[39m \u001B[33m?\u001B[39m { \u001B[36mget\u001B[39m\u001B[33m:\u001B[39m descriptor\u001B[33m.\u001B[39m\u001B[36mget\u001B[39m\u001B[33m,\u001B[39m \u001B[36mset\u001B[39m\u001B[33m:\u001B[39m descriptor\u001B[33m.\u001B[39m\u001B[36mset\u001B[39m } \u001B[33m:\u001B[39m descriptor[key]\u001B[33m,\u001B[39m context)\u001B[33m;\u001B[39m\r\n     \u001B[90m    |\u001B[39m                                        \u001B[31m\u001B[1m^\u001B[22m\u001B[39m\r\n     \u001B[90m 21 |\u001B[39m         \u001B[36mif\u001B[39m (kind \u001B[33m===\u001B[39m \u001B[32m\u0022accessor\u0022\u001B[39m) {\r\n     \u001B[90m 22 |\u001B[39m             \u001B[36mif\u001B[39m (result \u001B[33m===\u001B[39m \u001B[36mvoid\u001B[39m \u001B[35m0\u001B[39m) \u001B[36mcontinue\u001B[39m\u001B[33m;\u001B[39m\r\n     \u001B[90m 23 |\u001B[39m             \u001B[36mif\u001B[39m (result \u001B[33m===\u001B[39m \u001B[36mnull\u001B[39m \u001B[33m||\u001B[39m \u001B[36mtypeof\u001B[39m result \u001B[33m!==\u001B[39m \u001B[32m\u0022object\u0022\u001B[39m) \u001B[36mthrow\u001B[39m \u001B[36mnew\u001B[39m \u001B[33mTypeError\u001B[39m(\u001B[32m\u0022Object expected\u0022\u001B[39m)\u001B[33m;\u001B[39m\u001B[0m\r\n\r\n      at ../node_modules/@nestjs/common/decorators/http/request-mapping.decorator.js:15:76\r\n      at __esDecorate (app.controller.js:20:40)\r\n      at app.controller.js:63:9\r\n      at app.controller.js:68:7\r\n      at Object.\u003Canonymous\u003E (app.controller.js:70:2)\r\n      at Object.\u003Canonymous\u003E (app.controller.spec.ts:2:1)\r\n\r\nFAIL src/customer/customer.controller.spec.ts\r\n  \u25CF Test suite failed to run\r\n\r\n    TypeError: Cannot read properties of undefined (reading \u0027value\u0027)\r\n\r\n    \u001B[0m \u001B[90m 18 |\u001B[39m         \u001B[36mfor\u001B[39m (\u001B[36mvar\u001B[39m p \u001B[36min\u001B[39m contextIn\u001B[33m.\u001B[39maccess) context\u001B[33m.\u001B[39maccess[p] \u001B[33m=\u001B[39m contextIn\u001B[33m.\u001B[39maccess[p]\u001B[33m;\u001B[39m\r\n     \u001B[90m 19 |\u001B[39m         context\u001B[33m.\u001B[39maddInitializer \u001B[33m=\u001B[39m \u001B[36mfunction\u001B[39m (f) { \u001B[36mif\u001B[39m (done) \u001B[36mthrow\u001B[39m \u001B[36mnew\u001B[39m \u001B[33mTypeError\u001B[39m(\u001B[32m\u0022Cannot add initializers after decoration has completed\u0022\u001B[39m)\u001B[33m;\u001B[39m extraInitializers\u001B[33m.\u001B[39mpush(accept(f \u001B[33m||\u001B[39m \u001B[36mnull\u001B[39m))\u001B[33m;\u001B[39m }\u001B[33m;\u001B[39m\r\n    \u001B[31m\u001B[1m\u003E\u001B[22m\u001B[39m\u001B[90m 20 |\u001B[39m         \u001B[36mvar\u001B[39m result \u001B[33m=\u001B[39m (\u001B[35m0\u001B[39m\u001B[33m,\u001B[39m decorators[i])(kind \u001B[33m===\u001B[39m \u001B[32m\u0022accessor\u0022\u001B[39m \u001B[33m?\u001B[39m { \u001B[36mget\u001B[39m\u001B[33m:\u001B[39m descriptor\u001B[33m.\u001B[39m\u001B[36mget\u001B[39m\u001B[33m,\u001B[39m \u001B[36mset\u001B[39m\u001B[33m:\u001B[39m descriptor\u001B[33m.\u001B[39m\u001B[36mset\u001B[39m } \u001B[33m:\u001B[39m descriptor[key]\u001B[33m,\u001B[39m context)\u001B[33m;\u001B[39m\r\n     \u001B[90m    |\u001B[39m                                        \u001B[31m\u001B[1m^\u001B[22m\u001B[39m\r\n     \u001B[90m 21 |\u001B[39m         \u001B[36mif\u001B[39m (kind \u001B[33m===\u001B[39m \u001B[32m\u0022accessor\u0022\u001B[39m) {\r\n     \u001B[90m 22 |\u001B[39m             \u001B[36mif\u001B[39m (result \u001B[33m===\u001B[39m \u001B[36mvoid\u001B[39m \u001B[35m0\u001B[39m) \u001B[36mcontinue\u001B[39m\u001B[33m;\u001B[39m\r\n     \u001B[90m 23 |\u001B[39m             \u001B[36mif\u001B[39m (result \u001B[33m===\u001B[39m \u001B[36mnull\u001B[39m \u001B[33m||\u001B[39m \u001B[36mtypeof\u001B[39m result \u001B[33m!==\u001B[39m \u001B[32m\u0022object\u0022\u001B[39m) \u001B[36mthrow\u001B[39m \u001B[36mnew\u001B[39m \u001B[33mTypeError\u001B[39m(\u001B[32m\u0022Object expected\u0022\u001B[39m)\u001B[33m;\u001B[39m\u001B[0m\r\n\r\n      at ../node_modules/@nestjs/common/decorators/http/request-mapping.decorator.js:15:76\r\n      at __esDecorate (customer/customer.controller.js:20:40)\r\n      at customer/customer.controller.js:83:9\r\n      at customer/customer.controller.js:92:7\r\n      at Object.\u003Canonymous\u003E (customer/customer.controller.js:94:2)\r\n      at Object.\u003Canonymous\u003E (customer/customer.controller.spec.ts:2:1)\r\n\r\nFAIL src/pra-dry-kiln/pra-dry-kiln.service.spec.ts\r\n  \u25CF Test suite failed to run\r\n\r\n    Cannot find module \u0027../../generated/prisma/client.js\u0027 from \u0027prisma/prisma.service.\n\u2026[truncated]",
+        "durationMs": 13428,
+        "testResults": {
+          "testFramework": "jest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 1,
+          "testsPassed": 1,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "backend-root-responds",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": false,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "\u003Cprobe error: A task was canceled.\u003E",
+        "durationMs": 120023
+      },
+      {
+        "name": "frontend-home-responds",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!DOCTYPE html\u003E\u003Chtml lang=\u0022en\u0022\u003E\u003Chead\u003E\u003Cmeta charSet=\u0022utf-8\u0022/\u003E\u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1\u0022/\u003E\u003Clink rel=\u0022preload\u0022 href=\u0022/_next/static/media/e4af272ccee01ff0-s.p.woff2\u0022 as=\u0022font\u0022 crossorigin=\u0022\u0022 type=\u0022font/woff2\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022/_next/static/css/2e1a9a933f2e668f.css\u0022 data-precedence=\u0022next\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022/_next/static/css/836344dc90be2bb4.css\u0022 data-precedence=\u0022next\u0022/\u003E\u003Clink rel=\u0022preload\u0022 as=\u0022script\u0022 fetchPriority=\u0022low\u0022 href=\u0022/_next/static/chunks/webpack-540d9281bb550851.js\u0022/\u003E\u003Cscript src=\u0022/_next/static/chunks/4bd1b696-8cd12253b448cc13.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/3794-04350b0fcecd82e5.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/main-app-02929b8a681214ae.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/763-dc08dca9e6f220af.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/1321-2fde166305caeddb.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/705-f07c546a169bc3d2.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/5497-2d39b4ce6857f490.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/app/(dashboard)/layout-bab6642591a541e2.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/8982-d321f5a7b4ecd757.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/app/layout-4a76cb1a35802ba3.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/app/login/page-1b3a1d4b1a5f1f21.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Clink rel=\u0022preload\u0022 href=\u0022https://www.googletagmanager.com/gtag/js?id=G-LC959F603F\u0022 as=\u0022script\u0022/\u003E\u003Cmeta name=\u0022theme-color\u0022 content=\u0022#0a0a0a\u0022/\u003E\u003Ctitle\u003E9Router - AI Infrastructure Management\u003C/title\u003E\u003Cmeta name=\u0022description\u0022 content=\u0022One endpoint for all your AI providers. Manage keys, monitor usage, and scale effortlessly.\u0022/\u003E\u003Clink rel=\u0022manifest\u0022 href=\u0022/manifest.webmanifest\u0022/\u003E\u003Clink rel=\u0022icon\u0022 href=\u0022/favicon.ico?603d046c9a6fdfbb\u0022 type=\u0022image/x-icon\u0022 sizes=\u002216x16\u0022/\u003E\u003Clink rel=\u0022icon\u0022 href=\u0022/favicon.svg\u0022/\u003E\u003Cmeta name=\u0022next-size-adjust\u0022 content=\u0022\u0022/\u003E\u003Cscript\u003E(function(){try{var s=localStorage.getItem(\u0027theme\u0027);var t=s?(JSON.parse(s).state||{}).theme:\u0027system\u0027;t=t||\u0027system\u0027;var m=window.matchMedia(\u0027(prefers-color-scheme: dark)\u0027).matches;if(t===\u0027dark\u0027||(t===\u0027system\u0027\u0026\u0026m)){document.documentElement.classList.add(\u0027dark\u0027)}}catch(e){}})();\u003C/script\u003E\u003Cscript\u003Evar d=document,r=d.documentElement,f=function(){r.classList.add(\u0027fonts-loaded\u0027)};if(d.fonts\u0026\u0026d.fonts.load){d.fonts.load(\u002724px \u0022Material Symbols Outlined\u0022\u0027).then(f).catch(f);setTimeout(f,3000)}else{f()}\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/polyfills-42372ed130431b0a.js\u0022 noModule=\u0022\u0022\u003E\u003C/script\u003E\u003C/head\u003E\u003Cbody class=\u0022__variable_d8ebd1 font-sans antialiased\u0022\u003E\u003Cdiv hidden=\u0022\u0022\u003E\u003C!--$--\u003E\u003C!--/$--\u003E\u003C/div\u003E\u003Cdiv class=\u0022min-h-screen flex items-center justify-center bg-bg p-4\u0022\u003E\u003Cdiv class=\u0022text-center\u0022\u003E\u003Cdiv class=\u0022inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary\u0022\u003E\u003C/div\u003E\u003Cp class=\u0022text-text-muted mt-4\u0022\u003ELoading...\u003C/p\u003E\u003C/div\u003E\u003C/div\u003E\u003C!--$--\u003E\u003C!--/$--\u003E\u003Cscript src=\u0022/_next/static/chunks/webpack-540d9281bb550851.js\u0022 id=\u0022_R_\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript\u003E(self.__next_f=self.__next_f||[]).push([0])\u003C/script\u003E\u003Cscript\u003Eself.__next_f.push([1,\u00221:\\\u0022$Sreact.fragment\\\u0022\\n2:\\\u0022static/chunks/763-dc08dca9e6f220af.js\\\u0022\\n3:\\\u0022static/chunks/1321-2fde166305caeddb.js\\\u0022\\n4:\\\u0022static/chunks/705-f07c546a169bc3d2.js\\\u0022\\n5:\\\u0022static/chunks/5497-2d39b4ce6857f490.js\\\u0022\\n6:\\\u0022static/chunks/app/(dashboard)/layout-bab6642591a541e2.js\\\u0022\\n7:I[21110,[\\\u0022763\\\u0022,\\\u0022$2\\\u0022,\\\u00221321\\\u0022,\\\u0022$3\\\u0022,\\\u0022705\\\u0022,\\\u0022$4\\\u0022,\\\u00225497\\\u0022,\\\u0022$5\\\u0022,\\\u00229305\\\u0022,\\\u0022$6\\\u0022],\\\u0022ThemeProvider\\\u0022]\\n8:\\\u0022static/chunks/8982-d321f5a7b4ecd757.js\\\u0022\\n9:\\\u0022static/chunks/app/layout-4a76cb1a35802ba3.js\\\u0022\\na:\\\u0022RuntimeI18nProvider\\\u0022\\nb:I[94635,[\\\u00228982\\\u0022,\\\u0022$8\\\u0022,\\\u00221321\\\u0022,\\\u0022$3\\\u0022,\\\u00227177\\\u0022,\\\u0022$9\\\u0022],\\\u0022$a\\\u0022]\\nc:I[57121,[],\\\u0022\\\u0022]\\nd:I[74581,[],\\\u0022\\\u0022]\\ne:I[30565,[\\\u00228982\\\u0022,\\\u0022$8\\\u0022,\\\u00221321\\\u0022,\\\u0022$3\\\u0022,\\\u00227177\\\u0022,\\\u0022$9\\\u0022],\\\u0022GoogleAnalytics\\\u0022]\\n12:I[61304,[],\\\u0022ClientPageRoot\\\u0022]\\n13:\\\u0022static/chunks/app/login/page-1b3a1d4b1a5f1f21.js\\\u0022\\n14:I[83016,[\\\u0022763\\\u0022,\\\u0022$2\\\u0022,\\\u00221321\\\u0022,\\\u0022$3\\\u0022,\\\u0022705\\\u0022,\\\u0022$4\\\u0022,\\\u00225497\\\u0022,\\\u0022$5\\\u0022,\\\u00224520\\\u0022,\\\u0022$13\\\u0022],\\\u0022default\\\u0022]\\n17:I[90484,[],\\\u0022OutletBoundary\\\u0022]\\n18:\\\u0022$Sreact.suspense\\\u0022\\n1a:\\\u0022Viewport\n\u2026[truncated]",
+        "durationMs": 2800
+      }
+    ],
+    "executions": [
+      {
+        "source": "production-builds",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "C:\\Users\\d514\\Documents\\mjm-baru\\inventori-kayu-mjm",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\Users\\d514\\Documents\\mjm-baru\\inventori-kayu-mjm\\backend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "backend-root-responds",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "start:dev"
+        ],
+        "cwd": "C:\\Users\\d514\\Documents\\mjm-baru\\inventori-kayu-mjm\\backend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "frontend-home-responds",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "dev"
+        ],
+        "cwd": "C:\\Users\\d514\\Documents\\mjm-baru\\inventori-kayu-mjm\\frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}
