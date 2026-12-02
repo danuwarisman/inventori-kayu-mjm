@@ -2,7 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { SESSION_COOKIE, ROLE_ACCESS, normalizeRole } from '@/lib/session';
 
 // Rute yang tidak butuh login
-const PUBLIC_PATHS = ['/login', '/'];
+const PUBLIC_PATHS = [
+  '/login',
+  '/',
+  '/manifest.webmanifest',
+  '/sw.js',
+  '/app-version',
+];
 
 function isAllowed(rawRole: string | undefined, pathname: string): boolean {
   const allowed = ROLE_ACCESS[pathname] ?? null;

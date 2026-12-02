@@ -12,6 +12,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { CustomerItem, SmartAlertItem } from '@/types/customer';
+import CountUp from '@/components/CountUp';
 
 interface CustomerAnalyticsProps {
   customers: CustomerItem[];
@@ -64,7 +65,7 @@ export default function CustomerAnalytics({
           </div>
           <div className="py-2">
             <span className="text-xl font-bold text-neutral-800">
-              Rp {highestTotalRevenue.toLocaleString('id-ID')}
+              <CountUp value={highestTotalRevenue} prefix="Rp " />
             </span>
           </div>
           <span className="text-xs text-neutral-500">
@@ -84,7 +85,7 @@ export default function CustomerAnalytics({
           </div>
           <div className="py-2">
             <span className="text-xl font-bold text-neutral-800">
-              {activeCount.toLocaleString('id-ID')}
+              <CountUp value={activeCount} />
             </span>
           </div>
           <span className="text-xs text-green-700 font-medium">
@@ -121,7 +122,7 @@ export default function CustomerAnalytics({
             <h3 className="text-sm font-bold text-neutral-800">Smart Alerts</h3>
           </div>
           <span className="px-2 py-0.5 bg-rose-200 text-red-800 text-[11px] font-bold rounded-full">
-            {alerts.length} New
+            <CountUp value={alerts.length} suffix=" New" />
           </span>
         </div>
 

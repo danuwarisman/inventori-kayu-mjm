@@ -19,6 +19,7 @@ import useSessionUser from '@/lib/useSessionUser';
 import { can } from '@/lib/permissions';
 import FormError from '@/components/FormError';
 import ErrorBanner from '@/components/ErrorBanner';
+import CountUp from '@/components/CountUp';
 import {
   firstError,
   maxLength,
@@ -262,7 +263,7 @@ export default function OperationalDashboardPage() {
           </div>
           <div className="my-2">
             <span className="text-2xl font-bold text-stone-900 tracking-tight">
-              {logCount.toLocaleString('id-ID')} pcs
+              <CountUp value={logCount} suffix=" pcs" />
             </span>
           </div>
           <div className="flex justify-between items-center pt-2 border-t border-stone-100 text-xs">
@@ -289,7 +290,7 @@ export default function OperationalDashboardPage() {
           </div>
           <div className="my-2">
             <span className="text-2xl font-bold text-stone-900 tracking-tight">
-              {plankCount.toLocaleString('id-ID')} pcs
+              <CountUp value={plankCount} suffix=" pcs" />
             </span>
           </div>
           <div className="flex justify-between items-center pt-2 border-t border-stone-100 text-xs">
@@ -316,7 +317,7 @@ export default function OperationalDashboardPage() {
           </div>
           <div className="my-2">
             <span className="text-2xl font-bold text-stone-900 tracking-tight">
-              {kilnCount.toLocaleString('id-ID')} pcs
+              <CountUp value={kilnCount} suffix=" pcs" />
             </span>
           </div>
           <div className="flex justify-between items-center pt-2 border-t border-stone-100 text-xs">
@@ -531,9 +532,9 @@ export default function OperationalDashboardPage() {
               Active Kilns
             </span>
             <div className="text-base font-bold text-stone-900">
-              {activeKilnBatches.toLocaleString('id-ID')}{' '}
+              <CountUp value={activeKilnBatches} suffix=" " />
               <span className="text-stone-500 font-normal text-xs">
-                batch ({activeKilnItems.toLocaleString('id-ID')} papan)
+                batch (<CountUp value={activeKilnItems} suffix=" papan" />)
               </span>
             </div>
           </div>
