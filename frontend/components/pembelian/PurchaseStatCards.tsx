@@ -3,6 +3,7 @@
 import React from 'react';
 import { ShoppingBag, DollarSign, CheckCircle2, Calendar } from 'lucide-react';
 import { PurchaseOrder } from '@/types/purchase';
+import CountUp from '@/components/CountUp';
 
 interface PurchaseStatCardsProps {
   orders: PurchaseOrder[];
@@ -48,7 +49,7 @@ export default function PurchaseStatCards({ orders }: PurchaseStatCardsProps) {
         </div>
         <div>
           <div className="text-2xl font-bold text-stone-900">
-            {totalOrders.toLocaleString('id-ID')}
+            <CountUp value={totalOrders} />
           </div>
           <p className="text-[11px] text-stone-400 mt-0.5">
             Pesanan pembelian bahan baku
@@ -68,7 +69,7 @@ export default function PurchaseStatCards({ orders }: PurchaseStatCardsProps) {
         </div>
         <div>
           <div className="text-2xl font-bold text-emerald-700 truncate" title={`Rp ${totalExpense.toLocaleString('id-ID')}`}>
-            Rp {totalExpense.toLocaleString('id-ID')}
+            <CountUp value={totalExpense} prefix="Rp " />
           </div>
           <p className="text-[11px] text-stone-400 mt-0.5">
             Akumulasi nilai pesanan log
@@ -88,7 +89,7 @@ export default function PurchaseStatCards({ orders }: PurchaseStatCardsProps) {
         </div>
         <div>
           <div className="text-2xl font-bold text-teal-700">
-            {diterimaCount.toLocaleString('id-ID')}
+            <CountUp value={diterimaCount} />
           </div>
           <p className="text-[11px] text-stone-400 mt-0.5">
             Pesanan status DITERIMA
@@ -108,10 +109,16 @@ export default function PurchaseStatCards({ orders }: PurchaseStatCardsProps) {
         </div>
         <div>
           <div className="text-2xl font-bold text-blue-700">
-            {monthlyCount.toLocaleString('id-ID')} PO
+            <CountUp value={monthlyCount} suffix=" PO" />
           </div>
           <p className="text-[11px] text-stone-400 mt-0.5">
-            {monthlyVolume.toFixed(2)} m³ • Rp {monthlyTotal.toLocaleString('id-ID')}
+            <CountUp
+              value={monthlyVolume}
+              minimumFractionDigits={2}
+              maximumFractionDigits={2}
+              suffix=" m³"
+            />{' '}
+            • <CountUp value={monthlyTotal} prefix="Rp " />
           </p>
         </div>
       </div>

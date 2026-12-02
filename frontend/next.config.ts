@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
+const appVersion = new Date().toISOString();
+
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_APP_VERSION: appVersion,
+  },
   async rewrites() {
     // Proxy same-origin ke backend NestJS supaya API tidak bergantung pada
     // IP/host tempat frontend dibuka (domain publik, tunnel, localhost, dsb).

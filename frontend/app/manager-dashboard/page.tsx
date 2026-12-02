@@ -18,6 +18,7 @@ import { SalesItem } from '@/types/sales';
 import { LogItem } from '@/types/log';
 import { PlankItem } from '@/types/sawmill';
 import ErrorBanner from '@/components/ErrorBanner';
+import CountUp from '@/components/CountUp';
 import { exportToPdf } from '@/lib/export';
 import { formatDateID } from '@/lib/dates';
 
@@ -418,12 +419,12 @@ export default function ManagerDashboardPage() {
           </div>
           <div className="my-3">
             <span className="text-2xl font-bold text-stone-900">
-              Rp {totalRevenue.toLocaleString('id-ID')}
+              <CountUp value={totalRevenue} prefix="Rp " />
             </span>
           </div>
           <div className="flex justify-between items-center text-xs pt-2 border-t border-stone-100">
             <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded text-[11px] font-semibold">
-              {approvedSalesCount} Transaksi Disetujui
+              <CountUp value={approvedSalesCount} suffix=" Transaksi Disetujui" />
             </span>
             <Link
               href="/sales"
@@ -451,8 +452,10 @@ export default function ManagerDashboardPage() {
                 netProfit >= 0 ? 'text-stone-900' : 'text-rose-700'
               }`}
             >
-              {netProfit < 0 ? '- ' : ''}Rp{' '}
-              {Math.abs(netProfit).toLocaleString('id-ID')}
+              <CountUp
+                value={Math.abs(netProfit)}
+                prefix={netProfit < 0 ? '- Rp ' : 'Rp '}
+              />
             </span>
           </div>
           <div className="flex justify-between items-center text-xs pt-2 border-t border-stone-100">
@@ -487,12 +490,12 @@ export default function ManagerDashboardPage() {
           </div>
           <div className="my-3">
             <span className="text-2xl font-bold text-stone-900">
-              Rp {totalExpenses.toLocaleString('id-ID')}
+              <CountUp value={totalExpenses} prefix="Rp " />
             </span>
           </div>
           <div className="flex justify-between items-center text-xs pt-2 border-t border-stone-100">
             <span className="px-2 py-0.5 bg-stone-100 text-stone-700 rounded text-[11px] font-semibold">
-              {approvedPurchasesCount} PO Disetujui Manager
+              <CountUp value={approvedPurchasesCount} suffix=" PO Disetujui Manager" />
             </span>
             <Link
               href="/pembelian"
@@ -610,7 +613,7 @@ export default function ManagerDashboardPage() {
                   Pending Approvals (PO &amp; Sales)
                 </span>
                 <span className="text-lg font-bold text-stone-900">
-                  {pendingInvoices}{' '}
+                  <CountUp value={pendingInvoices} suffix=" " />
                   <span className="text-xs text-neutral-500 font-normal">
                     menunggu persetujuan
                   </span>
@@ -636,7 +639,7 @@ export default function ManagerDashboardPage() {
                   Pending Sales Value
                 </span>
                 <span className="text-lg font-bold text-stone-900">
-                  Rp {accountsReceivable.toLocaleString('id-ID')}
+                  <CountUp value={accountsReceivable} prefix="Rp " />
                 </span>
               </div>
             </div>
