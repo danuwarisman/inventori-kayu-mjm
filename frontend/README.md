@@ -18,25 +18,7 @@ Dokumentasi ini merinci arsitektur, struktur folder, kontrak API, manajemen sesi
 ---
 
 ## Daftar Isi
-
-1. [Ringkasan Teknis](#1-ringkasan-teknis)
-2. [Prasyarat Sistem](#2-prasyarat-sistem)
-3. [Menjalankan Aplikasi](#3-menjalankan-aplikasi)
-4. [Environment Variable](#4-environment-variable)
-5. [Struktur Folder](#5-struktur-folder)
-6. [Arsitektur & Alur Data](#6-arsitektur--alur-data)
-7. [Autentikasi, Sesi, dan RBAC](#7-autentikasi-sesi-dan-rbac)
-8. [API Client dan Kontrak Endpoint](#8-api-client-dan-kontrak-endpoint)
-9. [Status Implementasi Halaman](#9-status-implementasi-halaman)
-10. [Komponen Pendukung](#10-komponen-pendukung)
-11. [Tipe Data dan Mapping](#11-tipe-data-dan-mapping)
-12. [Konvensi Penulisan Kode](#12-konvensi-penulisan-kode)
-13. [Quality Check & Build](#13-quality-check--build)
-14. [Batasan dan Catatan Teknis (TODO)](#14-batasan-dan-catatan-teknis-todo)
-15. [Panduan Troubleshooting](#15-panduan-troubleshooting)
-16. [Riwayat Perubahan](#16-riwayat-perubahan)
-17. [Referensi File Penting](#17-referensi-file-penting)
-18. [Panduan Developer Baru](#18-panduan-developer-baru)
+Pempek Kapal Selam
 
 ---
 
