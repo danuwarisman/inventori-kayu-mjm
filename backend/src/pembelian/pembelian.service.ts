@@ -78,37 +78,101 @@ export class PembelianService {
       throw new NotFoundException('User tidak ditemukan atau sudah dihapus');
     }
 
-    return this.prisma.transaksiPembelian.create({
-      data: {
-        idSupplier: data.idSupplier,
-        idUser: data.idUser,
-        tanggalBeli: new Date(data.tanggalBeli),
-        detailPembelian: {
-          create: data.detailPembelian,
-        },
-      },
-      include: {
-        supplier: true,
-        user: {
-          select: {
-            id: true,
-            username: true,
-            nama: true,
+    return this.prisma.$transaction(async (tx) => {
+      const pembelian = await tx.transaksiPembelian.create({
+        data: {
+          idSupplier: data.idSupplier,
+          idUser: data.idUser,
+          tanggalBeli: new Date(data.tanggalBeli),
+          statusVerifikasi: StatusVerifikasi.DISETUJUI,
+          statusPembelian: StatusPembelian.DITERIMA,
+          detailPembelian: {
+            create: data.detailPembelian.map((detail) => ({
+              asalSortimen: detail.asalSortimen,
+              volume: detail.volume,
+              hargaPerKubik: detail.hargaPerKubik,
+            })),
           },
         },
-        detailPembelian: true,
-      },
+        include: {
+          supplier: true,
+          user: {
+            select: {
+              id: true,
+              username: true,
+              nama: true,
+            },
+          },
+          detailPembelian: true,
+        },
+      });
+
+      const tahun = new Date().getFullYear();
+
+      for (const detail of pembelian.detailPembelian) {
+        const kavling = await tx.kavling.create({
+          data: {
+            kodeKavling: `TEMP-${randomUUID()}`,
+          },
+        });
+
+        const kodeKavling = `KAV-${tahun}-${String(kavling.idKavling).padStart(3, '0')}`;
+        await tx.kavling.update({
+          where: { idKavling: kavling.idKavling },
+          data: { kodeKavling },
+        });
+
+        const volumeLog = Number(detail.volume || 0);
+        const hargaTotal = volumeLog * Number(detail.hargaPerKubik || 0);
+
+        const stok = await tx.stokLog.create({
+          data: {
+            idKavling: kavling.idKavling,
+            idPembelian: pembelian.idPembelian,
+            asalSortimen: detail.asalSortimen,
+            dimensiLog: `Kubikasi (${detail.asalSortimen})`,
+            volumeLog,
+            statusLog: 'Log',
+            suplier: supplier.namaSupplier,
+            harga: hargaTotal,
+            tanggalMasuk: new Date(data.tanggalBeli),
+          },
+        });
+
+        await tx.stokLog.update({
+          where: { idLog: stok.idLog },
+          data: {
+            kodeLog: `L-${tahun}-${stok.idLog}`,
+          },
+        });
+      }
+
+      return tx.transaksiPembelian.findUnique({
+        where: { idPembelian: pembelian.idPembelian },
+        include: {
+          supplier: true,
+          user: {
+            select: {
+              id: true,
+              username: true,
+              nama: true,
+            },
+          },
+          detailPembelian: true,
+          stokLogs: true,
+        },
+      });
     });
   }
 
   async update(id: number, data: UpdatePembelianDto) {
-  const pembelian = await this.findOne(id);
+    const pembelian = await this.findOne(id);
 
-  if (pembelian.statusVerifikasi !== StatusVerifikasi.PENDING) {
-    throw new BadRequestException(
-      'Transaksi pembelian yang sudah diproses tidak dapat diubah',
-    );
-  }
+    if (pembelian.statusVerifikasi !== StatusVerifikasi.PENDING) {
+      throw new BadRequestException(
+        'Transaksi pembelian yang sudah diproses tidak dapat diubah',
+      );
+    }
 
     if (data.idSupplier !== undefined) {
       const supplier = await this.prisma.supplier.findUnique({
@@ -120,20 +184,34 @@ export class PembelianService {
       }
     }
 
-    return this.prisma.transaksiPembelian.update({
-      where: { idPembelian: id },
-      data: {
-        ...(data.idSupplier !== undefined && {
-          idSupplier: data.idSupplier,
-        }),
-        ...(data.tanggalBeli !== undefined && {
-          tanggalBeli: new Date(data.tanggalBeli),
-        }),
-      },
-      include: {
-        supplier: true,
-        detailPembelian: true,
-      },
+    return this.prisma.$transaction(async (tx) => {
+      if (data.detailPembelian !== undefined) {
+        await tx.detailPembelian.deleteMany({ where: { idPembelian: id } });
+        await tx.detailPembelian.createMany({
+          data: data.detailPembelian.map((detail) => ({
+            idPembelian: id,
+            asalSortimen: detail.asalSortimen,
+            volume: detail.volume,
+            hargaPerKubik: detail.hargaPerKubik,
+          })),
+        });
+      }
+
+      return tx.transaksiPembelian.update({
+        where: { idPembelian: id },
+        data: {
+          ...(data.idSupplier !== undefined && {
+            idSupplier: data.idSupplier,
+          }),
+          ...(data.tanggalBeli !== undefined && {
+            tanggalBeli: new Date(data.tanggalBeli),
+          }),
+        },
+        include: {
+          supplier: true,
+          detailPembelian: true,
+        },
+      });
     });
   }
 
@@ -201,6 +279,18 @@ export class PembelianService {
       // Stok hanya dibuat jika pembelian disetujui
       if (data.status === StatusVerifikasi.DISETUJUI) {
         for (const detail of pembelian.detailPembelian) {
+          if (
+            detail.panjang === null ||
+            detail.diameter === null ||
+            detail.dimensiLog === null ||
+            detail.jumlahDipesan === null ||
+            detail.hargaPerLog === null
+          ) {
+            throw new BadRequestException(
+              'Detail pembelian kubikasi tidak dapat diproses sebagai log individual; data log harus dicatat di Kavling',
+            );
+          }
+
           const panjang = Number(detail.panjang);
           const diameter = Number(detail.diameter);
 

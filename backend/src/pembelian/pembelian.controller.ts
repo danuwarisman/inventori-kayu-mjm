@@ -54,7 +54,7 @@ export class PembelianController {
   }
 
   @Post(':id/approval')
-  @Roles(Role.MANAGER)
+  @Roles(Role.ADMIN_KANTOR, Role.ADMIN_LAPANGAN)
   approval(
     @Param('id', ParseIntPipe) id: number,
     @Body() data: ApprovalPembelianDto,
