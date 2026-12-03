@@ -81,12 +81,6 @@ const navConfig: NavItem[] = [
     allowedRoles: ['admin', 'manager'],
   },
   {
-    label: 'Permintaan Perusahaan',
-    href: () => '/permintaan-perusahaan',
-    icon: ClipboardList,
-    allowedRoles: ['admin', 'manager'],
-  },
-  {
     label: 'Sales',
     href: () => '/sales',
     icon: ShoppingCart,

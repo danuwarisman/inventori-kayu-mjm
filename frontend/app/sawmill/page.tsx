@@ -45,12 +45,12 @@ export default function DataSawmillPage() {
   const globalSearch = useGlobalSearch();
   const { confirm, ConfirmDialog } = useConfirm();
   const isManager = user?.role === 'manager';
-  const canCreate = can(user?.role, 'sawmill:create') || isManager;
-  const canUpdate = can(user?.role, 'sawmill:update') || isManager;
-  const canDelete = can(user?.role, 'sawmill:delete') || isManager;
-  const canCreatePlank = can(user?.role, 'plank:create') || isManager;
-  const canUpdatePlank = can(user?.role, 'plank:update') || isManager;
-  const canDeletePlank = can(user?.role, 'plank:delete') || isManager;
+  const canCreate = can(user?.role, 'sawmill:create');
+  const canUpdate = can(user?.role, 'sawmill:update');
+  const canDelete = can(user?.role, 'sawmill:delete');
+  const canCreatePlank = can(user?.role, 'plank:create');
+  const canUpdatePlank = can(user?.role, 'plank:update');
+  const canDeletePlank = can(user?.role, 'plank:delete');
   const canManagePlanks = canCreatePlank || canUpdatePlank || canDeletePlank;
 
   // State data utama

@@ -328,37 +328,6 @@ export default function LoginPage() {
               <span>{isLoading ? 'Authenticating...' : 'Authenticate Access'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-
-            {/* Quick Demo Accounts Helper for Presentation */}
-            <div className="mt-2 pt-3 border-t border-stone-200 flex flex-col gap-2">
-              <div className="flex items-center justify-between text-[11px] text-stone-500">
-                <span className="font-semibold flex items-center gap-1 text-stone-700">
-                  <Sparkles className="w-3 h-3 text-amber-600" />
-                  Akun Demo Presentasi:
-                </span>
-                <span className="font-mono text-stone-400">Pass: admin123</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => fillDemoAccount('admin', 'admin123')}
-                  className="py-2 px-3 text-xs font-semibold rounded-md border border-stone-200 bg-stone-50 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-800 text-stone-700 transition-colors text-center cursor-pointer flex flex-col items-center gap-0.5"
-                  title="Admin: Akses Operasional, Produksi & Pengadaan"
-                >
-                  <span className="font-bold">Admin</span>
-                  <span className="text-[10px] text-stone-400 font-normal">Operasional & Produksi</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillDemoAccount('manager', 'admin123')}
-                  className="py-2 px-3 text-xs font-semibold rounded-md border border-stone-200 bg-stone-50 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-800 text-stone-700 transition-colors text-center cursor-pointer flex flex-col items-center gap-0.5"
-                  title="Manager: Akses Dashboard Finansial & Approval"
-                >
-                  <span className="font-bold">Manager</span>
-                  <span className="text-[10px] text-stone-400 font-normal">Finansial & Approval</span>
-                </button>
-              </div>
-            </div>
           </form>
         </div>
 

@@ -79,10 +79,14 @@ export default function SalesPage() {
         startDate: dateFilter || undefined,
       });
       setSales(data.map(mapSalesOrderToItem));
-    } catch (err) {
-      console.error('[SalesPage] Gagal memuat data penjualan:', err);
-      setError('Gagal memuat data dari backend. Periksa koneksi atau coba lagi nanti.');
-      // Fallback: keep existing local state if any
+    } catch (err: unknown) {
+      const status = (err as { status?: number })?.status;
+      if (status === 404) {
+        setSales([]);
+      } else {
+        console.error('[SalesPage] Gagal memuat data penjualan:', err);
+        setError('Gagal memuat data dari backend. Periksa koneksi atau coba lagi nanti.');
+      }
     } finally {
       setIsLoading(false);
     }
