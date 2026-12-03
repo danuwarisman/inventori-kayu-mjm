@@ -13,6 +13,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './auth/jwt-auth.guard';
 import { RolesGuard } from './auth/roles.guard';
 import { PraDryKilnModule } from './pra-dry-kiln/pra-dry-kiln.module';
+import { StockReportsModule } from './stock-reports/stock-reports.module';
 
 // endpoint terlindungi, lalu pakai @Public() untuk route publik seperti login.
 // Lihat catatan lengkap di src/auth/auth.module.ts.
@@ -24,6 +25,7 @@ import { PraDryKilnModule } from './pra-dry-kiln/pra-dry-kiln.module';
     SawmillModule,
     DryKilnModule,
     PraDryKilnModule,
+    StockReportsModule,
     AuthModule,
     CustomerModule,
     PembelianModule,

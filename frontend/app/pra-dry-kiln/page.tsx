@@ -9,7 +9,7 @@ import PlankTable from '@/components/pra-dry-kiln/PlankTable';
 import BatchModal from '@/components/pra-dry-kiln/BatchModal';
 import NewBatchModal from '@/components/pra-dry-kiln/NewBatchModal';
 import ErrorBanner from '@/components/ErrorBanner';
-import { PraDryKilnBatchFormData } from '@/types/pra-dry-kiln';
+import { PraDryKilnBatchFormData, PraDryKilnCreatePayload } from '@/types/pra-dry-kiln';
 import { toISODate, formatDateID } from '@/lib/dates';
 import { exportToPdf } from '@/lib/export';
 import useSessionUser from '@/lib/useSessionUser';
@@ -43,7 +43,7 @@ export default function PraDryKilnPage() {
   // Fetch batches from backend API
   const fetchBatches = useCallback(async () => {
     try {
-      const data = await praDryKilnApi.list({ status: sortimenFilter });
+      const data = await praDryKilnApi.list();
       if (Array.isArray(data)) {
         setBatches(data);
         // Flatten planks from all batches for display
@@ -122,56 +122,6 @@ export default function PraDryKilnPage() {
     setSelectedItem(item);
     setIsModalOpen(true);
   };
-
-  const handleSendToOven = async (item: PraDryKilnItem) => {
-    if (!canUpdate) return;
-    setTransferSuccess(null);
-    setPageError(null);
-
-    try {
-      // Find the batch this item belongs to
-      const batch = batches.find(b => b.idPalet === item.idOven);
-      if (!batch) {
-        throw new Error('Batch tidak ditemukan');
-      }
-      
-      // Update the palet status to finish pra-drykiln
-      await praDryKilnApi.update(batch.idPalet, { statusPalet: 'finish pra-drykiln' });
-      
-      // Create dry kiln entry with idPalet
-      await praDryKilnApi.addPlank(batch.idPalet, Number(item.id_plank));
-      
-    } catch (err) {
-      setPageError(
-        `Gagal mengirim ${item.id_plank} ke Oven Dry-Kiln. ${getApiErrorMessage(
-          err,
-          'Periksa koneksi backend dan coba lagi.'
-        )}`
-      );
-      return;
-    }
-
-    setItems((prev) =>
-      prev.map((row) =>
-        row.id_plank === item.id_plank && row.idOven === item.idOven
-          ? { ...row, stage: 'finish pra-drykiln' }
-          : row
-      )
-    );
-    setTransferSuccess(
-      `Palet / Papan ${item.id_plank} (${item.sortimen} - ${item.volume.toFixed(3)} mÂ³) berhasil dikirim ke antrean Oven Dry-Kiln.`
-    );
-  };
-
-  const resolvePraStage = (
-    rawStage: string | undefined,
-    fallback: PraDryKilnItem['stage']
-  ): PraDryKilnItem['stage'] =>
-    rawStage === 'finish pra-drykiln'
-      ? 'finish pra-drykiln'
-      : rawStage === 'pra-drykiln'
-      ? 'pra-drykiln'
-      : fallback;
 
   const handleModalSubmit = async (
     data: Omit<PraDryKilnItem, 'volume' | 'date'>
@@ -360,7 +310,6 @@ export default function PraDryKilnPage() {
         isManager={isManager}
         canEdit={canUpdate}
         onEdit={handleOpenEdit}
-        onSendToOven={handleSendToOven}
         onAddPlank={canCreate ? (item) => {
           const batch = batches.find(b => b.idPalet === item.idOven);
           if (batch) {
@@ -391,3 +340,4 @@ export default function PraDryKilnPage() {
     </div>
   );
 }
+

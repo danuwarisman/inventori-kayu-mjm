@@ -1531,3 +1531,56 @@ export const healthApi = {
 
 
 
+
+/* ------------------------------------------------------------------ */
+/* Stock Reports Endpoints                                             */
+/* ------------------------------------------------------------------ */
+
+export interface StockReportPlank {
+  idPlank: number;
+  kodePlank: string;
+  grade: string;
+  ketebalan: number;
+  lebar: number;
+  panjang: number;
+  volume: number;
+  statusKelayakan: 'SIAP_JUAL' | 'PENGERINGAN_ULANG' | 'RUSAK' | null;
+  siapJual: boolean;
+}
+
+export interface StockReportPalet {
+  idPalet: number;
+  tanggalSticking: string;
+  statusPalet: string;
+  sortimen: string;
+  grade: string;
+  stage: string;
+  jumlahPlank: number;
+  jumlahSiapJual: number;
+  totalVolume: number;
+  totalVolumeSiapJual: number;
+  dryKiln: any;
+  detailPlank: StockReportPlank[];
+}
+
+export interface StockReportSummary {
+  totalPalet: number;
+  totalPlank: number;
+  totalSiapJual: number;
+  totalVolumeSiapJual: number;
+  byGrade: {
+    grade: string;
+    jumlahPlank: number;
+  }[];
+}
+
+export const stockReportsApi = {
+  list: async (): Promise<StockReportPalet[]> => {
+    const data = await request<StockReportPalet[]>('/stock-reports');
+    return Array.isArray(data) ? data : [];
+  },
+
+  summary: async (): Promise<StockReportSummary> => {
+    return request<StockReportSummary>('/stock-reports/summary');
+  },
+};

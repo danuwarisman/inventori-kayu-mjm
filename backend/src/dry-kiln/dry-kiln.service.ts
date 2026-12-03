@@ -64,6 +64,8 @@ export class DryKilnService {
       planks: planks.map((plank: any) => ({
         idPlank: plank.idPlank,
         kodePlank: plank.kodePlank,
+        kodeLog: plank.stokLog?.kodeLog ?? '-',
+        idLog: plank.idLog ?? null,
         grade: plank.gradePapan,
         panjang: Number(plank.panjang ?? 0),
         lebar: Number(plank.lebar ?? 0),
@@ -310,3 +312,4 @@ export class DryKilnService {
     });
   }
 }
+

@@ -5,9 +5,12 @@ export interface StockReportItem {
   id_log: string;
   sortimen: string;
   grade: string;
-  thickness: number; // cm (konsisten dengan Sawmill & Dry-Kiln)
-  width: number;     // cm
-  length: number;    // cm
+  thickness: number;
+  width: number;
+  length: number;
+  thicknessRange: string;
+  widthRange: string;
+  lengthRange: string;
   dimensions: string;
   volume: number;    // m³ (cm³ / 1.000.000)
   availablePlanks?: number;

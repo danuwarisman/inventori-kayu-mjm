@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useMemo, useState } from 'react';
 import { Check, ChevronDown, X } from 'lucide-react';
@@ -46,7 +46,7 @@ export default function NewBatchModal({ isOpen, batches, onClose, onSubmit }: Ne
         <div className="flex justify-between items-center pb-3 border-b border-stone-200">
           <div>
             <h2 className="text-lg font-bold text-stone-800">New Batch Dry-Kiln</h2>
-            <p className="text-[11px] text-stone-500">Pilih palet dari Pra Dry-Kiln (status: Finish).</p>
+            <p className="text-[11px] text-stone-500">Pilih palet dengan stage Pra-Dry Kiln untuk dimasukkan ke proses oven.</p>
           </div>
           <button type="button" onClick={onClose} className="p-1 text-stone-500"><X className="w-5 h-5" /></button>
         </div>
@@ -63,7 +63,7 @@ export default function NewBatchModal({ isOpen, batches, onClose, onSubmit }: Ne
                 <option value="">Pilih palet Pra Dry-Kiln</option>
                 {pallets.map((pallet) => (
                   <option key={pallet.idPalet} value={pallet.idPalet}>
-                    {pallet.label} ({pallet.plankCount} plank, {pallet.totalVolume.toFixed(3)} m³, {pallet.grade})
+                    {pallet.label} ({pallet.plankCount} plank, {pallet.totalVolume.toFixed(3)} mÂ³, {pallet.grade})
                   </option>
                 ))}
               </select>
@@ -81,7 +81,7 @@ export default function NewBatchModal({ isOpen, batches, onClose, onSubmit }: Ne
                 </div>
               </div>
               <ReadOnly label="Grade" value={selected.grade} />
-              <ReadOnly label="Total Volume" value={`${selected.totalVolume.toFixed(3)} m³`} />
+              <ReadOnly label="Total Volume" value={`${selected.totalVolume.toFixed(3)} mÂ³`} />
               <ReadOnly label="Jumlah Plank" value={String(selected.plankCount)} />
             </>
           ) : (
@@ -121,5 +121,5 @@ function ReadOnly({ label, value }: { label: string; value: string }) {
 function range(values: number[]) {
   const min = Math.min(...values);
   const max = Math.max(...values);
-  return min === max ? `${min} cm` : `${min}–${max} cm`;
+  return min === max ? `${min} cm` : `${min}â€“${max} cm`;
 }

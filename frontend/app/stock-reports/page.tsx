@@ -1,267 +1,166 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   FileDown,
-  Plus,
-  X,
   ChevronDown,
-  Check,
   Inbox,
 } from 'lucide-react';
-import { toISODate, formatDateID } from '@/lib/dates';
+import { formatDateID } from '@/lib/dates';
 import { exportToPdf } from '@/lib/export';
 import useSessionUser from '@/lib/useSessionUser';
 import { useGlobalSearch } from '@/lib/useGlobalSearch';
-import { can } from '@/lib/permissions';
-import { dryKilnApi, stockApi, getApiErrorMessage } from '@/lib/api';
+import { stockReportsApi, getApiErrorMessage } from '@/lib/api';
+import type { StockReportPlank } from '@/lib/api';
 import Pagination from '@/components/Pagination';
 import ErrorBanner from '@/components/ErrorBanner';
-import {
-  StockReportItem,
-  StockReportFormData,
-  StockStatus,
-} from '@/types/stock-report';
-import { DryKilnItem } from '@/types/dry-kiln';
-import { PlankGrade } from '@/types/dry-kiln';
-import FormError from '@/components/FormError';
-import {
-  firstError,
-  maxLength,
-  positiveNumber,
-  required,
-} from '@/lib/validation';
+import { StockReportItem, StockStatus } from '@/types/stock-report';
 
 const PAGE_SIZE = 10;
 
-type EligiblePallet = {
-  id: string;
-  items: DryKilnItem[];
-  thickness: string;
-  length: string;
-  width: string;
-  grade: string;
+
+const getStockStatus = (available: number, total: number): StockStatus => {
+  if (available <= 0) return 'Out of Stock';
+  if (available < total) return 'Low Stock';
+  return 'Available';
 };
-
-function range(values: number[], unit = 'cm') {
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  return min === max ? `${min} ${unit}` : `${min}â€“${max} ${unit}`;
-}
-
-function ReadOnly({ label, value }: { label: string; value: string }) {
-  return <label className="flex flex-col gap-1 text-[11px] font-medium text-stone-600">{label}<span className="h-10 px-3 flex items-center bg-stone-100 border border-stone-300 rounded font-mono text-stone-600">{value}</span></label>;
-}
-
 export default function StockReportsPage() {
   // Input stok dilakukan Admin Lapangan; role lain read-only.
   const user = useSessionUser();
   const globalSearch = useGlobalSearch();
   const isManager = user?.role === 'manager';
-  const canCreate = can(user?.role, 'stock:create');
-  const currentYear = new Date().getFullYear();
 
   // State data inventori (Zero Dummy Data)
   const [stocks, setStocks] = useState<StockReportItem[]>([]);
-  const [finishedDryKiln, setFinishedDryKiln] = useState<DryKilnItem[]>([]);
-  const [selectedPalletId, setSelectedPalletId] = useState('');
+  const [stockPlanks, setStockPlanks] = useState<StockReportPlank[]>([]);
+  const [summary, setSummary] = useState<
+    Awaited<ReturnType<typeof stockReportsApi.summary>> | null
+  >(null);
   const [pageError, setPageError] = useState<string | null>(null);
   const [isLoadingStocks, setIsLoadingStocks] = useState(false);
 
-  // Fetch stok dari backend /stock (akan aktif saat backend siap)
+  // Fetch laporan stok berdasarkan Palet dari backend /stock-reports
   const fetchStocks = useCallback(async () => {
     setIsLoadingStocks(true);
     try {
-      const items = await stockApi.list();
-      // Map StockItem (backend) -> StockReportItem (UI)
-      const mapped: StockReportItem[] = items.map((item) => ({
-        id_palet: item.kodePlank ?? undefined,
-        id_log: item.kodeLog ?? String(item.idLogAsal),
-        sortimen: item.sortimen,
-        grade: item.grade,
-        thickness: item.tinggi,  // cm (backend sudah dalam cm)
-        width: item.lebar,       // cm
-        length: item.panjang,    // cm
-        dimensions: `${item.tinggi}cm x ${item.lebar}cm x ${item.panjang}cm`,
-        volume: item.volume,     // mÂ³
-        availablePlanks: 1,
-        totalPlanks: 1,
-        status: item.status,
-        date: new Date().toISOString().split('T')[0],
-      }));
+      const items = await stockReportsApi.list();
+
+      const mapped: StockReportItem[] = items.map((palet) => {
+        const readyPlanks = palet.detailPlank.filter((plank) => plank.siapJual);
+        const dimensionPlanks = readyPlanks.length > 0
+          ? readyPlanks
+          : palet.detailPlank;
+
+        const getRange = (values: number[]) => {
+          if (values.length === 0) return '-';
+          const min = Math.min(...values);
+          const max = Math.max(...values);
+          return min === max ? `${min} cm` : `${min}–${max} cm`;
+        };
+
+        const thicknessValues = dimensionPlanks.map((plank) => plank.ketebalan);
+        const widthValues = dimensionPlanks.map((plank) => plank.lebar);
+        const lengthValues = dimensionPlanks.map((plank) => plank.panjang);
+
+        const thickness = thicknessValues[0] ?? 0;
+        const width = widthValues[0] ?? 0;
+        const length = lengthValues[0] ?? 0;
+
+        return {
+          id_palet: `PAL-${palet.idPalet}`,
+          id_log: `PAL-${palet.idPalet}`,
+          sortimen: palet.sortimen,
+          grade: palet.grade,
+          thickness,
+          width,
+          length,
+          thicknessRange: getRange(thicknessValues),
+          widthRange: getRange(widthValues),
+          lengthRange: getRange(lengthValues),
+          dimensions: `${thickness}cm x ${width}cm x ${length}cm`,
+          volume: palet.totalVolumeSiapJual,
+          availablePlanks: palet.jumlahSiapJual,
+          totalPlanks: palet.jumlahPlank,
+          status: getStockStatus(readyPlanks.length, palet.jumlahPlank),
+          date: palet.tanggalSticking
+            ? new Date(palet.tanggalSticking).toISOString().split('T')[0]
+            : '',
+        };
+      });
+
       setStocks(mapped);
+      setStockPlanks(items.flatMap((palet) => palet.detailPlank));
+
+      try {
+        const summaryData = await stockReportsApi.summary();
+        setSummary(summaryData);
+      } catch {
+        setSummary(null);
+      }
       setPageError(null);
     } catch (err) {
-      // Backend /stock belum siap - gunakan state lokal (zero dummy data)
-      // Jangan tampilkan error agar UI tetap bisa dipakai untuk input manual
-      console.debug('[StockReports] Backend /stock belum tersedia, menggunakan state lokal', err);
+      setPageError(
+        getApiErrorMessage(err, 'Gagal memuat laporan stok dari server.')
+      );
     } finally {
       setIsLoadingStocks(false);
     }
   }, []);
-
-  const fetchFinishedDryKiln = useCallback(() => {
-    return dryKilnApi
-      .list({ stage: 'oven' })
-      .then((items) => {
-        setFinishedDryKiln(items.filter((item) => item.stage === 'finish drykiln'));
-        setPageError(null);
-      })
-      .catch((err) => {
-        setFinishedDryKiln([]);
-        setPageError(
-          getApiErrorMessage(
-            err,
-            'Gagal memuat data stok kayu dari server. Periksa koneksi backend.'
-          )
-        );
-      });
-  }, []);
-
-  useEffect(() => {
-    fetchFinishedDryKiln();
-    fetchStocks(); // Siap untuk backend /stock
-  }, [fetchFinishedDryKiln, fetchStocks]);
-
-  const handleRetryLoad = () => {
-    setPageError(null);
-    fetchFinishedDryKiln();
-    fetchStocks();
-  };
-
-  const eligiblePallets = useMemo<EligiblePallet[]>(() => {
-    const groups = new Map<string, DryKilnItem[]>();
-    finishedDryKiln.forEach((item) => {
-      const fallbackSequence = item.idOven ? String(item.idOven).padStart(3, '0') : '';
-      const id = item.id_palet || (fallbackSequence
-        ? `PAL-L-${new Date().getFullYear()}-${fallbackSequence}`
-        : '');
-      if (id) groups.set(id, [...(groups.get(id) ?? []), item]);
-    });
-    return Array.from(groups, ([id, items]) => ({
-      id,
-      items,
-      thickness: range(items.map((item) => item.tinggi)),
-      length: range(items.map((item) => item.panjang)),
-      width: range(items.map((item) => item.lebar)),
-      grade: items.every((item) => item.grade === items[0].grade) ? items[0].grade : 'Campuran',
-    }));
-  }, [finishedDryKiln]);
-
   // Filter States
   const [sortimenFilter, setSortimenFilter] = useState('All Sortimen');
   const [gradeFilter, setGradeFilter] = useState('All Grade');
+  const gradeOptions = Array.from(
+    new Set(stocks.map((item) => item.grade).filter(Boolean))
+  ).sort();
+  const sortimenOptions = Array.from(
+    new Set(stocks.map((item) => item.sortimen).filter(Boolean))
+  ).sort();
+  const stockByThicknessGrade = Array.from(
+    stockPlanks
+      .filter((plank) => plank.siapJual)
+      .reduce((groups, plank) => {
+        const key = `${plank.ketebalan}-${plank.grade}`;
+        const current = groups.get(key) ?? {
+          ketebalan: plank.ketebalan,
+          grade: plank.grade,
+          jumlahPapan: 0,
+          totalVolume: 0,
+        };
+
+        current.jumlahPapan += 1;
+        current.totalVolume += Number(plank.volume) || 0;
+        groups.set(key, current);
+
+        return groups;
+      }, new Map<string, {
+        ketebalan: number;
+        grade: string;
+        jumlahPapan: number;
+        totalVolume: number;
+      }>())
+      .values()
+  ).sort(
+    (a, b) =>
+      a.ketebalan - b.ketebalan ||
+      a.grade.localeCompare(b.grade)
+  );
   const [dateFilter, setDateFilter] = useState('');
   const [page, setPage] = useState(1);
 
-  // Modal State
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Form State (satuan cm, konsisten dengan Sawmill & Dry-Kiln)
-  const [formData, setFormData] = useState<StockReportFormData>({
-    id_log: '',
-    sortimen: 'A4',
-    grade: 'Grade A',
-    thickness: 5,    // cm
-    width: 20,       // cm
-    length: 240,     // cm
-    status: 'Available',
-    availablePlanks: 20,
-    totalPlanks: 20,
-  });
-  const [formError, setFormError] = useState<string | null>(null);
+  useEffect(() => {
+    fetchStocks();
+  }, [fetchStocks]);
 
-  // Hitung volume kubikasi: T(cm) * W(cm) * L(cm) / 1.000.000 (mÂ³)
-  // Konsisten dengan modul Sawmill & Dry-Kiln (cmÂ³ / 1.000.000 = mÂ³)
-  const calculateVolume = (t: number, w: number, l: number): number => {
-    if (!t || !w || !l) return 0;
-    return Number(((t * w * l) / 1000000).toFixed(3));
-  };
-
-  const getStockStatus = (available: number, total: number): StockStatus => {
-    if (available <= 0) return 'Out of Stock';
-    if (available < total) return 'Low Stock';
-    return 'Available';
+  const handleRetryLoad = () => {
+    setPageError(null);
+    fetchStocks();
   };
 
   const getPlankCount = (item: StockReportItem) => {
-    const total = item.totalPlanks ?? 20;
-    const available = item.availablePlanks ?? (
-      item.status === 'Out of Stock' ? 0 : item.status === 'Low Stock' ? 5 : total
-    );
+    const total = item.totalPlanks ?? 0;
+    const available = item.availablePlanks ?? 0;
     return `${available}/${total}`;
-  };
-
-  const handleOpenModal = () => {
-    if (!canCreate) return;
-    setFormData({
-      id_log: `L-${currentYear}-3-A-${stocks.length + 1}`,
-      sortimen: 'A4',
-      grade: 'Grade A',
-      thickness: 5,    // cm
-      width: 20,       // cm
-      length: 240,     // cm
-      status: 'Available',
-      availablePlanks: 20,
-      totalPlanks: 20,
-    });
-    setSelectedPalletId('');
-    setFormError(null);
-    setIsModalOpen(true);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canCreate) return;
-
-    const selectedPallet = eligiblePallets.find((pallet) => pallet.id === selectedPalletId);
-    const sourceItem = selectedPallet?.items[0];
-    if (!selectedPallet || !sourceItem) {
-      setFormError('Pilih ID palet yang sudah selesai Dry-Kiln.');
-      return;
-    }
-    const idLog = sourceItem.id_log;
-    const validationError = firstError(
-      required(idLog, 'ID Log'),
-      maxLength(idLog, 'ID Log', 50),
-      stocks.some((item) => item.id_palet === selectedPallet.id)
-        ? 'ID Palet tersebut sudah terdaftar di Stock Reports.'
-        : null,
-      stocks.some((item) => item.id_log.toLowerCase() === idLog.toLowerCase())
-        ? 'ID Log sudah terdaftar. Gunakan ID lain.'
-        : null
-    );
-
-    if (validationError) {
-      setFormError(validationError);
-      return;
-    }
-
-    const t = Number(formData.thickness);
-    const w = Number(formData.width);
-    const l = Number(formData.length);
-    const vol = calculateVolume(t, w, l);
-
-    const newItem: StockReportItem = {
-      id_log: idLog,
-      id_palet: selectedPallet.id,
-      sortimen: sourceItem.sortimen,
-      grade: sourceItem.grade,
-      thickness: t,
-      width: w,
-      length: l,
-      dimensions: `${t}cm x ${w}cm x ${l}cm`,
-      volume: vol,
-      availablePlanks: selectedPallet.items.length,
-      totalPlanks: selectedPallet.items.length,
-      status: 'Available',
-      date: toISODate(),
-    };
-
-    setStocks((prev) => [newItem, ...prev]);
-    setPage(1);
-    setFormError(null);
-    setIsModalOpen(false);
   };
 
   const filteredStocks = stocks.filter((item) => {
@@ -273,7 +172,7 @@ export default function StockReportsPage() {
     const q = globalSearch.trim().toLowerCase();
     const matchesGlobal =
       !q ||
-      item.id_log.toLowerCase().includes(q) ||
+      (item.id_palet ?? "").toLowerCase().includes(q) ||
       item.sortimen.toLowerCase().includes(q) ||
       item.grade.toLowerCase().includes(q) ||
       item.status.toLowerCase().includes(q);
@@ -289,12 +188,15 @@ export default function StockReportsPage() {
 
   const handleExportPdf = () => {
     const rows = filteredStocks.map((item) => [
-      item.id_log,
-      String(item.thickness),
-      String(item.length),
-      String(item.width),
+      item.id_palet ?? '-',
+      item.sortimen,
+      item.thicknessRange,
+      item.lengthRange,
+      item.widthRange,
       item.grade,
-      `${getPlankCount(item)} - ${item.status}`,
+      getPlankCount(item),
+      `${Number(item.volume).toFixed(3)} m³`,
+      item.status,
     ]);
 
     exportToPdf({
@@ -308,12 +210,15 @@ export default function StockReportsPage() {
         {
           title: 'Data Stok Kayu',
           columns: [
-            'ID Log',
+            'ID Palet',
+            'Sortimen',
             'Ketebalan',
             'Panjang',
             'Lebar',
             'Grade',
-            'Status Stock',
+            'Jumlah Papan',
+            'Volume Siap Jual',
+            'Status Stok',
           ],
           rows,
         },
@@ -355,9 +260,11 @@ export default function StockReportsPage() {
                 className="appearance-none pr-8 pl-3 py-1.5 text-xs text-green-700 font-medium bg-white rounded border border-stone-300 focus:outline-none focus:border-green-700 cursor-pointer"
               >
                 <option value="All Sortimen">All Sortimen</option>
-                <option value="A4">A4</option>
-                <option value="A3">A3</option>
-                <option value="A2">A2</option>
+                {sortimenOptions.map((sortimen) => (
+                  <option key={sortimen} value={sortimen}>
+                    {sortimen}
+                  </option>
+                ))}
               </select>
               <ChevronDown className="w-3.5 h-3.5 text-stone-500 absolute right-2.5 top-2.5 pointer-events-none" />
             </div>
@@ -378,9 +285,11 @@ export default function StockReportsPage() {
                 className="appearance-none pr-8 pl-3 py-1.5 text-xs text-green-700 font-medium bg-white rounded border border-stone-300 focus:outline-none focus:border-green-700 cursor-pointer"
               >
                 <option value="All Grade">All Grade</option>
-                <option value="Grade A">Grade A</option>
-                <option value="Grade B">Grade B</option>
-                <option value="Grade C">Grade C</option>
+                {gradeOptions.map((grade) => (
+                  <option key={grade} value={grade}>
+                    {grade}
+                  </option>
+                ))}
               </select>
               <ChevronDown className="w-3.5 h-3.5 text-stone-500 absolute right-2.5 top-2.5 pointer-events-none" />
             </div>
@@ -412,17 +321,6 @@ export default function StockReportsPage() {
             <FileDown className="w-3.5 h-3.5 text-green-700" />
             <span>Export PDF</span>
           </button>
-
-          {canCreate && (
-            <button
-              type="button"
-              onClick={handleOpenModal}
-              className="px-4 py-2 bg-green-700 hover:bg-green-800 rounded text-xs font-bold text-white flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Stock</span>
-            </button>
-          )}
         </div>
       </section>
 
@@ -435,69 +333,140 @@ export default function StockReportsPage() {
         />
       )}
 
+      {/* Ringkasan Stok dari Backend */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="p-4 bg-white rounded-lg border border-stone-200 shadow-2xs">
+          <p className="text-xs font-semibold text-stone-500 uppercase">Total Palet</p>
+          <p className="mt-2 text-2xl font-bold text-green-700">
+            {summary?.totalPalet ?? '-'}
+          </p>
+        </div>
+
+        <div className="p-4 bg-white rounded-lg border border-stone-200 shadow-2xs">
+          <p className="text-xs font-semibold text-stone-500 uppercase">Total Papan</p>
+          <p className="mt-2 text-2xl font-bold text-green-700">
+            {summary?.totalPlank ?? '-'}
+          </p>
+        </div>
+
+        <div className="p-4 bg-white rounded-lg border border-stone-200 shadow-2xs">
+          <p className="text-xs font-semibold text-stone-500 uppercase">Papan Siap Jual</p>
+          <p className="mt-2 text-2xl font-bold text-green-700">
+            {summary?.totalSiapJual ?? '-'}
+          </p>
+        </div>
+
+        <div className="p-4 bg-white rounded-lg border border-stone-200 shadow-2xs">
+          <p className="text-xs font-semibold text-stone-500 uppercase">Volume Siap Jual</p>
+          <p className="mt-2 text-2xl font-bold text-green-700">
+            {summary ? `${Number(summary.totalVolumeSiapJual).toFixed(3)} m³` : '-'}
+          </p>
+        </div>
+      </section>
+      {/* Rekap Stok Berdasarkan Ketebalan dan Grade */}
+      <section className="p-4 bg-white rounded-[10px] border border-stone-200 shadow-2xs flex flex-col gap-3">
+        <div>
+          <h2 className="text-sm font-bold text-green-700">
+            Rekap Stok per Ketebalan dan Grade
+          </h2>
+          <p className="text-xs text-stone-500 mt-1">
+            Ringkasan papan siap jual berdasarkan hasil Dry Kiln
+          </p>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs text-left">
+            <thead>
+              <tr className="border-b border-green-700 text-green-700 font-bold uppercase tracking-wider">
+                <th className="py-3 px-3 text-center">Ketebalan</th>
+                <th className="py-3 px-3 text-center">Grade</th>
+                <th className="py-3 px-3 text-center">Jumlah Papan</th>
+                <th className="py-3 px-3 text-center">Total Volume</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stockByThicknessGrade.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="py-8 text-center text-stone-400">
+                    Belum ada papan siap jual.
+                  </td>
+                </tr>
+              ) : (
+                stockByThicknessGrade.map((item) => (
+                  <tr
+                    key={`${item.ketebalan}-${item.grade}`}
+                    className="border-b border-stone-100 text-green-700"
+                  >
+                    <td className="py-3 px-3 text-center">{item.ketebalan} cm</td>
+                    <td className="py-3 px-3 text-center">{item.grade}</td>
+                    <td className="py-3 px-3 text-center">{item.jumlahPapan}</td>
+                    <td className="py-3 px-3 text-center">
+                      {item.totalVolume.toFixed(3)} m³
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
       {/* 2. Main Stock Table */}
       <section className="p-4 bg-white rounded-[10px] border border-stone-200 shadow-2xs flex flex-col gap-3">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead>
-              <tr className="border-b border-green-700 text-green-700 font-bold uppercase tracking-wider">
+                            <tr className="border-b border-green-700 text-green-700 font-bold uppercase tracking-wider">
                 <th className="py-3 px-3 text-center">ID PALET</th>
+                <th className="py-3 px-3 text-center">SORTIMEN</th>
                 <th className="py-3 px-3 text-center">KETEBALAN</th>
                 <th className="py-3 px-3 text-center">PANJANG</th>
                 <th className="py-3 px-3 text-center">LEBAR</th>
                 <th className="py-3 px-3 text-center">GRADE</th>
-                <th className="py-3 px-3 text-center">STATUS STOCK</th>
+                <th className="py-3 px-3 text-center">JUMLAH PAPAN</th>
+                <th className="py-3 px-3 text-center">VOLUME SIAP JUAL</th>
+                <th className="py-3 px-3 text-center">STATUS STOK</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {filteredStocks.length === 0 ? (
+              {isLoadingStocks ? (
                 <tr>
-                  <td colSpan={6} className="py-14 text-center">
+                  <td colSpan={9} className="py-14 text-center text-stone-400">
+                    Memuat data stok...
+                  </td>
+                </tr>
+              ) : filteredStocks.length === 0 ? (
+                <tr>
+                  <td colSpan={9} className="py-14 text-center">
                     <div className="flex flex-col items-center justify-center gap-2 text-stone-400">
                       <Inbox className="w-8 h-8 stroke-[1.5]" />
                       <p className="text-sm font-semibold text-stone-600">
                         Belum ada laporan stok kayu
                       </p>
                       <p className="text-xs text-stone-400">
-                        {isManager
-                          ? 'Belum ada data stok kayu yang diregistrasikan oleh tim logistik.'
-                          : canCreate
-                          ? 'Klik tombol "+ Add Stock" untuk menambahkan inventaris kayu pertama.'
-                          : 'Belum ada laporan stok yang dapat ditampilkan.'}
+                        Belum ada data stok dari proses Dry Kiln.
                       </p>
                     </div>
                   </td>
                 </tr>
               ) : (
                 paginatedStocks.map((item) => (
-                  <tr
+                                    <tr
                     key={item.id_log}
                     className="text-green-700 hover:bg-stone-50 transition-colors"
                   >
-                    <td className="py-3 px-3 text-center font-mono font-medium">
-                      {item.id_palet ?? '-'}
-                    </td>
-                    <td className="py-3 px-3 text-center whitespace-nowrap">
-                      {item.thickness} cm
-                    </td>
-                    <td className="py-3 px-3 text-center whitespace-nowrap">
-                      {item.length} cm
-                    </td>
-                    <td className="py-3 px-3 text-center whitespace-nowrap">
-                      {item.width} cm
-                    </td>
+                    <td className="py-3 px-3 text-center font-mono font-medium">{item.id_palet ?? '-'}</td>
+                    <td className="py-3 px-3 text-center">{item.sortimen}</td>
+                    <td className="py-3 px-3 text-center whitespace-nowrap">{item.thicknessRange}</td>
+                    <td className="py-3 px-3 text-center whitespace-nowrap">{item.lengthRange}</td>
+                    <td className="py-3 px-3 text-center whitespace-nowrap">{item.widthRange}</td>
                     <td className="py-3 px-3 text-center">
-                      <span className="inline-block px-2 py-0.5 border border-green-700 rounded-xs text-[11px] font-semibold">
-                        {item.grade}
-                      </span>
+                      <span className="inline-block px-2 py-0.5 border border-green-700 rounded-xs text-[11px] font-semibold">{item.grade}</span>
                     </td>
+                    <td className="py-3 px-3 text-center">{getPlankCount(item)}</td>
+                    <td className="py-3 px-3 text-center">{Number(item.volume).toFixed(3)} m³</td>
                     <td className="py-3 px-3 text-center">
-                      <span
-                        className={`inline-block px-4 py-1 rounded-full text-xs font-medium tracking-wide shadow-2xs ${getStatusBadge(
-                          item.status
-                        )}`}
-                      >
-                        {getPlankCount(item)}
+                      <span className={`inline-block px-4 py-1 rounded-full text-xs font-medium tracking-wide shadow-2xs ${getStatusBadge(item.status)}`}>
+                        {item.status}
                       </span>
                     </td>
                   </tr>
@@ -515,93 +484,34 @@ export default function StockReportsPage() {
           onPageChange={setPage}
         />
       </section>
-
-      {/* 3. Modal: Add New Stock */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-xs font-sans animate-in fade-in duration-150">
-          <div className="relative w-full max-w-[560px] p-5 bg-orange-50 rounded-[10px] border border-stone-300 shadow-xl flex flex-col gap-3 max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-2 border-b border-stone-300/60">
-              <h2 className="text-stone-800 text-xl font-bold font-sans">
-                Add New Stock
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  setFormError(null);
-                  setIsModalOpen(false);
-                }}
-                className="p-1 text-stone-500 hover:text-stone-900 rounded transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form
-              onSubmit={handleSubmit}
-              onInput={() => {
-                if (formError) setFormError(null);
-              }}
-              className="p-4 bg-white/80 rounded-[10px] border border-stone-800 flex flex-col gap-3 text-xs"
-            >
-              <div className="flex flex-col gap-1">
-                <label className="font-semibold text-green-700">ID PALET</label>
-                <select
-                  required
-                  value={selectedPalletId}
-                  onChange={(e) => {
-                    const pallet = eligiblePallets.find((item) => item.id === e.target.value);
-                    const source = pallet?.items[0];
-                    setSelectedPalletId(e.target.value);
-                    if (pallet && source) {
-                      setFormData({
-                        ...formData,
-                        id_log: source.id_log,
-                        sortimen: source.sortimen,
-                        grade: source.grade as PlankGrade,
-                        thickness: source.tinggi,   // cm (konsisten dengan Dry-Kiln)
-                        width: source.lebar,       // cm
-                        length: source.panjang,    // cm
-                      });
-                    }
-                  }}
-                  className="w-full h-10 px-3 bg-white border border-stone-300 rounded font-mono text-green-700 focus:outline-none focus:border-green-700"
-                >
-                  <option value="">Pilih palet yang selesai Dry-Kiln</option>
-                  {eligiblePallets.map((pallet) => (
-                    <option key={pallet.id} value={pallet.id}>{pallet.id} ({pallet.items.length} plank)</option>
-                  ))}
-                </select>
-                {eligiblePallets.length === 0 && <p className="text-[11px] text-amber-700">Belum ada palet dengan status selesai Dry-Kiln.</p>}
-              </div>
-
-              {selectedPalletId && (() => {
-                const pallet = eligiblePallets.find((item) => item.id === selectedPalletId);
-                if (!pallet) return null;
-                return <div className="grid grid-cols-4 gap-2 text-[11px] text-stone-600"><ReadOnly label="Ketebalan" value={pallet.thickness} /><ReadOnly label="Panjang" value={pallet.length} /><ReadOnly label="Lebar" value={pallet.width} /><ReadOnly label="Grade" value={pallet.grade} /></div>;
-              })()}
-
-              {/* Jumlah plank berasal dari isi palet selesai Dry-Kiln */}
-              <div className="flex flex-col gap-1">
-                <span className="font-semibold text-green-700">Jumlah Plank</span>
-                <p className="text-[11px] text-stone-500">Jumlah plank dan status akan diambil dari palet yang dipilih. Saat ini: {selectedPalletId ? `${eligiblePallets.find((item) => item.id === selectedPalletId)?.items.length ?? 0}/${eligiblePallets.find((item) => item.id === selectedPalletId)?.items.length ?? 0}` : '-'}</p>
-              </div>
-
-              <FormError message={formError} />
-
-              {/* Submit Button */}
-              <div className="flex justify-end pt-2">
-                <button
-                  type="submit"
-                  className="h-10 px-5 bg-green-700 hover:bg-green-800 text-white font-bold rounded flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
-                >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Save Stock</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

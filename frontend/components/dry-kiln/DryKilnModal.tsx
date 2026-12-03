@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
 import { X, ChevronDown, Check, Plus } from 'lucide-react';
@@ -22,7 +22,13 @@ import {
 interface DryKilnModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: Omit<DryKilnItem, 'volume' | 'date'>) => void;
+  onSubmit: (
+    data: Omit<DryKilnFormData, 'panjang' | 'lebar' | 'tinggi'> & {
+      panjang: number;
+      lebar: number;
+      tinggi: number;
+    }
+  ) => void;
   initialData?: DryKilnItem | null;
   mode: 'input' | 'edit';
   nextBatchIndex: number;
@@ -369,7 +375,7 @@ function DryKilnModalContent({
     const match = planks.find((p) => p.id_plank === id);
     const dims =
       match?.panjang && match?.lebar && match?.tinggi
-        ? ` · ${match.panjang}×${match.lebar}×${match.tinggi} cm`
+        ? ` Â· ${match.panjang}Ã—${match.lebar}Ã—${match.tinggi} cm`
         : '';
     return {
       value: id,
@@ -565,7 +571,7 @@ function DryKilnModalContent({
                 Ukuran Papan
               </span>
               <span className="text-[11px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full font-mono">
-                Estimasi Volume: {estimatedVolume.toFixed(4)} m³
+                Estimasi Volume: {estimatedVolume.toFixed(4)} mÂ³
               </span>
             </div>
             <div className="grid grid-cols-3 gap-3">
@@ -693,3 +699,4 @@ function DryKilnModalContent({
     </div>
   );
 }
+
