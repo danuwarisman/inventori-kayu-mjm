@@ -5,12 +5,11 @@ import { type AppRole, normalizeRole } from '@/lib/session';
  *
  * Sistem Role:
  * - Admin: Seluruh aksi operasional (Kayu Log, Sawmill, Dry Kiln, Supplier, Customer, Pembelian PO, Stok).
- * - Manager: Approval transaksi (Pembelian & Penjualan), Manajemen Akun Staf, Dashboard Finansial & Pengawasan.
+ * - Manager: Hanya melihat data operasional dan dashboard.
  *
  * Alur Pembelian:
  * - Admin menginput PO (`purchase:create`, `purchase:update`, `purchase:delete`).
- * - Manager mereview lalu menyetujui (`purchase:approve`) atau menolak (`purchase:reject`).
- * - Begitu disetujui, pesanan langsung menjadi Stok Log (proses akhir, tanpa langkah terima barang tambahan).
+ * - Pembelian dikelola Admin dan tidak memerlukan approval Manager.
  */
 export type Permission =
   | 'log:create'
@@ -48,11 +47,6 @@ export type Permission =
 
 const ROLE_PERMISSIONS: Record<AppRole, ReadonlySet<Permission>> = {
   manager: new Set<Permission>([
-    'purchase:approve',
-    'purchase:reject',
-    'account:create',
-    'account:update',
-    'settings:manage-data',
   ]),
   admin: new Set<Permission>([
     'log:create',
@@ -75,6 +69,8 @@ const ROLE_PERMISSIONS: Record<AppRole, ReadonlySet<Permission>> = {
     'customer:create',
     'customer:update',
     'customer:delete',
+    'account:create',
+    'account:update',
     'purchase:create',
     'purchase:update',
     'purchase:delete',

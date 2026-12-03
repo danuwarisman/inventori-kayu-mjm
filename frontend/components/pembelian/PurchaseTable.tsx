@@ -52,7 +52,7 @@ export default function PurchaseTable({
               <th className="py-3 px-3 text-center">No. PO</th>
               <th className="py-3 px-3 text-center">Tanggal Beli</th>
               <th className="py-3 px-3 text-center">Supplier</th>
-              <th className="py-3 px-3 text-center">Diajukan Oleh</th>
+              <th className="py-3 px-3 text-center">Dibuat Oleh</th>
               <th className="py-3 px-3 text-center">Total Volume</th>
               <th className="py-3 px-3 text-center">Total Biaya</th>
               <th className="py-3 px-3 text-center w-24">Aksi</th>
@@ -77,7 +77,7 @@ export default function PurchaseTable({
                       Belum ada transaksi pembelian
                     </p>
                     <p className="text-xs text-stone-400">
-                      Gunakan tombol &quot;+ New Purchase Order&quot; untuk mengajukan pesanan log baru ke Manager.
+                      Gunakan tombol &quot;+ New Purchase Order&quot; untuk mencatat pembelian kayu log.
                     </p>
                   </div>
                 </td>

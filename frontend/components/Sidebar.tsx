@@ -14,6 +14,7 @@ import {
   Truck,
   ShoppingCart,
   ShoppingBag,
+  ClipboardList,
   Users,
   UserCog,
   Settings,
@@ -77,6 +78,12 @@ const navConfig: NavItem[] = [
     label: 'Pembelian',
     href: () => '/pembelian',
     icon: ShoppingBag,
+    allowedRoles: ['admin', 'manager'],
+  },
+  {
+    label: 'Permintaan Perusahaan',
+    href: () => '/permintaan-perusahaan',
+    icon: ClipboardList,
     allowedRoles: ['admin', 'manager'],
   },
   {

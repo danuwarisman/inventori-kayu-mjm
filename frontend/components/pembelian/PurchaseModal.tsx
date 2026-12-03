@@ -11,6 +11,7 @@ import { firstError, required } from '@/lib/validation';
 interface PurchaseDetailRow {
   asalSortimen: string;
   volume: string;
+  hargaPerKubik: string;
 }
 
 interface PurchaseModalProps {
@@ -26,12 +27,13 @@ interface PurchaseModalProps {
   kavlingInSawmill?: boolean;
 }
 
+const DEFAULT_PRICE_PER_CUBIC = '0';
+
 const DEFAULT_ROW: PurchaseDetailRow = {
   asalSortimen: '',
   volume: '',
+  hargaPerKubik: DEFAULT_PRICE_PER_CUBIC,
 };
-
-const DEFAULT_PRICE_PER_CUBIC = '0';
 
 export default function PurchaseModal({
   isOpen,
@@ -49,7 +51,6 @@ export default function PurchaseModal({
   const [detailRows, setDetailRows] = useState<PurchaseDetailRow[]>([
     { ...DEFAULT_ROW },
   ]);
-  const [hargaPerKubik, setHargaPerKubik] = useState(DEFAULT_PRICE_PER_CUBIC);
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -58,12 +59,12 @@ export default function PurchaseModal({
       setTanggalBeli(
         initialData.tanggalBeli ? initialData.tanggalBeli.slice(0, 10) : toISODate()
       );
-      setHargaPerKubik(String(initialData.detailPembelian?.[0]?.hargaPerKubik ?? initialData.detailPembelian?.[0]?.hargaPerLog ?? 0));
       if (initialData.detailPembelian && initialData.detailPembelian.length > 0) {
         setDetailRows(
           initialData.detailPembelian.map((d) => ({
             asalSortimen: d.asalSortimen || '',
             volume: String(d.volume || 0),
+            hargaPerKubik: String(d.hargaPerKubik ?? d.hargaPerLog ?? 0),
           }))
         );
       } else {
@@ -72,7 +73,6 @@ export default function PurchaseModal({
     } else {
       setIdSupplier(suppliers.length > 0 ? String(suppliers[0].id_backend) : '');
       setTanggalBeli(toISODate());
-      setHargaPerKubik(DEFAULT_PRICE_PER_CUBIC);
       setDetailRows([{ ...DEFAULT_ROW }]);
     }
   }, [initialData, mode, isOpen, suppliers]);
@@ -105,7 +105,12 @@ export default function PurchaseModal({
   };
 
   const totalVolume = detailRows.reduce((sum, row) => sum + (parseFloat(row.volume) || 0), 0);
-  const totalCost = detailRows.reduce((sum, row) => sum + (parseFloat(row.volume) || 0) * (parseFloat(hargaPerKubik) || 0), 0);
+  const totalCost = detailRows.reduce(
+    (sum, row) =>
+      sum +
+      (parseFloat(row.volume) || 0) * (parseFloat(row.hargaPerKubik) || 0),
+    0
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -141,12 +146,11 @@ export default function PurchaseModal({
         setFormError(`Baris #${i + 1}: Volume harus berupa angka lebih dari 0 m³.`);
         return;
       }
-    }
-
-    const harga = parseFloat(hargaPerKubik);
-    if (isNaN(harga) || harga < 0) {
-      setFormError('Harga per kubik tidak boleh negatif.');
-      return;
+      const harga = parseFloat(row.hargaPerKubik);
+      if (isNaN(harga) || harga < 0) {
+        setFormError(`Baris #${i + 1}: Harga per m³ tidak boleh negatif.`);
+        return;
+      }
     }
 
     setFormError(null);
@@ -157,7 +161,7 @@ export default function PurchaseModal({
       detailPembelian: detailRows.map((row) => ({
         asalSortimen: row.asalSortimen.trim(),
         volume: Number(parseFloat(row.volume).toFixed(3)),
-        hargaPerKubik: Number(parseFloat(hargaPerKubik).toFixed(2)),
+        hargaPerKubik: Number(parseFloat(row.hargaPerKubik).toFixed(2)),
       })),
     };
 
@@ -247,7 +251,7 @@ export default function PurchaseModal({
                   Rincian Kayu Log yang Dipesan
                 </span>
                 <p className="text-[11px] text-stone-400">
-                  Tentukan spesifikasi sortimen, dimensi potongan, dan harga beli per batang.
+                  Masukkan sortimen, volume, dan harga per m³ untuk setiap item.
                 </p>
               </div>
               {(mode === 'input' || (mode === 'edit' && !kavlingInSawmill)) && (
@@ -267,7 +271,7 @@ export default function PurchaseModal({
               {detailRows.map((row, index) => {
                 const subtotal =
                   (parseFloat(row.volume) || 0) *
-                  (parseFloat(hargaPerKubik) || 0);
+                  (parseFloat(row.hargaPerKubik) || 0);
 
                 return (
                   <div
@@ -298,7 +302,8 @@ export default function PurchaseModal({
                         <input
                           type="text"
                           required
-                          placeholder="cth. Jati A1 / Sengon Log"
+                          maxLength={100}
+                          placeholder="cth. A2"
                           value={row.asalSortimen}
                           disabled={mode === 'edit' && kavlingInSawmill}
                           onChange={(e) =>
@@ -313,8 +318,8 @@ export default function PurchaseModal({
                         <input type="number" step="0.001" min="0.001" required placeholder="cth. 2.5" value={row.volume} disabled={mode === 'edit' && kavlingInSawmill} onChange={(e) => handleUpdateRow(index, 'volume', e.target.value)} className="h-8 px-2.5 bg-white border border-stone-300 rounded text-stone-900 text-xs focus:outline-none focus:border-green-700 disabled:bg-stone-100" />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-[11px] font-medium text-stone-600">Harga per m³ (satu harga)</label>
-                        <input type="number" step="1000" min="0" required placeholder="Rp 0" value={hargaPerKubik} onChange={(e) => setHargaPerKubik(e.target.value)} className="h-8 px-2.5 bg-white border border-stone-300 rounded text-stone-900 text-xs focus:outline-none focus:border-green-700 font-mono" />
+                        <label className="text-[11px] font-medium text-stone-600">Harga per m³ (Rp)</label>
+                        <input type="number" step="1000" min="0" required placeholder="Rp 0" value={row.hargaPerKubik} disabled={mode === 'edit' && kavlingInSawmill} onChange={(e) => handleUpdateRow(index, 'hargaPerKubik', e.target.value)} className="h-8 px-2.5 bg-white border border-stone-300 rounded text-stone-900 text-xs focus:outline-none focus:border-green-700 font-mono disabled:bg-stone-100" />
                       </div>
                     </div>
 

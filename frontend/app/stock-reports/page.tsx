@@ -18,19 +18,17 @@ import { StockReportItem, StockStatus } from '@/types/stock-report';
 
 const PAGE_SIZE = 10;
 
-
 const getStockStatus = (available: number, total: number): StockStatus => {
   if (available <= 0) return 'Out of Stock';
   if (available < total) return 'Low Stock';
   return 'Available';
 };
+
 export default function StockReportsPage() {
-  // Input stok dilakukan Admin Lapangan; role lain read-only.
   const user = useSessionUser();
   const globalSearch = useGlobalSearch();
   const isManager = user?.role === 'manager';
 
-  // State data inventori (Zero Dummy Data)
   const [stocks, setStocks] = useState<StockReportItem[]>([]);
   const [stockPlanks, setStockPlanks] = useState<StockReportPlank[]>([]);
   const [summary, setSummary] = useState<
@@ -39,7 +37,6 @@ export default function StockReportsPage() {
   const [pageError, setPageError] = useState<string | null>(null);
   const [isLoadingStocks, setIsLoadingStocks] = useState(false);
 
-  // Fetch laporan stok berdasarkan Palet dari backend /stock-reports
   const fetchStocks = useCallback(async () => {
     setIsLoadingStocks(true);
     try {
@@ -55,7 +52,7 @@ export default function StockReportsPage() {
           if (values.length === 0) return '-';
           const min = Math.min(...values);
           const max = Math.max(...values);
-          return min === max ? `${min} cm` : `${min}–${max} cm`;
+          return min === max ? `${min} cm` : `${min}-${max} cm`;
         };
 
         const thicknessValues = dimensionPlanks.map((plank) => plank.ketebalan);
@@ -106,7 +103,7 @@ export default function StockReportsPage() {
       setIsLoadingStocks(false);
     }
   }, []);
-  // Filter States
+
   const [sortimenFilter, setSortimenFilter] = useState('All Sortimen');
   const [gradeFilter, setGradeFilter] = useState('All Grade');
   const gradeOptions = Array.from(
@@ -115,6 +112,7 @@ export default function StockReportsPage() {
   const sortimenOptions = Array.from(
     new Set(stocks.map((item) => item.sortimen).filter(Boolean))
   ).sort();
+
   const stockByThicknessGrade = Array.from(
     stockPlanks
       .filter((plank) => plank.siapJual)
@@ -144,9 +142,9 @@ export default function StockReportsPage() {
       a.ketebalan - b.ketebalan ||
       a.grade.localeCompare(b.grade)
   );
+
   const [dateFilter, setDateFilter] = useState('');
   const [page, setPage] = useState(1);
-
 
   useEffect(() => {
     fetchStocks();
@@ -195,7 +193,7 @@ export default function StockReportsPage() {
       item.widthRange,
       item.grade,
       getPlankCount(item),
-      `${Number(item.volume).toFixed(3)} m³`,
+      `${Number(item.volume).toFixed(3)} mÂ³`,
       item.status,
     ]);
 
@@ -226,7 +224,6 @@ export default function StockReportsPage() {
     });
   };
 
-  // Styling badge status stok sesuai indikator warna SDD
   const getStatusBadge = (status: StockStatus) => {
     switch (status) {
       case 'Available':
@@ -242,10 +239,8 @@ export default function StockReportsPage() {
 
   return (
     <div className="flex flex-col gap-5 p-6 max-w-[1440px] mx-auto font-sans">
-      {/* 1. Filter & Action Toolbar */}
       <section className="p-4 bg-white rounded-lg border border-stone-300 flex flex-wrap justify-between items-center gap-4 shadow-2xs">
         <div className="flex flex-wrap items-center gap-4">
-          {/* Filter Sortimen / Wood Type */}
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-green-700 tracking-tight whitespace-nowrap">
               Search wood type...
@@ -270,7 +265,6 @@ export default function StockReportsPage() {
             </div>
           </div>
 
-          {/* Filter Grade */}
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-green-700 tracking-tight whitespace-nowrap">
               Grade
@@ -295,7 +289,6 @@ export default function StockReportsPage() {
             </div>
           </div>
 
-          {/* Filter Date */}
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-green-700 tracking-tight whitespace-nowrap">
               Date:
@@ -333,7 +326,6 @@ export default function StockReportsPage() {
         />
       )}
 
-      {/* Ringkasan Stok dari Backend */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="p-4 bg-white rounded-lg border border-stone-200 shadow-2xs">
           <p className="text-xs font-semibold text-stone-500 uppercase">Total Palet</p>
@@ -359,11 +351,11 @@ export default function StockReportsPage() {
         <div className="p-4 bg-white rounded-lg border border-stone-200 shadow-2xs">
           <p className="text-xs font-semibold text-stone-500 uppercase">Volume Siap Jual</p>
           <p className="mt-2 text-2xl font-bold text-green-700">
-            {summary ? `${Number(summary.totalVolumeSiapJual).toFixed(3)} m³` : '-'}
+            {summary ? `${Number(summary.totalVolumeSiapJual).toFixed(3)} mÂ³` : '-'}
           </p>
         </div>
       </section>
-      {/* Rekap Stok Berdasarkan Ketebalan dan Grade */}
+
       <section className="p-4 bg-white rounded-[10px] border border-stone-200 shadow-2xs flex flex-col gap-3">
         <div>
           <h2 className="text-sm font-bold text-green-700">
@@ -401,7 +393,7 @@ export default function StockReportsPage() {
                     <td className="py-3 px-3 text-center">{item.grade}</td>
                     <td className="py-3 px-3 text-center">{item.jumlahPapan}</td>
                     <td className="py-3 px-3 text-center">
-                      {item.totalVolume.toFixed(3)} m³
+                      {item.totalVolume.toFixed(3)} mÂ³
                     </td>
                   </tr>
                 ))
@@ -410,12 +402,12 @@ export default function StockReportsPage() {
           </table>
         </div>
       </section>
-      {/* 2. Main Stock Table */}
+
       <section className="p-4 bg-white rounded-[10px] border border-stone-200 shadow-2xs flex flex-col gap-3">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead>
-                            <tr className="border-b border-green-700 text-green-700 font-bold uppercase tracking-wider">
+              <tr className="border-b border-green-700 text-green-700 font-bold uppercase tracking-wider">
                 <th className="py-3 px-3 text-center">ID PALET</th>
                 <th className="py-3 px-3 text-center">SORTIMEN</th>
                 <th className="py-3 px-3 text-center">KETEBALAN</th>
@@ -450,7 +442,7 @@ export default function StockReportsPage() {
                 </tr>
               ) : (
                 paginatedStocks.map((item) => (
-                                    <tr
+                  <tr
                     key={item.id_log}
                     className="text-green-700 hover:bg-stone-50 transition-colors"
                   >
@@ -463,7 +455,7 @@ export default function StockReportsPage() {
                       <span className="inline-block px-2 py-0.5 border border-green-700 rounded-xs text-[11px] font-semibold">{item.grade}</span>
                     </td>
                     <td className="py-3 px-3 text-center">{getPlankCount(item)}</td>
-                    <td className="py-3 px-3 text-center">{Number(item.volume).toFixed(3)} m³</td>
+                    <td className="py-3 px-3 text-center">{Number(item.volume).toFixed(3)} mÂ³</td>
                     <td className="py-3 px-3 text-center">
                       <span className={`inline-block px-4 py-1 rounded-full text-xs font-medium tracking-wide shadow-2xs ${getStatusBadge(item.status)}`}>
                         {item.status}
@@ -487,31 +479,3 @@ export default function StockReportsPage() {
     </div>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

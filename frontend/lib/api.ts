@@ -1114,6 +1114,13 @@ export const purchaseApi = {
     const payload: Record<string, unknown> = {};
     if (data.idSupplier !== undefined) payload.idSupplier = Number(data.idSupplier);
     if (data.tanggalBeli !== undefined) payload.tanggalBeli = data.tanggalBeli;
+    if (data.detailPembelian !== undefined) {
+      payload.detailPembelian = data.detailPembelian.map((detail) => ({
+        asalSortimen: detail.asalSortimen,
+        volume: Number(detail.volume),
+        hargaPerKubik: Number(detail.hargaPerKubik),
+      }));
+    }
     return normalizePurchaseOrder(
       await request<PurchaseOrder>(`/pembelian/${id}`, {
         method: 'PATCH',
