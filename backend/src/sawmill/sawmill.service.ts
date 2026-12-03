@@ -54,7 +54,6 @@ export class SawmillService {
     };
   }
 
-  
   async findAll(sortimen?: string, stage?: string) {
     const where: any = {
       deletedAt: null,
@@ -86,8 +85,6 @@ export class SawmillService {
     return items.map((i) => this.mapSawmill(i));
   }
 
-
-  
   async findOne(id: number) {
     const item = await this.prisma.prosesSawmill.findFirst({
       where: {
@@ -113,96 +110,87 @@ export class SawmillService {
     return this.mapSawmill(item);
   }
 
-  
   async create(dto: CreateSawmillDto) {
     if (!dto.idLog && !dto.id_log_asal) {
-      throw new BadRequestException(
-        'ID Log atau kode Log wajib diisi',
-      );
+      throw new BadRequestException('ID Log atau kode Log wajib diisi');
     }
 
-    return this.prisma.$transaction(async (tx) => {
-      const log = await tx.stokLog.findFirst({
-        where: {
-          ...(dto.idLog
-            ? { idLog: dto.idLog }
-            : { kodeLog: dto.id_log_asal }),
-          deletedAt: null,
-        },
-      });
+    return this.prisma
+      .$transaction(async (tx) => {
+        const log = await tx.stokLog.findFirst({
+          where: {
+            ...(dto.idLog
+              ? { idLog: dto.idLog }
+              : { kodeLog: dto.id_log_asal }),
+            deletedAt: null,
+          },
+        });
 
-      if (!log) {
-        throw new NotFoundException(
-          'Log tidak ditemukan atau sudah dihapus',
-        );
-      }
-
-      if (log.statusLog !== 'Log') {
-        throw new BadRequestException(
-          `Log ${log.kodeLog || log.idLog} tidak dapat diproses. Status saat ini: ${log.statusLog}`,
-        );
-      }
-
-      const sawmill = await tx.prosesSawmill.create({
-        data: {
-          idLog: log.idLog,
-          kodeSawmill: dto.kodeSawmill || undefined,
-          statusSawmill: 'Sawmill',
-          tanggalProses: dto.tanggal
-            ? new Date(dto.tanggal)
-            : new Date(),
-        },
-      });
-
-      const kodeSawmill =
-        dto.kodeSawmill ||
-        `SWM-${new Date().getFullYear()}-${sawmill.idSawmill}`;
-
-      const updatedSawmill = await tx.prosesSawmill.update({
-        where: { idSawmill: sawmill.idSawmill },
-        data: { kodeSawmill },
-      });
-
-      await tx.stokLog.update({
-        where: { idLog: log.idLog },
-        data: { statusLog: 'Sawmill' },
-      });
-
-      if (dto.planks && dto.planks.length > 0) {
-        for (const p of dto.planks) {
-          const tinggi = Number(p.tinggi);
-          const lebar = Number(p.lebar);
-          const panjang = Number(p.panjang);
-
-          const volume =
-            p.volumePlank ??
-            Number(
-              ((tinggi * lebar * panjang) / 1000000).toFixed(3),
-            );
-
-          await tx.plank.create({
-            data: {
-              idSawmill: updatedSawmill.idSawmill,
-              idLogAsal: log.idLog,
-              kodePlank: p.kodePlank || p.id_plank || undefined,
-              gradePapan: p.gradePapan,
-              dimensiPlank: `${tinggi} x ${lebar} x ${panjang}`,
-              tinggi,
-              lebar,
-              panjang,
-              volumePlank: volume,
-              stage: 'Sawmill',
-            },
-          });
+        if (!log) {
+          throw new NotFoundException('Log tidak ditemukan atau sudah dihapus');
         }
-      }
 
-      return updatedSawmill.idSawmill;
-    }).then((id) => this.findOne(id));
+        if (log.statusLog !== 'Log') {
+          throw new BadRequestException(
+            `Log ${log.kodeLog || log.idLog} tidak dapat diproses. Status saat ini: ${log.statusLog}`,
+          );
+        }
+
+        const sawmill = await tx.prosesSawmill.create({
+          data: {
+            idLog: log.idLog,
+            kodeSawmill: dto.kodeSawmill || undefined,
+            statusSawmill: 'Sawmill',
+            tanggalProses: dto.tanggal ? new Date(dto.tanggal) : new Date(),
+          },
+        });
+
+        const kodeSawmill =
+          dto.kodeSawmill ||
+          `SWM-${new Date().getFullYear()}-${sawmill.idSawmill}`;
+
+        const updatedSawmill = await tx.prosesSawmill.update({
+          where: { idSawmill: sawmill.idSawmill },
+          data: { kodeSawmill },
+        });
+
+        await tx.stokLog.update({
+          where: { idLog: log.idLog },
+          data: { statusLog: 'Sawmill' },
+        });
+
+        if (dto.planks && dto.planks.length > 0) {
+          for (const p of dto.planks) {
+            const tinggi = Number(p.tinggi);
+            const lebar = Number(p.lebar);
+            const panjang = Number(p.panjang);
+
+            const volume =
+              p.volumePlank ??
+              Number(((tinggi * lebar * panjang) / 1000000).toFixed(3));
+
+            await tx.plank.create({
+              data: {
+                idSawmill: updatedSawmill.idSawmill,
+                idLogAsal: log.idLog,
+                kodePlank: p.kodePlank || p.id_plank || undefined,
+                gradePapan: p.gradePapan,
+                dimensiPlank: `${tinggi} x ${lebar} x ${panjang}`,
+                tinggi,
+                lebar,
+                panjang,
+                volumePlank: volume,
+                stage: 'Sawmill',
+              },
+            });
+          }
+        }
+
+        return updatedSawmill.idSawmill;
+      })
+      .then((id) => this.findOne(id));
   }
 
-
-  
   async update(id: number, dto: any) {
     const existing = await this.prisma.prosesSawmill.findFirst({
       where: {
@@ -236,17 +224,13 @@ export class SawmillService {
         ...(dto.stage || dto.statusSawmill
           ? { statusSawmill: dto.stage || dto.statusSawmill }
           : {}),
-        ...(dto.kodeSawmill
-          ? { kodeSawmill: dto.kodeSawmill }
-          : {}),
+        ...(dto.kodeSawmill ? { kodeSawmill: dto.kodeSawmill } : {}),
       },
     });
 
     return this.findOne(updated.idSawmill);
   }
 
-
-  
   async remove(id: number) {
     return this.prisma.$transaction(async (tx) => {
       const sawmill = await tx.prosesSawmill.findFirst({
@@ -327,20 +311,20 @@ export class SawmillService {
 
   async addPlank(idSawmill: number, dto: CreatePlankDto) {
     const sawmill = await this.prisma.prosesSawmill.findFirst({
-  where: {
-    idSawmill,
-    deletedAt: null,
-    stokLog: {
-      deletedAt: null,
-    },
-  },
-});
+      where: {
+        idSawmill,
+        deletedAt: null,
+        stokLog: {
+          deletedAt: null,
+        },
+      },
+    });
 
-if (!sawmill) {
-  throw new NotFoundException(
-    `Sawmill #${idSawmill} tidak ditemukan atau sudah dihapus`,
-  );
-}
+    if (!sawmill) {
+      throw new NotFoundException(
+        `Sawmill #${idSawmill} tidak ditemukan atau sudah dihapus`,
+      );
+    }
 
     const t = Number(dto.tinggi) || 0;
     const w = Number(dto.lebar) || 0;
@@ -377,7 +361,6 @@ if (!sawmill) {
     return plank;
   }
 
-  
   async updatePlank(idPlank: number, dto: UpdatePlankDto) {
     const existing = await this.prisma.plank.findFirst({
       where: {
@@ -418,14 +401,10 @@ if (!sawmill) {
     }
 
     const t =
-      dto.tinggi !== undefined
-        ? Number(dto.tinggi)
-        : Number(existing.tinggi);
+      dto.tinggi !== undefined ? Number(dto.tinggi) : Number(existing.tinggi);
 
     const w =
-      dto.lebar !== undefined
-        ? Number(dto.lebar)
-        : Number(existing.lebar);
+      dto.lebar !== undefined ? Number(dto.lebar) : Number(existing.lebar);
 
     const l =
       dto.panjang !== undefined
@@ -461,8 +440,6 @@ if (!sawmill) {
     });
   }
 
-
-  
   async removePlank(idPlank: number) {
     const plank = await this.prisma.plank.findFirst({
       where: {
@@ -507,21 +484,20 @@ if (!sawmill) {
     };
   }
 
-
   async findAllPlanks() {
-  const planks = await this.prisma.plank.findMany({
-    where: {
-      deletedAt: null,
-      stage: 'Sawmill',
-      stokLog: {
+    const planks = await this.prisma.plank.findMany({
+      where: {
         deletedAt: null,
+        stage: 'Sawmill',
+        stokLog: {
+          deletedAt: null,
+        },
       },
-    },
-    include: {
-      stokLog: true,
-    },
-    orderBy: { idPlank: 'desc' },
-  });
+      include: {
+        stokLog: true,
+      },
+      orderBy: { idPlank: 'desc' },
+    });
 
     return planks.map((p) => ({
       idPlank: p.idPlank,
@@ -539,6 +515,3 @@ if (!sawmill) {
     }));
   }
 }
-
-
-

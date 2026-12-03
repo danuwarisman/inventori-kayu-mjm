@@ -216,19 +216,19 @@ export class PembelianService {
   }
 
   async remove(id: number) {
-  const pembelian = await this.findOne(id);
+    const pembelian = await this.findOne(id);
 
-  if (pembelian.statusVerifikasi !== StatusVerifikasi.PENDING) {
-    throw new BadRequestException(
-      'Transaksi pembelian yang sudah diproses tidak dapat dihapus',
-    );
+    if (pembelian.statusVerifikasi !== StatusVerifikasi.PENDING) {
+      throw new BadRequestException(
+        'Transaksi pembelian yang sudah diproses tidak dapat dihapus',
+      );
+    }
+
+    return this.prisma.transaksiPembelian.update({
+      where: { idPembelian: id },
+      data: { deletedAt: new Date() },
+    });
   }
-
-  return this.prisma.transaksiPembelian.update({
-    where: { idPembelian: id },
-    data: { deletedAt: new Date() },
-  });
-}
   async approval(
     id: number,
     idUserManager: number,
@@ -256,15 +256,11 @@ export class PembelianService {
       });
 
       if (!pembelian) {
-        throw new NotFoundException(
-          'Transaksi pembelian tidak ditemukan',
-        );
+        throw new NotFoundException('Transaksi pembelian tidak ditemukan');
       }
 
       if (pembelian.statusVerifikasi !== StatusVerifikasi.PENDING) {
-        throw new BadRequestException(
-          'Transaksi pembelian sudah diproses',
-        );
+        throw new BadRequestException('Transaksi pembelian sudah diproses');
       }
 
       await tx.approval.create({
@@ -298,59 +294,55 @@ export class PembelianService {
           const panjangMeter = panjang / 100;
 
           const volumeLog = Number(
-            (
-              Math.PI *
-              Math.pow(radiusMeter, 2) *
-              panjangMeter
-            ).toFixed(3),
+            (Math.PI * Math.pow(radiusMeter, 2) * panjangMeter).toFixed(3),
           );
 
           for (let i = 0; i < detail.jumlahDipesan; i++) {
-          // Buat Kavling dengan kode sementara yang unik.
-          const kavling = await tx.kavling.create({
-            data: {
-              kodeKavling: `TEMP-${randomUUID()}`,
-            },
-          });
+            // Buat Kavling dengan kode sementara yang unik.
+            const kavling = await tx.kavling.create({
+              data: {
+                kodeKavling: `TEMP-${randomUUID()}`,
+              },
+            });
 
-          const tahun = new Date().getFullYear();
+            const tahun = new Date().getFullYear();
 
-          // Bentuk kode Kavling berdasarkan ID database.
-          const kodeKavling = `KAV-${tahun}-${String(
-            kavling.idKavling,
-          ).padStart(3, '0')}`;
+            // Bentuk kode Kavling berdasarkan ID database.
+            const kodeKavling = `KAV-${tahun}-${String(
+              kavling.idKavling,
+            ).padStart(3, '0')}`;
 
-          await tx.kavling.update({
-            where: { idKavling: kavling.idKavling },
-            data: { kodeKavling },
-          });
+            await tx.kavling.update({
+              where: { idKavling: kavling.idKavling },
+              data: { kodeKavling },
+            });
 
-          // Buat Log yang terhubung dengan Kavling.
-          const stok = await tx.stokLog.create({
-            data: {
-              idKavling: kavling.idKavling,
-              idPembelian: id,
-              asalSortimen: detail.asalSortimen,
-              panjang,
-              diameter,
-              dimensiLog: detail.dimensiLog,
-              volumeLog,
-              statusLog: 'Log',
-              suplier: pembelian.supplier.namaSupplier,
-              harga: detail.hargaPerLog,
-              tanggalMasuk: new Date(),
-            },
-          });
+            // Buat Log yang terhubung dengan Kavling.
+            const stok = await tx.stokLog.create({
+              data: {
+                idKavling: kavling.idKavling,
+                idPembelian: id,
+                asalSortimen: detail.asalSortimen,
+                panjang,
+                diameter,
+                dimensiLog: detail.dimensiLog,
+                volumeLog,
+                statusLog: 'Log',
+                suplier: pembelian.supplier.namaSupplier,
+                harga: detail.hargaPerLog,
+                tanggalMasuk: new Date(),
+              },
+            });
 
-          await tx.stokLog.update({
-            where: { idLog: stok.idLog },
-            data: {
-              kodeLog: `L-${tahun}-${stok.idLog}`,
-            },
-          });
+            await tx.stokLog.update({
+              where: { idLog: stok.idLog },
+              data: {
+                kodeLog: `L-${tahun}-${stok.idLog}`,
+              },
+            });
+          }
         }
       }
-    }
 
       return tx.transaksiPembelian.update({
         where: { idPembelian: id },

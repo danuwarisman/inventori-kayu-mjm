@@ -37,10 +37,7 @@ export class DryKilnController {
   }
 
   @Patch(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateDryKilnDto,
-  ) {
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateDryKilnDto) {
     return this.dryKilnService.update(id, dto);
   }
 

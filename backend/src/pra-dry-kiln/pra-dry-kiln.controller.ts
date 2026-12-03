@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Get,
@@ -15,9 +14,7 @@ import { UpdatePaletDto } from './dto/update-palet.dto';
 
 @Controller('pra-dry-kiln/palet')
 export class PraDryKilnController {
-  constructor(
-    private readonly praDryKilnService: PraDryKilnService,
-  ) {}
+  constructor(private readonly praDryKilnService: PraDryKilnService) {}
 
   @Post()
   create(@Body() dto: CreatePaletDto) {
@@ -35,10 +32,7 @@ export class PraDryKilnController {
   }
 
   @Patch(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdatePaletDto,
-  ) {
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdatePaletDto) {
     return this.praDryKilnService.update(id, dto);
   }
 

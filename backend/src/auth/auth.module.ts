@@ -29,7 +29,9 @@ import { JwtStrategy } from './jwt.strategy';
 
         return {
           secret,
-          signOptions: { expiresIn: (process.env.JWT_EXPIRES_IN as any) || '7d' },
+          signOptions: {
+            expiresIn: (process.env.JWT_EXPIRES_IN as any) || '7d',
+          },
         };
       },
     }),

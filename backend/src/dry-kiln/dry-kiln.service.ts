@@ -55,12 +55,14 @@ export class DryKilnService {
       volume: Number(palet?.totalVolume ?? item.volume ?? 0),
       grade: palet?.grade ?? item.grade ?? 'Grade A',
       stage: item.stage ?? item.statusPengeringan ?? 'in-drykiln',
-      statusPengeringan:
-        item.statusPengeringan ?? item.stage ?? 'in-drykiln',
+      statusPengeringan: item.statusPengeringan ?? item.stage ?? 'in-drykiln',
       date,
       tanggalMasuk: item.tanggalMasuk,
       tanggalKeluar: item.tanggalKeluar,
-      jumlahPlank: planks.length,
+      jumlahPlank:
+        palet?._count?.detailPalet !== undefined
+          ? palet._count.detailPalet
+          : planks.length,
       planks: planks.map((plank: any) => ({
         idPlank: plank.idPlank,
         kodePlank: plank.kodePlank,
@@ -98,7 +100,21 @@ export class DryKilnService {
 
     const items = await this.prisma.dryKiln.findMany({
       where,
-      include: this.includePalet,
+      include: {
+        palet: {
+          select: {
+            idPalet: true,
+            sortimen: true,
+            totalVolume: true,
+            grade: true,
+            _count: {
+              select: {
+                detailPalet: { where: { deletedAt: null } },
+              },
+            },
+          },
+        },
+      },
       orderBy: { idOven: 'desc' },
     });
 
@@ -167,9 +183,7 @@ export class DryKilnService {
       );
 
       if (activeDetails.length === 0) {
-        throw new BadRequestException(
-          'Palet tidak memiliki Plank aktif',
-        );
+        throw new BadRequestException('Palet tidak memiliki Plank aktif');
       }
 
       const plankIds = activeDetails.map((detail) => detail.idPlank);
@@ -312,4 +326,3 @@ export class DryKilnService {
     });
   }
 }
-

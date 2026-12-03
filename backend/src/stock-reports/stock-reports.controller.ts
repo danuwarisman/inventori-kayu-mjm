@@ -3,9 +3,7 @@ import { StockReportsService } from './stock-reports.service';
 
 @Controller('stock-reports')
 export class StockReportsController {
-  constructor(
-    private readonly stockReportsService: StockReportsService,
-  ) {}
+  constructor(private readonly stockReportsService: StockReportsService) {}
 
   @Get()
   findAll() {

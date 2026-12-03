@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
@@ -21,16 +18,16 @@ export class AuthService {
     });
 
     console.log('LOGIN DEBUG:', {
-  username: dto.username,
-  userFound: !!user,
-  passwordMatch: user
-    ? await bcrypt.compare(dto.password, user.password)
-    : false,
-});
+      username: dto.username,
+      userFound: !!user,
+      passwordMatch: user
+        ? await bcrypt.compare(dto.password, user.password)
+        : false,
+    });
 
-if (!user || !(await bcrypt.compare(dto.password, user.password))) {
-  throw new UnauthorizedException('Username atau password salah');
-}
+    if (!user || !(await bcrypt.compare(dto.password, user.password))) {
+      throw new UnauthorizedException('Username atau password salah');
+    }
 
     const accessToken = await this.jwtService.signAsync({
       sub: user.id,

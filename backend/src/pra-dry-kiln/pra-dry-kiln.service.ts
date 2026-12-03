@@ -1,5 +1,4 @@
-﻿
-import {
+﻿import {
   BadRequestException,
   Injectable,
   NotFoundException,
@@ -68,15 +67,15 @@ export class PraDryKilnService {
     }
 
     const sortimens: string[] = [
-    ...new Set<string>(
+      ...new Set<string>(
         planks.map((plank: any) => plank.stokLog.asalSortimen as string),
-        ),
+      ),
     ];
 
     const grades: string[] = [
-    ...new Set<string>(
+      ...new Set<string>(
         planks.map((plank: any) => plank.gradePapan as string),
-        ),
+      ),
     ];
 
     if (sortimens.length !== 1) {
@@ -92,15 +91,14 @@ export class PraDryKilnService {
     }
 
     const totalVolume = planks.reduce(
-      (total: number, plank: any) =>
-        total + Number(plank.volumePlank),
+      (total: number, plank: any) => total + Number(plank.volumePlank),
       0,
     );
 
     return {
       planks,
-      sortimen: sortimens[0]!,
-      grade: grades[0]!,
+      sortimen: sortimens[0],
+      grade: grades[0],
       totalVolume: Number(totalVolume.toFixed(3)),
     };
   }
@@ -108,10 +106,7 @@ export class PraDryKilnService {
   // Membuat Palet baru
   async create(dto: CreatePaletDto) {
     return this.prisma.$transaction(async (tx) => {
-      const validated = await this.validatePlanks(
-        tx,
-        dto.idPlanks,
-      );
+      const validated = await this.validatePlanks(tx, dto.idPlanks);
 
       const palet = await tx.palet.create({
         data: {
@@ -210,9 +205,7 @@ export class PraDryKilnService {
     });
 
     if (!palet) {
-      throw new NotFoundException(
-        `Palet dengan ID ${id} tidak ditemukan.`,
-      );
+      throw new NotFoundException(`Palet dengan ID ${id} tidak ditemukan.`);
     }
 
     return palet;
@@ -236,9 +229,7 @@ export class PraDryKilnService {
       });
 
       if (!palet) {
-        throw new NotFoundException(
-          `Palet dengan ID ${id} tidak ditemukan.`,
-        );
+        throw new NotFoundException(`Palet dengan ID ${id} tidak ditemukan.`);
       }
 
       const dryKilnAktif = await tx.dryKiln.findFirst({
@@ -251,17 +242,11 @@ export class PraDryKilnService {
         );
       }
 
-
       // Jika plank tidak dikirim, gunakan plank yang saat ini terdaftar
       const idPlanks =
-        dto.idPlanks ??
-        palet.detailPalet.map((detail: any) => detail.idPlank);
+        dto.idPlanks ?? palet.detailPalet.map((detail: any) => detail.idPlank);
 
-      const validated = await this.validatePlanks(
-        tx,
-        idPlanks,
-        id,
-      );
+      const validated = await this.validatePlanks(tx, idPlanks, id);
 
       // Soft delete detail Palet lama
       await tx.detailPalet.updateMany({
@@ -316,14 +301,12 @@ export class PraDryKilnService {
         data: {
           ...(dto.tanggalSticking
             ? {
-                tanggalSticking: new Date(
-                  dto.tanggalSticking,
-                ),
+                tanggalSticking: new Date(dto.tanggalSticking),
               }
             : {}),
           sortimen: validated.sortimen,
           grade: validated.grade,
-          totalVolume: validated.totalVolume
+          totalVolume: validated.totalVolume,
         },
         include: {
           detailPalet: {
@@ -361,9 +344,7 @@ export class PraDryKilnService {
       });
 
       if (!palet) {
-        throw new NotFoundException(
-          `Palet dengan ID ${id} tidak ditemukan.`,
-        );
+        throw new NotFoundException(`Palet dengan ID ${id} tidak ditemukan.`);
       }
 
       const dryKilnAktif = await tx.dryKiln.findFirst({
@@ -376,10 +357,7 @@ export class PraDryKilnService {
         );
       }
 
-
-      const idPlanks = palet.detailPalet.map(
-        (detail: any) => detail.idPlank,
-      );
+      const idPlanks = palet.detailPalet.map((detail: any) => detail.idPlank);
 
       await tx.detailPalet.updateMany({
         where: {

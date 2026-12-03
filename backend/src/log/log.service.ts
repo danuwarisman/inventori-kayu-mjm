@@ -8,17 +8,16 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateLogDto } from './dto/create-log.dto';
 import { UpdateLogDto } from './dto/update-log.dto';
 
-
 @Injectable()
 export class LogService {
   constructor(private readonly prisma: PrismaService) {}
 
-    private mapLog(item: any) {
-      const p = item.panjang ? Number(item.panjang) : 0;
-      const d = item.diameter ? Number(item.diameter) : 0;
-      const v = item.volumeLog ? Number(item.volumeLog) : 0;
-      const h = item.harga ? Number(item.harga) : 0;
-      const kode = item.kodeLog || `L-${item.idLog}`;
+  private mapLog(item: any) {
+    const p = item.panjang ? Number(item.panjang) : 0;
+    const d = item.diameter ? Number(item.diameter) : 0;
+    const v = item.volumeLog ? Number(item.volumeLog) : 0;
+    const h = item.harga ? Number(item.harga) : 0;
+    const kode = item.kodeLog || `L-${item.idLog}`;
 
     return {
       idKavling: item.idKavling,
@@ -48,7 +47,7 @@ export class LogService {
     };
   }
 
-    async findAll(sortimen?: string, stage?: string) {
+  async findAll(sortimen?: string, stage?: string) {
     const where: any = {
       deletedAt: null,
     };
@@ -72,7 +71,7 @@ export class LogService {
     return logs.map((log) => this.mapLog(log));
   }
 
-    async findOne(id: number) {
+  async findOne(id: number) {
     const log = await this.prisma.stokLog.findFirst({
       where: {
         idLog: id,
@@ -103,9 +102,7 @@ export class LogService {
 
     const sortimen = dto.asalSortimen || 'Sortimen A';
     const status = dto.statusLog || dto.stage || 'Log';
-    const tanggal = dto.tanggalMasuk
-      ? new Date(dto.tanggalMasuk)
-      : new Date();
+    const tanggal = dto.tanggalMasuk ? new Date(dto.tanggalMasuk) : new Date();
     const tahun = new Date().getFullYear();
     const kodeKavlingInput = dto.kodeKavling?.trim();
 
@@ -173,9 +170,10 @@ export class LogService {
           },
         });
 
-        const kodeKavling = `KAV-${tahun}-${String(
-          kavling.idKavling,
-        ).padStart(3, '0')}`;
+        const kodeKavling = `KAV-${tahun}-${String(kavling.idKavling).padStart(
+          3,
+          '0',
+        )}`;
 
         const updatedKavling = await tx.kavling.update({
           where: { idKavling: kavling.idKavling },
@@ -216,27 +214,30 @@ export class LogService {
   }
   async update(id: number, dto: UpdateLogDto) {
     const existing = await this.prisma.stokLog.findFirst({
-  where: {
-    idLog: id,
-    deletedAt: null,
-  },
-});
+      where: {
+        idLog: id,
+        deletedAt: null,
+      },
+    });
 
-if (!existing) {
-  throw new NotFoundException(`Log #${id} tidak ditemukan`);
-}
-if (existing.idPembelian !== null) {
-  throw new BadRequestException(
-    'Log dari transaksi pembelian tidak dapat diubah',
-  );
-}
+    if (!existing) {
+      throw new NotFoundException(`Log #${id} tidak ditemukan`);
+    }
+    if (existing.idPembelian !== null) {
+      throw new BadRequestException(
+        'Log dari transaksi pembelian tidak dapat diubah',
+      );
+    }
     if (existing.statusLog !== 'Log') {
       throw new BadRequestException(
         'Hanya Log dengan status Log yang dapat diubah',
       );
     }
     const requestedStatus = dto.statusLog ?? dto.stage;
-    if (requestedStatus !== undefined && requestedStatus !== existing.statusLog) {
+    if (
+      requestedStatus !== undefined &&
+      requestedStatus !== existing.statusLog
+    ) {
       throw new BadRequestException(
         'Status Log hanya dapat diubah melalui proses produksi',
       );
@@ -259,96 +260,111 @@ if (existing.idPembelian !== null) {
         'Log yang sudah digunakan dalam proses produksi atau penjualan tidak dapat diubah',
       );
     }
-    const p = dto.panjang !== undefined ? Number(dto.panjang) : Number(existing.panjang);
-    const d = dto.diameter !== undefined ? Number(dto.diameter) : Number(existing.diameter);
+    const p =
+      dto.panjang !== undefined
+        ? Number(dto.panjang)
+        : Number(existing.panjang);
+    const d =
+      dto.diameter !== undefined
+        ? Number(dto.diameter)
+        : Number(existing.diameter);
 
     let vol = dto.volumeLog;
-    if (vol === undefined && (dto.panjang !== undefined || dto.diameter !== undefined)) {
+    if (
+      vol === undefined &&
+      (dto.panjang !== undefined || dto.diameter !== undefined)
+    ) {
       const rM = d / 200;
       const lM = p / 100;
       vol = Number((Math.PI * Math.pow(rM, 2) * lM).toFixed(3));
     }
 
     const updated = await this.prisma.stokLog.update({
-    where: { idLog: id },
-    data: {
-      ...(dto.kodeLog || dto.id_log ? { kodeLog: dto.kodeLog || dto.id_log } : {}),
-      ...(dto.asalSortimen ? { asalSortimen: dto.asalSortimen } : {}),
-      ...(dto.panjang !== undefined ? { panjang: p } : {}),
-      ...(dto.diameter !== undefined ? { diameter: d } : {}),
-      ...(dto.panjang !== undefined || dto.diameter !== undefined ? { dimensiLog: `${p} x ${d}` } : {}),
-      ...(vol !== undefined ? { volumeLog: vol } : {}),
-      ...(dto.statusLog || dto.stage ? { statusLog: dto.statusLog || dto.stage } : {}),
-      ...(dto.suplier ? { suplier: dto.suplier } : {}),
-      ...(dto.harga !== undefined ? { harga: Number(dto.harga) } : {}),
-      ...(dto.tanggalMasuk ? { tanggalMasuk: new Date(dto.tanggalMasuk) } : {}),
-    },
-    include: {
-      kavling: true,
-    },
-  });
+      where: { idLog: id },
+      data: {
+        ...(dto.kodeLog || dto.id_log
+          ? { kodeLog: dto.kodeLog || dto.id_log }
+          : {}),
+        ...(dto.asalSortimen ? { asalSortimen: dto.asalSortimen } : {}),
+        ...(dto.panjang !== undefined ? { panjang: p } : {}),
+        ...(dto.diameter !== undefined ? { diameter: d } : {}),
+        ...(dto.panjang !== undefined || dto.diameter !== undefined
+          ? { dimensiLog: `${p} x ${d}` }
+          : {}),
+        ...(vol !== undefined ? { volumeLog: vol } : {}),
+        ...(dto.statusLog || dto.stage
+          ? { statusLog: dto.statusLog || dto.stage }
+          : {}),
+        ...(dto.suplier ? { suplier: dto.suplier } : {}),
+        ...(dto.harga !== undefined ? { harga: Number(dto.harga) } : {}),
+        ...(dto.tanggalMasuk
+          ? { tanggalMasuk: new Date(dto.tanggalMasuk) }
+          : {}),
+      },
+      include: {
+        kavling: true,
+      },
+    });
 
     return this.mapLog(updated);
   }
 
-  
-async remove(id: number) {
-  const existing = await this.prisma.stokLog.findFirst({
-    where: {
-      idLog: id,
-      deletedAt: null,
-    },
-  });
+  async remove(id: number) {
+    const existing = await this.prisma.stokLog.findFirst({
+      where: {
+        idLog: id,
+        deletedAt: null,
+      },
+    });
 
-  if (!existing) {
-    throw new NotFoundException(`Log #${id} tidak ditemukan`);
-  }
+    if (!existing) {
+      throw new NotFoundException(`Log #${id} tidak ditemukan`);
+    }
 
-  if (existing.idPembelian !== null) {
-    const prosesSawmill = await this.prisma.prosesSawmill.findFirst({
-  where: {
-    idLog: id,
-    deletedAt: null,
-  },
-});
+    if (existing.idPembelian !== null) {
+      const prosesSawmill = await this.prisma.prosesSawmill.findFirst({
+        where: {
+          idLog: id,
+          deletedAt: null,
+        },
+      });
 
-if (prosesSawmill) {
-  throw new BadRequestException(
-    'Log yang sudah masuk proses Sawmill tidak dapat diubah',
-  );
-}
-  throw new BadRequestException(
-      'Log dari transaksi pembelian tidak dapat dihapus',
-    );
-  }
-  
-  
-  const [prosesSawmill, plank, detailPenjualan] = await Promise.all([
-    this.prisma.prosesSawmill.findFirst({
-      where: { idLog: id, deletedAt: null },
-    }),
-    this.prisma.plank.findFirst({
-      where: { idLogAsal: id, deletedAt: null },
-    }),
-    this.prisma.detailPenjualan.findFirst({
+      if (prosesSawmill) {
+        throw new BadRequestException(
+          'Log yang sudah masuk proses Sawmill tidak dapat diubah',
+        );
+      }
+      throw new BadRequestException(
+        'Log dari transaksi pembelian tidak dapat dihapus',
+      );
+    }
+
+    const [prosesSawmill, plank, detailPenjualan] = await Promise.all([
+      this.prisma.prosesSawmill.findFirst({
+        where: { idLog: id, deletedAt: null },
+      }),
+      this.prisma.plank.findFirst({
+        where: { idLogAsal: id, deletedAt: null },
+      }),
+      this.prisma.detailPenjualan.findFirst({
+        where: { idLog: id },
+      }),
+    ]);
+
+    if (prosesSawmill || plank || detailPenjualan) {
+      throw new BadRequestException(
+        'Log yang sudah digunakan dalam proses produksi atau penjualan tidak dapat dihapus',
+      );
+    }
+
+    await this.prisma.stokLog.update({
       where: { idLog: id },
-    }),
-  ]);
+      data: { deletedAt: new Date() },
+    });
 
-  if (prosesSawmill || plank || detailPenjualan) {
-    throw new BadRequestException(
-      'Log yang sudah digunakan dalam proses produksi atau penjualan tidak dapat dihapus',
-    );
+    return {
+      success: true,
+      message: `Log #${id} berhasil dihapus`,
+    };
   }
-
-  await this.prisma.stokLog.update({
-    where: { idLog: id },
-    data: { deletedAt: new Date() },
-  });
-
-  return {
-    success: true,
-    message: `Log #${id} berhasil dihapus`,
-  };
-}
 }

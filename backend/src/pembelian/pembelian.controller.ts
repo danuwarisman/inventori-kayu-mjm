@@ -1,4 +1,3 @@
-
 import {
   Body,
   Controller,
@@ -32,7 +31,7 @@ export class PembelianController {
     return this.pembelianService.findOne(id);
   }
 
- @Post()
+  @Post()
   @Roles(Role.ADMIN_KANTOR, Role.ADMIN_LAPANGAN)
   create(@Body() data: CreatePembelianDto) {
     return this.pembelianService.create(data);
@@ -60,10 +59,6 @@ export class PembelianController {
     @Body() data: ApprovalPembelianDto,
     @Req() req: { user: { userId: number } },
   ) {
-    return this.pembelianService.approval(
-      id,
-      req.user.userId,
-      data,
-    );
+    return this.pembelianService.approval(id, req.user.userId, data);
   }
 }

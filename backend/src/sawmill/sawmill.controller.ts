@@ -42,10 +42,7 @@ export class SawmillController {
   }
 
   @Patch(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: any,
-  ) {
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: any) {
     return this.sawmillService.update(id, dto);
   }
 
@@ -55,10 +52,7 @@ export class SawmillController {
   }
 
   @Post(':id/plank')
-  addPlank(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: CreatePlankDto,
-  ) {
+  addPlank(@Param('id', ParseIntPipe) id: number, @Body() dto: CreatePlankDto) {
     return this.sawmillService.addPlank(id, dto);
   }
 

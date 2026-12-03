@@ -40,10 +40,7 @@ export class LogController {
 
   @Roles(Role.ADMIN_KANTOR)
   @Patch(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateLogDto,
-  ) {
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateLogDto) {
     return this.logService.update(id, dto);
   }
 
