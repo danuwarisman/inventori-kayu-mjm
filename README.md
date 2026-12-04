@@ -2,12 +2,12 @@
 
 Repository ini berisi *source code* aplikasi web inventori dan manajemen produksi kayu PT. Margi Jati Makmur, mencakup manajemen bahan baku (*log*), proses *sawmill*, *pra dry-kiln*, *dry kiln*, pengelolaan *supplier* & *customer*, transaksi pembelian (*Purchase Order*), transaksi penjualan (*Sales*), hingga pelaporan stok dan keuangan.
 
-## Tim Pengembang (Kelompok Kaciw - Proyek Tingkat II)
+## Tim Pengembang (Kelompok Kaciw - Proyek Tingkat II & III)
 * **Haryanto Wifakul Azmi** (103122400037) - UI/UX Designer & System Analyst
 * **Riyan Hidayat Taufik** (103122400050) - Dokumentasi & System Analyst
 * **Cikal Chrestella Cora** (103122400051) - Backend Developer
 * **Danu Warisman** (103122400041) - Frontend Developer
-* **Jovanov Alvin Bertram** (103122400045) - UI/UX Designer & Asistensi Desain
+* **Jovanov Alvin Bertram** (103122400045) - UI/UX Designer
 
 ## Tech Stack
 * **Frontend:** Next.js 16 (App Router), React 19, Tailwind CSS v4, TypeScript, Lucide React
