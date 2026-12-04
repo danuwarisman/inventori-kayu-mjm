@@ -1,14 +1,13 @@
-# Sistem Informasi Pendataan Kayu - PT. Margi Jati Makmur
+# Sistem Informasi Pendataan Kayu - PT. Margi Jati Makmur (MJM)
 
-Repository ini berisi *source code* untuk aplikasi web inventori kayu PT. Margi Jati Makmur, mencakup manajemen bahan baku (*log*), proses *sawmill*, *pra dry-kiln*, *dry kiln*, pengelolaan *supplier* & *customer*, transaksi pembelian (*Purchase Order*), hingga transaksi penjualan (*Sales*) dan laporan stok.
+Repository ini berisi *source code* aplikasi web inventori dan manajemen produksi kayu PT. Margi Jati Makmur, mencakup manajemen bahan baku (*log*), proses *sawmill*, *pra dry-kiln*, *dry kiln*, pengelolaan *supplier* & *customer*, transaksi pembelian (*Purchase Order*), transaksi penjualan (*Sales*), hingga pelaporan stok dan keuangan.
 
-## Kelompok Kaciw (Proyek Tingkat II)
-Proyek ini dikembangkan oleh:
+## Tim Pengembang (Kelompok Kaciw - Proyek Tingkat II)
 * **Haryanto Wifakul Azmi** (103122400037) - UI/UX Designer & System Analyst
 * **Riyan Hidayat Taufik** (103122400050) - Dokumentasi & System Analyst
 * **Cikal Chrestella Cora** (103122400051) - Backend Developer
 * **Danu Warisman** (103122400041) - Frontend Developer
-* **Jovanov Alvin Bertram** (103122400045) - UI/UX Designer
+* **Jovanov Alvin Bertram** (103122400045) - UI/UX Designer & Asistensi Desain
 
 ## Tech Stack
 * **Frontend:** Next.js 16 (App Router), React 19, Tailwind CSS v4, TypeScript, Lucide React
@@ -31,11 +30,12 @@ Aplikasi menggunakan **2 peran (role) resmi** yang terintegrasi antara *frontend
    * Persetujuan (*Approve* / *Reject*) atas **Purchase Order** dan **Sales Order**.
    * Pengelolaan akun pengguna di **Account Management (`/accounts`)** serta fitur **Backup/Export Database**.
 
-## Fitur & Otomatisasi Alur Produksi
+## Fitur & Otomatisasi Alur Produksi (Revisi Terbaru)
 * **Dashboard Operasional Live (`/dashboard`):** Menampilkan ringkasan metrik *Total Wood Logs*, *Processed Planks*, *Active Kilns*, dan *Total Customers* secara *real-time* dari database PostgreSQL beserta fitur *Quick Log Entry*.
 * **Otomatisasi Log $\rightarrow$ Sawmill (`/master-data` $\rightarrow$ `/sawmill`):** Tombol aksi cepat **"Ke Sawmill"** pada Master Data Log otomatis memindahkan status log ke `in-sawmill` dan membuka modal produksi Sawmill dengan data dimensi & harga log yang sudah terisi otomatis (*auto-fill*).
-* **Otomatisasi Palet Pra-Dry-Kiln $\rightarrow$ Oven (`/pra-dry-kiln` $\rightarrow$ `/dry-kiln`):** Tombol aksi cepat **"Ke Oven"** pada tabel Pra-Dry-Kiln langsung mengirim papan/palet ke antrean proses pengeringan oven (`dryKilnApi.create` dengan stage `in-drykiln`).
-* **Manajemen Purchase Order (`/pembelian`):** Mendukung pembuatan PO multi-item, kalkulasi nilai pesanan otomatis, serta alur **Verifikasi**, **Approve**, **Reject**, dan **Terima Barang** dengan *graceful fallback*.
+* **Otomatisasi Palet Pra-Dry-Kiln $\rightarrow$ Oven (`/pra-dry-kiln` $\rightarrow$ `/dry-kiln`):** Pengelolaan palet terhubung penuh ke backend `/pra-dry-kiln/palet` dengan filter grade dan rentang dimensi, serta tombol aksi **"Ke Oven"** untuk memindahkan palet ke proses *Dry-Kiln*.
+* **Manajemen Purchase Order (`/pembelian`):** PO multi-item otomatis berstatus *DITERIMA* dan langsung menghasilkan rekam Kavling serta Stok Log di Data Log tanpa memerlukan approval berlapis.
+* **Manajemen Sales Order (`/sales`):** Terhubung penuh ke `salesApi` untuk pencatatan transaksi, pemilihan item plank siap jual dari stok, persetujuan manager, hingga pencetakan *Invoice* dan *Surat Jalan* profesional.
 * **Export Laporan (PDF / CSV / Excel):** Tersedia di seluruh modul produksi dan laporan stok.
 
 ## Cara Menjalankan Proyek
@@ -44,7 +44,6 @@ Aplikasi menggunakan **2 peran (role) resmi** yang terintegrasi antara *frontend
 ```bash
 cd frontend
 npm install
-npm install lucide-react
 npm run dev
 ```
 
