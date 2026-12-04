@@ -35,7 +35,13 @@ export class DryKilnService {
       .filter((detail: any) => detail.plank && !detail.plank.deletedAt)
       .map((detail: any) => detail.plank);
 
+
     const firstPlank = planks[0];
+    const totalVolumePlank = planks.reduce(
+      (total: number, plank: any) =>
+        total + Number(plank.volumePlank ?? 0),
+      0,
+    );
     const date = item.tanggalMasuk
       ? new Date(item.tanggalMasuk).toISOString().split('T')[0]
       : new Date().toISOString().split('T')[0];
@@ -52,17 +58,17 @@ export class DryKilnService {
       panjang: firstPlank?.panjang ? Number(firstPlank.panjang) : 0,
       lebar: firstPlank?.lebar ? Number(firstPlank.lebar) : 0,
       tinggi: firstPlank?.tinggi ? Number(firstPlank.tinggi) : 0,
-      volume: Number(palet?.totalVolume ?? item.volume ?? 0),
+      volume:
+        planks.length > 0
+          ? totalVolumePlank
+          : Number(palet?.totalVolume ?? item.volume ?? 0),
       grade: palet?.grade ?? item.grade ?? 'Grade A',
       stage: item.stage ?? item.statusPengeringan ?? 'in-drykiln',
       statusPengeringan: item.statusPengeringan ?? item.stage ?? 'in-drykiln',
       date,
       tanggalMasuk: item.tanggalMasuk,
       tanggalKeluar: item.tanggalKeluar,
-      jumlahPlank:
-        palet?._count?.detailPalet !== undefined
-          ? palet._count.detailPalet
-          : planks.length,
+      jumlahPlank: planks.length,
       planks: planks.map((plank: any) => ({
         idPlank: plank.idPlank,
         kodePlank: plank.kodePlank,
@@ -100,21 +106,7 @@ export class DryKilnService {
 
     const items = await this.prisma.dryKiln.findMany({
       where,
-      include: {
-        palet: {
-          select: {
-            idPalet: true,
-            sortimen: true,
-            totalVolume: true,
-            grade: true,
-            _count: {
-              select: {
-                detailPalet: { where: { deletedAt: null } },
-              },
-            },
-          },
-        },
-      },
+      include: this.includePalet,
       orderBy: { idOven: 'desc' },
     });
 

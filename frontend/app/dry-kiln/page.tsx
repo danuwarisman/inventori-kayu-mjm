@@ -100,32 +100,62 @@ export default function DryKilnPage() {
       );
     }
   };
+  
   const filteredItems = items.filter((item) => {
     const matchesSortimen =
       sortimenFilter === 'All Sortimen' || item.sortimen === sortimenFilter;
     const matchesDate = !dateFilter || item.date === dateFilter;
     const q = globalSearch.trim().toLowerCase();
+
+    const matchesPlank =
+      item.planks?.some(
+        (plank) =>
+          plank.kodePlank.toLowerCase().includes(q) ||
+          (plank.kodeLog ?? '').toLowerCase().includes(q) ||
+          String(plank.idPlank).includes(q),
+      ) ?? false;
+
     const matchesGlobal =
       !q ||
-      item.id_plank.toLowerCase().includes(q) ||
-      item.id_log.toLowerCase().includes(q) ||
+      item.id_palet.toLowerCase().includes(q) ||
       item.sortimen.toLowerCase().includes(q) ||
       item.grade.toLowerCase().includes(q) ||
-      item.stage.toLowerCase().includes(q);
+      item.stage.toLowerCase().includes(q) ||
+      matchesPlank;
+
     return matchesSortimen && matchesDate && matchesGlobal;
   });
 
   const handleExportPdf = () => {
-    const rows = filteredItems.map((item) => [
-      item.id_log,
-      item.id_plank,
-      item.sortimen,
-      `${item.tinggi}cm x ${item.lebar}cm x ${item.panjang}cm`,
-      item.volume.toFixed(3),
-      item.grade,
-      item.stage,
-      formatDateID(item.date),
-    ]);
+    const formatRange = (values: number[]) => {
+      const valid = values.filter(
+        (value) => Number.isFinite(value) && value > 0,
+      );
+
+      if (valid.length === 0) return '-';
+
+      const min = Math.min(...valid);
+      const max = Math.max(...valid);
+
+      return min === max ? `${min} cm` : `${min}–${max} cm`;
+    };
+
+    const rows = filteredItems.map((item) => {
+      const planks = item.planks ?? [];
+
+      return [
+        item.id_palet,
+        item.sortimen,
+        formatRange(planks.map((plank) => plank.tinggi)),
+        formatRange(planks.map((plank) => plank.panjang)),
+        formatRange(planks.map((plank) => plank.lebar)),
+        Number(item.volume ?? 0).toFixed(3),
+        item.grade,
+        item.stage,
+        String(item.jumlahPlank),
+        formatDateID(item.date),
+      ];
+    });
 
     exportToPdf({
       title: 'Laporan Data Dry Kiln',
@@ -138,13 +168,15 @@ export default function DryKilnPage() {
         {
           title: 'Data Dry Kiln',
           columns: [
-            'ID Log',
-            'ID Plank',
+            'ID Palet',
             'Sortimen',
-            'Dimensi (T x W x L)',
-            'Volume (mÂ³)',
+            'Ketebalan',
+            'Panjang',
+            'Lebar',
+            'Total Volume (m³)',
             'Grade',
             'Stage',
+            'Jumlah Plank',
             'Tanggal',
           ],
           rows,
