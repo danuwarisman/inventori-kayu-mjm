@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, Check, Plus, Trash2, Loader2, DollarSign } from 'lucide-react';
+import { X, Check, Plus, Trash2, Loader2 } from 'lucide-react';
 import { PurchaseOrder, PurchaseCreatePayload } from '@/types/purchase';
 import { SupplierItem } from '@/types/supplier';
 import FormError from '@/components/FormError';
@@ -28,6 +28,7 @@ interface PurchaseModalProps {
 }
 
 const DEFAULT_PRICE_PER_CUBIC = '0';
+const SORTIMEN_OPTIONS = ['A2', 'A3', 'A4', 'A5'] as const;
 
 const DEFAULT_ROW: PurchaseDetailRow = {
   asalSortimen: '',
@@ -138,7 +139,7 @@ export default function PurchaseModal({
     for (let i = 0; i < detailRows.length; i++) {
       const row = detailRows[i];
       if (!row.asalSortimen.trim()) {
-        setFormError(`Baris #${i + 1}: Asal Sortimen kayu wajib diisi.`);
+        setFormError(`Baris #${i + 1}: Sortimen wajib diisi.`);
         return;
       }
       const volume = parseFloat(row.volume);
@@ -297,20 +298,34 @@ export default function PurchaseModal({
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
                       <div className="sm:col-span-2 flex flex-col gap-1">
                         <label className="text-[11px] font-medium text-stone-600">
-                          Asal Sortimen / Jenis Kayu
+                          Sortimen
                         </label>
-                        <input
-                          type="text"
+                        <select
                           required
-                          maxLength={100}
-                          placeholder="cth. A2"
                           value={row.asalSortimen}
                           disabled={mode === 'edit' && kavlingInSawmill}
                           onChange={(e) =>
                             handleUpdateRow(index, 'asalSortimen', e.target.value)
                           }
                           className="h-8 px-2.5 bg-white border border-stone-300 rounded text-stone-900 text-xs focus:outline-none focus:border-green-700 disabled:bg-stone-100"
-                        />
+                        >
+                          <option value="" disabled>
+                            Pilih sortimen
+                          </option>
+                          {!SORTIMEN_OPTIONS.some(
+                            (sortimen) => sortimen === row.asalSortimen
+                          ) &&
+                            row.asalSortimen && (
+                              <option value={row.asalSortimen}>
+                                {row.asalSortimen}
+                              </option>
+                            )}
+                          {SORTIMEN_OPTIONS.map((sortimen) => (
+                            <option key={sortimen} value={sortimen}>
+                              {sortimen}
+                            </option>
+                          ))}
+                        </select>
                       </div>
 
                       <div className="flex flex-col gap-1">
@@ -337,10 +352,9 @@ export default function PurchaseModal({
 
           {/* Ringkasan Akumulasi */}
           <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-lg flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 text-emerald-900 font-medium">
-              <DollarSign className="w-4 h-4 text-emerald-700" />
-              <span>Total Estimasi Transaksi:</span>
-            </div>
+            <span className="text-emerald-900 font-medium">
+              Total Estimasi Transaksi:
+            </span>
             <div className="flex items-center gap-4">
               <span className="text-stone-600">
                 Total:{' '}

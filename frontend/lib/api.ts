@@ -653,20 +653,32 @@ export const sawmillApi = {
 /* ------------------------------------------------------------------ */
 
 function normalizeDryKilnItem(raw: any): DryKilnItem {
-  const planks = Array.isArray(raw.planks)
-    ? raw.planks.map((plank: any) => ({
-        idPlank: toNumber(plank.idPlank),
-        kodePlank: plank.kodePlank ?? `P-${plank.idPlank}`,
-        kodeLog: plank.kodeLog ?? '-',
-        idLog: plank.idLog == null ? null : toNumber(plank.idLog),
-        grade: plank.grade ?? raw.grade ?? 'Grade A',
-        panjang: toNumber(plank.panjang),
-        lebar: toNumber(plank.lebar),
-        tinggi: toNumber(plank.tinggi),
-        volume: toNumber(plank.volume),
-        stage: plank.stage ?? raw.stage ?? '',
-      }))
-    : [];
+  const sourcePlanks = Array.isArray(raw.planks) && raw.planks.length > 0
+    ? raw.planks
+    : Array.isArray(raw.detailPlank) && raw.detailPlank.length > 0
+      ? raw.detailPlank
+      : Array.isArray(raw.detailPalet)
+        ? raw.detailPalet
+            .filter((detail: any) => detail?.plank)
+            .map((detail: any) => detail.plank)
+        : [];
+  const planks = sourcePlanks.map((plank: any) => ({
+    idPlank: toNumber(plank.idPlank),
+    kodePlank: plank.kodePlank ?? `P-${plank.idPlank}`,
+    kodeLog: plank.kodeLog ?? plank.stokLog?.kodeLog ?? '-',
+    idLog:
+      plank.idLog == null
+        ? plank.idLogAsal == null
+          ? null
+          : toNumber(plank.idLogAsal)
+        : toNumber(plank.idLog),
+    grade: plank.grade ?? plank.gradePapan ?? raw.grade ?? 'Grade A',
+    panjang: toNumber(plank.panjang),
+    lebar: toNumber(plank.lebar),
+    tinggi: toNumber(plank.tinggi ?? plank.ketebalan),
+    volume: toNumber(plank.volume ?? plank.volumePlank),
+    stage: plank.stage ?? raw.stage ?? '',
+  }));
 
   const idPalet = toNumber(raw.idPalet);
 

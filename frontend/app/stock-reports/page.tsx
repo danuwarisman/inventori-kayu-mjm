@@ -2,9 +2,11 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  Eye,
   FileDown,
   ChevronDown,
   Inbox,
+  X,
 } from 'lucide-react';
 import { formatDateID } from '@/lib/dates';
 import { exportToPdf } from '@/lib/export';
@@ -31,6 +33,13 @@ export default function StockReportsPage() {
 
   const [stocks, setStocks] = useState<StockReportItem[]>([]);
   const [stockPlanks, setStockPlanks] = useState<StockReportPlank[]>([]);
+  const [stockPlanksByPallet, setStockPlanksByPallet] = useState<
+    Map<string, StockReportPlank[]>
+  >(new Map());
+  const [selectedPallet, setSelectedPallet] = useState<{
+    id: string;
+    planks: StockReportPlank[];
+  } | null>(null);
   const [summary, setSummary] = useState<
     Awaited<ReturnType<typeof stockReportsApi.summary>> | null
   >(null);
@@ -87,6 +96,14 @@ export default function StockReportsPage() {
 
       setStocks(mapped);
       setStockPlanks(items.flatMap((palet) => palet.detailPlank));
+      setStockPlanksByPallet(
+        new Map(
+          items.map((palet) => [
+            `PAL-${palet.idPalet}`,
+            palet.detailPlank,
+          ])
+        )
+      );
 
       try {
         const summaryData = await stockReportsApi.summary();
@@ -417,18 +434,19 @@ export default function StockReportsPage() {
                 <th className="py-3 px-3 text-center">JUMLAH PAPAN</th>
                 <th className="py-3 px-3 text-center">VOLUME SIAP JUAL</th>
                 <th className="py-3 px-3 text-center">STATUS STOK</th>
+                <th className="py-3 px-3 text-center">DETAIL</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
               {isLoadingStocks ? (
                 <tr>
-                  <td colSpan={9} className="py-14 text-center text-stone-400">
+                  <td colSpan={10} className="py-14 text-center text-stone-400">
                     Memuat data stok...
                   </td>
                 </tr>
               ) : filteredStocks.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-14 text-center">
+                  <td colSpan={10} className="py-14 text-center">
                     <div className="flex flex-col items-center justify-center gap-2 text-stone-400">
                       <Inbox className="w-8 h-8 stroke-[1.5]" />
                       <p className="text-sm font-semibold text-stone-600">
@@ -461,6 +479,23 @@ export default function StockReportsPage() {
                         {item.status}
                       </span>
                     </td>
+                    <td className="py-3 px-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedPallet({
+                            id: item.id_palet ?? '-',
+                            planks:
+                              stockPlanksByPallet.get(item.id_palet ?? '') ?? [],
+                          })
+                        }
+                        className="p-1 text-green-700 hover:bg-green-100/70 rounded inline-flex cursor-pointer"
+                        title={`Lihat detail plank ${item.id_palet ?? ''}`}
+                        aria-label={`Lihat detail plank ${item.id_palet ?? ''}`}
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                    </td>
                   </tr>
                 ))
               )}
@@ -476,6 +511,87 @@ export default function StockReportsPage() {
           onPageChange={setPage}
         />
       </section>
+
+      {selectedPallet && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-xs">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="stock-pallet-detail-title"
+            className="relative w-full max-w-[900px] p-5 bg-orange-50 rounded-[10px] border border-stone-300 shadow-xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex justify-between items-center pb-2 border-b border-stone-300/60">
+              <h2
+                id="stock-pallet-detail-title"
+                className="text-stone-800 text-xl font-bold"
+              >
+                Detail Plank {selectedPallet.id}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setSelectedPallet(null)}
+                className="p-1 text-stone-500 hover:text-stone-900"
+                aria-label="Tutup detail plank"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="overflow-x-auto p-4 bg-white/80 rounded-[10px] border border-stone-300 text-xs">
+              <table className="w-full text-xs text-left">
+                <thead>
+                  <tr className="border-b border-green-700 text-green-700 font-bold uppercase tracking-wider whitespace-nowrap">
+                    <th className="py-2.5 px-2 text-center">ID PLANK</th>
+                    <th className="py-2.5 px-2 text-center">KETEBALAN</th>
+                    <th className="py-2.5 px-2 text-center">PANJANG</th>
+                    <th className="py-2.5 px-2 text-center">LEBAR</th>
+                    <th className="py-2.5 px-2 text-center">GRADE</th>
+                    <th className="py-2.5 px-2 text-center">VOLUME</th>
+                    <th className="py-2.5 px-2 text-center">STATUS KELAYAKAN</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {selectedPallet.planks.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-8 text-center text-stone-500">
+                        Detail plank tidak tersedia untuk palet ini.
+                      </td>
+                    </tr>
+                  ) : (
+                    selectedPallet.planks.map((plank) => (
+                      <tr key={plank.idPlank} className="text-green-700">
+                        <td className="py-2 px-2 text-center font-mono">
+                          {plank.kodePlank}
+                        </td>
+                        <td className="py-2 px-2 text-center whitespace-nowrap">
+                          {plank.ketebalan} cm
+                        </td>
+                        <td className="py-2 px-2 text-center whitespace-nowrap">
+                          {plank.panjang} cm
+                        </td>
+                        <td className="py-2 px-2 text-center whitespace-nowrap">
+                          {plank.lebar} cm
+                        </td>
+                        <td className="py-2 px-2 text-center">{plank.grade}</td>
+                        <td className="py-2 px-2 text-center whitespace-nowrap">
+                          {Number(plank.volume).toFixed(3)} m³
+                        </td>
+                        <td className="py-2 px-2 text-center whitespace-nowrap">
+                          {plank.statusKelayakan
+                            ? plank.statusKelayakan.replace(/_/g, ' ')
+                            : plank.siapJual
+                              ? 'SIAP JUAL'
+                              : 'BELUM SIAP JUAL'}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
