@@ -80,7 +80,6 @@ export default function PlankTable({
                 return <tr key={pallet.key} className="text-green-700 hover:bg-stone-50 transition-colors">
                   <td className="py-3 px-3 text-center font-mono font-medium whitespace-nowrap">PAL-{pallet.key}</td>
                   <td className="py-3 px-3 text-center whitespace-nowrap">{pallet.thickness}</td>
-		  <td className="py-3 px-3 text-center whitespace-nowrap">{formatDateID(first.date)}</td>
                   <td className="py-3 px-3 text-center whitespace-nowrap">{pallet.length}</td>
                   <td className="py-3 px-3 text-center whitespace-nowrap">{pallet.width}</td>
                   <td className="py-3 px-3 text-center font-medium whitespace-nowrap">{pallet.totalVolume.toFixed(3)} m³</td>
