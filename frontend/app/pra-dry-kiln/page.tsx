@@ -49,10 +49,11 @@ export default function PraDryKilnPage() {
         // Flatten planks from all batches for display
         const flattenedItems: PraDryKilnItem[] = data.flatMap((batch) =>
           batch.planks.map((plank) => ({
+            idPalet: batch.idPalet,
             idOven: batch.idPalet,
-            id_plank: plank.kodePlank || `P-${plank.idPlank}`,
+            id_plank: plank.kodePlank || `P-${plank.idPlank}`, 
             id_log: plank.kodeLog || `L-${batch.idPalet}`,
-            sortimen: plank.kodeLog ? plank.kodeLog.split('.')[0] : 'A4',
+            sortimen: plank.sortimen || batch.sortimen || '-',
             panjang: Number(plank.panjang || 0),
             lebar: Number(plank.lebar || 0),
             tinggi: Number(plank.tinggi || 0),

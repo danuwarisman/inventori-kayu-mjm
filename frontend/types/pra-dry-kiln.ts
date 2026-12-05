@@ -88,3 +88,8 @@ export interface PraDryKilnBatch {
   planks: PraDryKilnPlank[];
   detailPalet?: PraDryKilnDetail[];
 }
+
+export interface PraDryKilnItem {
+  idPalet?: number;
+  idOven?: number;
+}
