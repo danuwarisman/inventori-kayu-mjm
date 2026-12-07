@@ -27,7 +27,7 @@ export type AggregateHasilDryKiln = {
 }
 
 export type HasilDryKilnAvgAggregateOutputType = {
-  idHasilOven: number | null
+  idHasilDryKiln: number | null
   idOven: number | null
   idPlank: number | null
   volumeAkhir: runtime.Decimal | null
@@ -35,7 +35,7 @@ export type HasilDryKilnAvgAggregateOutputType = {
 }
 
 export type HasilDryKilnSumAggregateOutputType = {
-  idHasilOven: number | null
+  idHasilDryKiln: number | null
   idOven: number | null
   idPlank: number | null
   volumeAkhir: runtime.Decimal | null
@@ -43,42 +43,42 @@ export type HasilDryKilnSumAggregateOutputType = {
 }
 
 export type HasilDryKilnMinAggregateOutputType = {
-  idHasilOven: number | null
+  idHasilDryKiln: number | null
   idOven: number | null
   idPlank: number | null
   gradeAkhir: string | null
   volumeAkhir: runtime.Decimal | null
   kadarAirAkhir: runtime.Decimal | null
   deletedAt: Date | null
-  statusKelayakan: $Enums.StatusKelayakanKayu | null
+  statusKelayakanKayu: $Enums.StatusKelayakanKayu | null
 }
 
 export type HasilDryKilnMaxAggregateOutputType = {
-  idHasilOven: number | null
+  idHasilDryKiln: number | null
   idOven: number | null
   idPlank: number | null
   gradeAkhir: string | null
   volumeAkhir: runtime.Decimal | null
   kadarAirAkhir: runtime.Decimal | null
   deletedAt: Date | null
-  statusKelayakan: $Enums.StatusKelayakanKayu | null
+  statusKelayakanKayu: $Enums.StatusKelayakanKayu | null
 }
 
 export type HasilDryKilnCountAggregateOutputType = {
-  idHasilOven: number
+  idHasilDryKiln: number
   idOven: number
   idPlank: number
   gradeAkhir: number
   volumeAkhir: number
   kadarAirAkhir: number
   deletedAt: number
-  statusKelayakan: number
+  statusKelayakanKayu: number
   _all: number
 }
 
 
 export type HasilDryKilnAvgAggregateInputType = {
-  idHasilOven?: true
+  idHasilDryKiln?: true
   idOven?: true
   idPlank?: true
   volumeAkhir?: true
@@ -86,7 +86,7 @@ export type HasilDryKilnAvgAggregateInputType = {
 }
 
 export type HasilDryKilnSumAggregateInputType = {
-  idHasilOven?: true
+  idHasilDryKiln?: true
   idOven?: true
   idPlank?: true
   volumeAkhir?: true
@@ -94,36 +94,36 @@ export type HasilDryKilnSumAggregateInputType = {
 }
 
 export type HasilDryKilnMinAggregateInputType = {
-  idHasilOven?: true
+  idHasilDryKiln?: true
   idOven?: true
   idPlank?: true
   gradeAkhir?: true
   volumeAkhir?: true
   kadarAirAkhir?: true
   deletedAt?: true
-  statusKelayakan?: true
+  statusKelayakanKayu?: true
 }
 
 export type HasilDryKilnMaxAggregateInputType = {
-  idHasilOven?: true
+  idHasilDryKiln?: true
   idOven?: true
   idPlank?: true
   gradeAkhir?: true
   volumeAkhir?: true
   kadarAirAkhir?: true
   deletedAt?: true
-  statusKelayakan?: true
+  statusKelayakanKayu?: true
 }
 
 export type HasilDryKilnCountAggregateInputType = {
-  idHasilOven?: true
+  idHasilDryKiln?: true
   idOven?: true
   idPlank?: true
   gradeAkhir?: true
   volumeAkhir?: true
   kadarAirAkhir?: true
   deletedAt?: true
-  statusKelayakan?: true
+  statusKelayakanKayu?: true
   _all?: true
 }
 
@@ -214,14 +214,14 @@ export type HasilDryKilnGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 export type HasilDryKilnGroupByOutputType = {
-  idHasilOven: number
+  idHasilDryKiln: number
   idOven: number
   idPlank: number
   gradeAkhir: string
   volumeAkhir: runtime.Decimal
   kadarAirAkhir: runtime.Decimal
   deletedAt: Date | null
-  statusKelayakan: $Enums.StatusKelayakanKayu
+  statusKelayakanKayu: $Enums.StatusKelayakanKayu
   _count: HasilDryKilnCountAggregateOutputType | null
   _avg: HasilDryKilnAvgAggregateOutputType | null
   _sum: HasilDryKilnSumAggregateOutputType | null
@@ -248,33 +248,33 @@ export type HasilDryKilnWhereInput = {
   AND?: Prisma.HasilDryKilnWhereInput | Prisma.HasilDryKilnWhereInput[]
   OR?: Prisma.HasilDryKilnWhereInput[]
   NOT?: Prisma.HasilDryKilnWhereInput | Prisma.HasilDryKilnWhereInput[]
-  idHasilOven?: Prisma.IntFilter<"HasilDryKiln"> | number
+  idHasilDryKiln?: Prisma.IntFilter<"HasilDryKiln"> | number
   idOven?: Prisma.IntFilter<"HasilDryKiln"> | number
   idPlank?: Prisma.IntFilter<"HasilDryKiln"> | number
   gradeAkhir?: Prisma.StringFilter<"HasilDryKiln"> | string
   volumeAkhir?: Prisma.DecimalFilter<"HasilDryKiln"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalFilter<"HasilDryKiln"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.DateTimeNullableFilter<"HasilDryKiln"> | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuFilter<"HasilDryKiln"> | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuFilter<"HasilDryKiln"> | $Enums.StatusKelayakanKayu
   dryKiln?: Prisma.XOR<Prisma.DryKilnScalarRelationFilter, Prisma.DryKilnWhereInput>
   plank?: Prisma.XOR<Prisma.PlankScalarRelationFilter, Prisma.PlankWhereInput>
 }
 
 export type HasilDryKilnOrderByWithRelationInput = {
-  idHasilOven?: Prisma.SortOrder
+  idHasilDryKiln?: Prisma.SortOrder
   idOven?: Prisma.SortOrder
   idPlank?: Prisma.SortOrder
   gradeAkhir?: Prisma.SortOrder
   volumeAkhir?: Prisma.SortOrder
   kadarAirAkhir?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  statusKelayakan?: Prisma.SortOrder
+  statusKelayakanKayu?: Prisma.SortOrder
   dryKiln?: Prisma.DryKilnOrderByWithRelationInput
   plank?: Prisma.PlankOrderByWithRelationInput
 }
 
 export type HasilDryKilnWhereUniqueInput = Prisma.AtLeast<{
-  idHasilOven?: number
+  idHasilDryKiln?: number
   AND?: Prisma.HasilDryKilnWhereInput | Prisma.HasilDryKilnWhereInput[]
   OR?: Prisma.HasilDryKilnWhereInput[]
   NOT?: Prisma.HasilDryKilnWhereInput | Prisma.HasilDryKilnWhereInput[]
@@ -284,20 +284,20 @@ export type HasilDryKilnWhereUniqueInput = Prisma.AtLeast<{
   volumeAkhir?: Prisma.DecimalFilter<"HasilDryKiln"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalFilter<"HasilDryKiln"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.DateTimeNullableFilter<"HasilDryKiln"> | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuFilter<"HasilDryKiln"> | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuFilter<"HasilDryKiln"> | $Enums.StatusKelayakanKayu
   dryKiln?: Prisma.XOR<Prisma.DryKilnScalarRelationFilter, Prisma.DryKilnWhereInput>
   plank?: Prisma.XOR<Prisma.PlankScalarRelationFilter, Prisma.PlankWhereInput>
-}, "idHasilOven">
+}, "idHasilDryKiln">
 
 export type HasilDryKilnOrderByWithAggregationInput = {
-  idHasilOven?: Prisma.SortOrder
+  idHasilDryKiln?: Prisma.SortOrder
   idOven?: Prisma.SortOrder
   idPlank?: Prisma.SortOrder
   gradeAkhir?: Prisma.SortOrder
   volumeAkhir?: Prisma.SortOrder
   kadarAirAkhir?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  statusKelayakan?: Prisma.SortOrder
+  statusKelayakanKayu?: Prisma.SortOrder
   _count?: Prisma.HasilDryKilnCountOrderByAggregateInput
   _avg?: Prisma.HasilDryKilnAvgOrderByAggregateInput
   _max?: Prisma.HasilDryKilnMaxOrderByAggregateInput
@@ -309,14 +309,14 @@ export type HasilDryKilnScalarWhereWithAggregatesInput = {
   AND?: Prisma.HasilDryKilnScalarWhereWithAggregatesInput | Prisma.HasilDryKilnScalarWhereWithAggregatesInput[]
   OR?: Prisma.HasilDryKilnScalarWhereWithAggregatesInput[]
   NOT?: Prisma.HasilDryKilnScalarWhereWithAggregatesInput | Prisma.HasilDryKilnScalarWhereWithAggregatesInput[]
-  idHasilOven?: Prisma.IntWithAggregatesFilter<"HasilDryKiln"> | number
+  idHasilDryKiln?: Prisma.IntWithAggregatesFilter<"HasilDryKiln"> | number
   idOven?: Prisma.IntWithAggregatesFilter<"HasilDryKiln"> | number
   idPlank?: Prisma.IntWithAggregatesFilter<"HasilDryKiln"> | number
   gradeAkhir?: Prisma.StringWithAggregatesFilter<"HasilDryKiln"> | string
   volumeAkhir?: Prisma.DecimalWithAggregatesFilter<"HasilDryKiln"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalWithAggregatesFilter<"HasilDryKiln"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"HasilDryKiln"> | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuWithAggregatesFilter<"HasilDryKiln"> | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuWithAggregatesFilter<"HasilDryKiln"> | $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnCreateInput = {
@@ -324,20 +324,20 @@ export type HasilDryKilnCreateInput = {
   volumeAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Date | string | null
-  statusKelayakan: $Enums.StatusKelayakanKayu
+  statusKelayakanKayu: $Enums.StatusKelayakanKayu
   dryKiln: Prisma.DryKilnCreateNestedOneWithoutHasilDryKilnInput
   plank: Prisma.PlankCreateNestedOneWithoutHasilDryKilnInput
 }
 
 export type HasilDryKilnUncheckedCreateInput = {
-  idHasilOven?: number
+  idHasilDryKiln?: number
   idOven: number
   idPlank: number
   gradeAkhir: string
   volumeAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Date | string | null
-  statusKelayakan: $Enums.StatusKelayakanKayu
+  statusKelayakanKayu: $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnUpdateInput = {
@@ -345,31 +345,31 @@ export type HasilDryKilnUpdateInput = {
   volumeAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
   dryKiln?: Prisma.DryKilnUpdateOneRequiredWithoutHasilDryKilnNestedInput
   plank?: Prisma.PlankUpdateOneRequiredWithoutHasilDryKilnNestedInput
 }
 
 export type HasilDryKilnUncheckedUpdateInput = {
-  idHasilOven?: Prisma.IntFieldUpdateOperationsInput | number
+  idHasilDryKiln?: Prisma.IntFieldUpdateOperationsInput | number
   idOven?: Prisma.IntFieldUpdateOperationsInput | number
   idPlank?: Prisma.IntFieldUpdateOperationsInput | number
   gradeAkhir?: Prisma.StringFieldUpdateOperationsInput | string
   volumeAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnCreateManyInput = {
-  idHasilOven?: number
+  idHasilDryKiln?: number
   idOven: number
   idPlank: number
   gradeAkhir: string
   volumeAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Date | string | null
-  statusKelayakan: $Enums.StatusKelayakanKayu
+  statusKelayakanKayu: $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnUpdateManyMutationInput = {
@@ -377,18 +377,18 @@ export type HasilDryKilnUpdateManyMutationInput = {
   volumeAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnUncheckedUpdateManyInput = {
-  idHasilOven?: Prisma.IntFieldUpdateOperationsInput | number
+  idHasilDryKiln?: Prisma.IntFieldUpdateOperationsInput | number
   idOven?: Prisma.IntFieldUpdateOperationsInput | number
   idPlank?: Prisma.IntFieldUpdateOperationsInput | number
   gradeAkhir?: Prisma.StringFieldUpdateOperationsInput | string
   volumeAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnListRelationFilter = {
@@ -402,18 +402,18 @@ export type HasilDryKilnOrderByRelationAggregateInput = {
 }
 
 export type HasilDryKilnCountOrderByAggregateInput = {
-  idHasilOven?: Prisma.SortOrder
+  idHasilDryKiln?: Prisma.SortOrder
   idOven?: Prisma.SortOrder
   idPlank?: Prisma.SortOrder
   gradeAkhir?: Prisma.SortOrder
   volumeAkhir?: Prisma.SortOrder
   kadarAirAkhir?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
-  statusKelayakan?: Prisma.SortOrder
+  statusKelayakanKayu?: Prisma.SortOrder
 }
 
 export type HasilDryKilnAvgOrderByAggregateInput = {
-  idHasilOven?: Prisma.SortOrder
+  idHasilDryKiln?: Prisma.SortOrder
   idOven?: Prisma.SortOrder
   idPlank?: Prisma.SortOrder
   volumeAkhir?: Prisma.SortOrder
@@ -421,29 +421,29 @@ export type HasilDryKilnAvgOrderByAggregateInput = {
 }
 
 export type HasilDryKilnMaxOrderByAggregateInput = {
-  idHasilOven?: Prisma.SortOrder
+  idHasilDryKiln?: Prisma.SortOrder
   idOven?: Prisma.SortOrder
   idPlank?: Prisma.SortOrder
   gradeAkhir?: Prisma.SortOrder
   volumeAkhir?: Prisma.SortOrder
   kadarAirAkhir?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
-  statusKelayakan?: Prisma.SortOrder
+  statusKelayakanKayu?: Prisma.SortOrder
 }
 
 export type HasilDryKilnMinOrderByAggregateInput = {
-  idHasilOven?: Prisma.SortOrder
+  idHasilDryKiln?: Prisma.SortOrder
   idOven?: Prisma.SortOrder
   idPlank?: Prisma.SortOrder
   gradeAkhir?: Prisma.SortOrder
   volumeAkhir?: Prisma.SortOrder
   kadarAirAkhir?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
-  statusKelayakan?: Prisma.SortOrder
+  statusKelayakanKayu?: Prisma.SortOrder
 }
 
 export type HasilDryKilnSumOrderByAggregateInput = {
-  idHasilOven?: Prisma.SortOrder
+  idHasilDryKiln?: Prisma.SortOrder
   idOven?: Prisma.SortOrder
   idPlank?: Prisma.SortOrder
   volumeAkhir?: Prisma.SortOrder
@@ -543,18 +543,18 @@ export type HasilDryKilnCreateWithoutPlankInput = {
   volumeAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Date | string | null
-  statusKelayakan: $Enums.StatusKelayakanKayu
+  statusKelayakanKayu: $Enums.StatusKelayakanKayu
   dryKiln: Prisma.DryKilnCreateNestedOneWithoutHasilDryKilnInput
 }
 
 export type HasilDryKilnUncheckedCreateWithoutPlankInput = {
-  idHasilOven?: number
+  idHasilDryKiln?: number
   idOven: number
   gradeAkhir: string
   volumeAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Date | string | null
-  statusKelayakan: $Enums.StatusKelayakanKayu
+  statusKelayakanKayu: $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnCreateOrConnectWithoutPlankInput = {
@@ -587,14 +587,14 @@ export type HasilDryKilnScalarWhereInput = {
   AND?: Prisma.HasilDryKilnScalarWhereInput | Prisma.HasilDryKilnScalarWhereInput[]
   OR?: Prisma.HasilDryKilnScalarWhereInput[]
   NOT?: Prisma.HasilDryKilnScalarWhereInput | Prisma.HasilDryKilnScalarWhereInput[]
-  idHasilOven?: Prisma.IntFilter<"HasilDryKiln"> | number
+  idHasilDryKiln?: Prisma.IntFilter<"HasilDryKiln"> | number
   idOven?: Prisma.IntFilter<"HasilDryKiln"> | number
   idPlank?: Prisma.IntFilter<"HasilDryKiln"> | number
   gradeAkhir?: Prisma.StringFilter<"HasilDryKiln"> | string
   volumeAkhir?: Prisma.DecimalFilter<"HasilDryKiln"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalFilter<"HasilDryKiln"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.DateTimeNullableFilter<"HasilDryKiln"> | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuFilter<"HasilDryKiln"> | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuFilter<"HasilDryKiln"> | $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnCreateWithoutDryKilnInput = {
@@ -602,18 +602,18 @@ export type HasilDryKilnCreateWithoutDryKilnInput = {
   volumeAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Date | string | null
-  statusKelayakan: $Enums.StatusKelayakanKayu
+  statusKelayakanKayu: $Enums.StatusKelayakanKayu
   plank: Prisma.PlankCreateNestedOneWithoutHasilDryKilnInput
 }
 
 export type HasilDryKilnUncheckedCreateWithoutDryKilnInput = {
-  idHasilOven?: number
+  idHasilDryKiln?: number
   idPlank: number
   gradeAkhir: string
   volumeAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Date | string | null
-  statusKelayakan: $Enums.StatusKelayakanKayu
+  statusKelayakanKayu: $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnCreateOrConnectWithoutDryKilnInput = {
@@ -643,13 +643,13 @@ export type HasilDryKilnUpdateManyWithWhereWithoutDryKilnInput = {
 }
 
 export type HasilDryKilnCreateManyPlankInput = {
-  idHasilOven?: number
+  idHasilDryKiln?: number
   idOven: number
   gradeAkhir: string
   volumeAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Date | string | null
-  statusKelayakan: $Enums.StatusKelayakanKayu
+  statusKelayakanKayu: $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnUpdateWithoutPlankInput = {
@@ -657,38 +657,38 @@ export type HasilDryKilnUpdateWithoutPlankInput = {
   volumeAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
   dryKiln?: Prisma.DryKilnUpdateOneRequiredWithoutHasilDryKilnNestedInput
 }
 
 export type HasilDryKilnUncheckedUpdateWithoutPlankInput = {
-  idHasilOven?: Prisma.IntFieldUpdateOperationsInput | number
+  idHasilDryKiln?: Prisma.IntFieldUpdateOperationsInput | number
   idOven?: Prisma.IntFieldUpdateOperationsInput | number
   gradeAkhir?: Prisma.StringFieldUpdateOperationsInput | string
   volumeAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnUncheckedUpdateManyWithoutPlankInput = {
-  idHasilOven?: Prisma.IntFieldUpdateOperationsInput | number
+  idHasilDryKiln?: Prisma.IntFieldUpdateOperationsInput | number
   idOven?: Prisma.IntFieldUpdateOperationsInput | number
   gradeAkhir?: Prisma.StringFieldUpdateOperationsInput | string
   volumeAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnCreateManyDryKilnInput = {
-  idHasilOven?: number
+  idHasilDryKiln?: number
   idPlank: number
   gradeAkhir: string
   volumeAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir: runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Date | string | null
-  statusKelayakan: $Enums.StatusKelayakanKayu
+  statusKelayakanKayu: $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnUpdateWithoutDryKilnInput = {
@@ -696,83 +696,83 @@ export type HasilDryKilnUpdateWithoutDryKilnInput = {
   volumeAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
   plank?: Prisma.PlankUpdateOneRequiredWithoutHasilDryKilnNestedInput
 }
 
 export type HasilDryKilnUncheckedUpdateWithoutDryKilnInput = {
-  idHasilOven?: Prisma.IntFieldUpdateOperationsInput | number
+  idHasilDryKiln?: Prisma.IntFieldUpdateOperationsInput | number
   idPlank?: Prisma.IntFieldUpdateOperationsInput | number
   gradeAkhir?: Prisma.StringFieldUpdateOperationsInput | string
   volumeAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
 }
 
 export type HasilDryKilnUncheckedUpdateManyWithoutDryKilnInput = {
-  idHasilOven?: Prisma.IntFieldUpdateOperationsInput | number
+  idHasilDryKiln?: Prisma.IntFieldUpdateOperationsInput | number
   idPlank?: Prisma.IntFieldUpdateOperationsInput | number
   gradeAkhir?: Prisma.StringFieldUpdateOperationsInput | string
   volumeAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   kadarAirAkhir?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  statusKelayakan?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
+  statusKelayakanKayu?: Prisma.EnumStatusKelayakanKayuFieldUpdateOperationsInput | $Enums.StatusKelayakanKayu
 }
 
 
 
 export type HasilDryKilnSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  idHasilOven?: boolean
+  idHasilDryKiln?: boolean
   idOven?: boolean
   idPlank?: boolean
   gradeAkhir?: boolean
   volumeAkhir?: boolean
   kadarAirAkhir?: boolean
   deletedAt?: boolean
-  statusKelayakan?: boolean
+  statusKelayakanKayu?: boolean
   dryKiln?: boolean | Prisma.DryKilnDefaultArgs<ExtArgs>
   plank?: boolean | Prisma.PlankDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["hasilDryKiln"]>
 
 export type HasilDryKilnSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  idHasilOven?: boolean
+  idHasilDryKiln?: boolean
   idOven?: boolean
   idPlank?: boolean
   gradeAkhir?: boolean
   volumeAkhir?: boolean
   kadarAirAkhir?: boolean
   deletedAt?: boolean
-  statusKelayakan?: boolean
+  statusKelayakanKayu?: boolean
   dryKiln?: boolean | Prisma.DryKilnDefaultArgs<ExtArgs>
   plank?: boolean | Prisma.PlankDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["hasilDryKiln"]>
 
 export type HasilDryKilnSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  idHasilOven?: boolean
+  idHasilDryKiln?: boolean
   idOven?: boolean
   idPlank?: boolean
   gradeAkhir?: boolean
   volumeAkhir?: boolean
   kadarAirAkhir?: boolean
   deletedAt?: boolean
-  statusKelayakan?: boolean
+  statusKelayakanKayu?: boolean
   dryKiln?: boolean | Prisma.DryKilnDefaultArgs<ExtArgs>
   plank?: boolean | Prisma.PlankDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["hasilDryKiln"]>
 
 export type HasilDryKilnSelectScalar = {
-  idHasilOven?: boolean
+  idHasilDryKiln?: boolean
   idOven?: boolean
   idPlank?: boolean
   gradeAkhir?: boolean
   volumeAkhir?: boolean
   kadarAirAkhir?: boolean
   deletedAt?: boolean
-  statusKelayakan?: boolean
+  statusKelayakanKayu?: boolean
 }
 
-export type HasilDryKilnOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"idHasilOven" | "idOven" | "idPlank" | "gradeAkhir" | "volumeAkhir" | "kadarAirAkhir" | "deletedAt" | "statusKelayakan", ExtArgs["result"]["hasilDryKiln"]>
+export type HasilDryKilnOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"idHasilDryKiln" | "idOven" | "idPlank" | "gradeAkhir" | "volumeAkhir" | "kadarAirAkhir" | "deletedAt" | "statusKelayakanKayu", ExtArgs["result"]["hasilDryKiln"]>
 export type HasilDryKilnInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   dryKiln?: boolean | Prisma.DryKilnDefaultArgs<ExtArgs>
   plank?: boolean | Prisma.PlankDefaultArgs<ExtArgs>
@@ -793,14 +793,14 @@ export type $HasilDryKilnPayload<ExtArgs extends runtime.Types.Extensions.Intern
     plank: Prisma.$PlankPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    idHasilOven: number
+    idHasilDryKiln: number
     idOven: number
     idPlank: number
     gradeAkhir: string
     volumeAkhir: runtime.Decimal
     kadarAirAkhir: runtime.Decimal
     deletedAt: Date | null
-    statusKelayakan: $Enums.StatusKelayakanKayu
+    statusKelayakanKayu: $Enums.StatusKelayakanKayu
   }, ExtArgs["result"]["hasilDryKiln"]>
   composites: {}
 }
@@ -884,8 +884,8 @@ export interface HasilDryKilnDelegate<ExtArgs extends runtime.Types.Extensions.I
    * // Get first 10 HasilDryKilns
    * const hasilDryKilns = await prisma.hasilDryKiln.findMany({ take: 10 })
    * 
-   * // Only select the `idHasilOven`
-   * const hasilDryKilnWithIdHasilOvenOnly = await prisma.hasilDryKiln.findMany({ select: { idHasilOven: true } })
+   * // Only select the `idHasilDryKiln`
+   * const hasilDryKilnWithIdHasilDryKilnOnly = await prisma.hasilDryKiln.findMany({ select: { idHasilDryKiln: true } })
    * 
    */
   findMany<T extends HasilDryKilnFindManyArgs>(args?: Prisma.SelectSubset<T, HasilDryKilnFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HasilDryKilnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -929,9 +929,9 @@ export interface HasilDryKilnDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Create many HasilDryKilns and only return the `idHasilOven`
-   * const hasilDryKilnWithIdHasilOvenOnly = await prisma.hasilDryKiln.createManyAndReturn({
-   *   select: { idHasilOven: true },
+   * // Create many HasilDryKilns and only return the `idHasilDryKiln`
+   * const hasilDryKilnWithIdHasilDryKilnOnly = await prisma.hasilDryKiln.createManyAndReturn({
+   *   select: { idHasilDryKiln: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1020,9 +1020,9 @@ export interface HasilDryKilnDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Update zero or more HasilDryKilns and only return the `idHasilOven`
-   * const hasilDryKilnWithIdHasilOvenOnly = await prisma.hasilDryKiln.updateManyAndReturn({
-   *   select: { idHasilOven: true },
+   * // Update zero or more HasilDryKilns and only return the `idHasilDryKiln`
+   * const hasilDryKilnWithIdHasilDryKilnOnly = await prisma.hasilDryKiln.updateManyAndReturn({
+   *   select: { idHasilDryKiln: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1226,14 +1226,14 @@ export interface Prisma__HasilDryKilnClient<T, Null = never, ExtArgs extends run
  * Fields of the HasilDryKiln model
  */
 export interface HasilDryKilnFieldRefs {
-  readonly idHasilOven: Prisma.FieldRef<"HasilDryKiln", 'Int'>
+  readonly idHasilDryKiln: Prisma.FieldRef<"HasilDryKiln", 'Int'>
   readonly idOven: Prisma.FieldRef<"HasilDryKiln", 'Int'>
   readonly idPlank: Prisma.FieldRef<"HasilDryKiln", 'Int'>
   readonly gradeAkhir: Prisma.FieldRef<"HasilDryKiln", 'String'>
   readonly volumeAkhir: Prisma.FieldRef<"HasilDryKiln", 'Decimal'>
   readonly kadarAirAkhir: Prisma.FieldRef<"HasilDryKiln", 'Decimal'>
   readonly deletedAt: Prisma.FieldRef<"HasilDryKiln", 'DateTime'>
-  readonly statusKelayakan: Prisma.FieldRef<"HasilDryKiln", 'StatusKelayakanKayu'>
+  readonly statusKelayakanKayu: Prisma.FieldRef<"HasilDryKiln", 'StatusKelayakanKayu'>
 }
     
 

@@ -256,7 +256,7 @@ async function main() {
                   kodeLog: { startsWith: prefix },
                 })),
                 ...(paletIds.length > 0 ? [{ idPalet: { in: paletIds } }] : []),
-              ],
+              ] as any,
             },
           });
 

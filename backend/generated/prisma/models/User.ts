@@ -245,7 +245,6 @@ export type UserWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   role?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>
-  approvals?: Prisma.ApprovalListRelationFilter
   transaksiPembelian?: Prisma.TransaksiPembelianListRelationFilter
   prosesSawmill?: Prisma.ProsesSawmillListRelationFilter
   transaksiPenjualan?: Prisma.TransaksiPenjualanListRelationFilter
@@ -263,7 +262,6 @@ export type UserOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.RoleOrderByWithRelationInput
-  approvals?: Prisma.ApprovalOrderByRelationAggregateInput
   transaksiPembelian?: Prisma.TransaksiPembelianOrderByRelationAggregateInput
   prosesSawmill?: Prisma.ProsesSawmillOrderByRelationAggregateInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanOrderByRelationAggregateInput
@@ -284,7 +282,6 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   role?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>
-  approvals?: Prisma.ApprovalListRelationFilter
   transaksiPembelian?: Prisma.TransaksiPembelianListRelationFilter
   prosesSawmill?: Prisma.ProsesSawmillListRelationFilter
   transaksiPenjualan?: Prisma.TransaksiPenjualanListRelationFilter
@@ -330,7 +327,6 @@ export type UserCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
-  approvals?: Prisma.ApprovalCreateNestedManyWithoutManagerInput
   transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedManyWithoutUserInput
   prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
@@ -347,7 +343,6 @@ export type UserUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
-  approvals?: Prisma.ApprovalUncheckedCreateNestedManyWithoutManagerInput
   transaksiPembelian?: Prisma.TransaksiPembelianUncheckedCreateNestedManyWithoutUserInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
@@ -363,7 +358,6 @@ export type UserUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
-  approvals?: Prisma.ApprovalUpdateManyWithoutManagerNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUpdateManyWithoutUserNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
@@ -380,7 +374,6 @@ export type UserUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvals?: Prisma.ApprovalUncheckedUpdateManyWithoutManagerNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUncheckedUpdateManyWithoutUserNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
@@ -572,20 +565,6 @@ export type UserUpdateOneRequiredWithoutTransaksiPembelianNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTransaksiPembelianInput, Prisma.UserUpdateWithoutTransaksiPembelianInput>, Prisma.UserUncheckedUpdateWithoutTransaksiPembelianInput>
 }
 
-export type UserCreateNestedOneWithoutApprovalsInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutApprovalsInput, Prisma.UserUncheckedCreateWithoutApprovalsInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApprovalsInput
-  connect?: Prisma.UserWhereUniqueInput
-}
-
-export type UserUpdateOneRequiredWithoutApprovalsNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutApprovalsInput, Prisma.UserUncheckedCreateWithoutApprovalsInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApprovalsInput
-  upsert?: Prisma.UserUpsertWithoutApprovalsInput
-  connect?: Prisma.UserWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutApprovalsInput, Prisma.UserUpdateWithoutApprovalsInput>, Prisma.UserUncheckedUpdateWithoutApprovalsInput>
-}
-
 export type UserCreateNestedOneWithoutProsesSawmillInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutProsesSawmillInput, Prisma.UserUncheckedCreateWithoutProsesSawmillInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutProsesSawmillInput
@@ -623,7 +602,6 @@ export type UserCreateWithoutRoleInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
-  approvals?: Prisma.ApprovalCreateNestedManyWithoutManagerInput
   transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedManyWithoutUserInput
   prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
@@ -639,7 +617,6 @@ export type UserUncheckedCreateWithoutRoleInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
-  approvals?: Prisma.ApprovalUncheckedCreateNestedManyWithoutManagerInput
   transaksiPembelian?: Prisma.TransaksiPembelianUncheckedCreateNestedManyWithoutUserInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
@@ -695,7 +672,6 @@ export type UserCreateWithoutPengajuanSupplierDibuatInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
-  approvals?: Prisma.ApprovalCreateNestedManyWithoutManagerInput
   transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedManyWithoutUserInput
   prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
@@ -711,7 +687,6 @@ export type UserUncheckedCreateWithoutPengajuanSupplierDibuatInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
-  approvals?: Prisma.ApprovalUncheckedCreateNestedManyWithoutManagerInput
   transaksiPembelian?: Prisma.TransaksiPembelianUncheckedCreateNestedManyWithoutUserInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
@@ -731,7 +706,6 @@ export type UserCreateWithoutPengajuanSupplierDiperiksaInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
-  approvals?: Prisma.ApprovalCreateNestedManyWithoutManagerInput
   transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedManyWithoutUserInput
   prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
@@ -747,7 +721,6 @@ export type UserUncheckedCreateWithoutPengajuanSupplierDiperiksaInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
-  approvals?: Prisma.ApprovalUncheckedCreateNestedManyWithoutManagerInput
   transaksiPembelian?: Prisma.TransaksiPembelianUncheckedCreateNestedManyWithoutUserInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
@@ -778,7 +751,6 @@ export type UserUpdateWithoutPengajuanSupplierDibuatInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
-  approvals?: Prisma.ApprovalUpdateManyWithoutManagerNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUpdateManyWithoutUserNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
@@ -794,7 +766,6 @@ export type UserUncheckedUpdateWithoutPengajuanSupplierDibuatInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvals?: Prisma.ApprovalUncheckedUpdateManyWithoutManagerNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUncheckedUpdateManyWithoutUserNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
@@ -820,7 +791,6 @@ export type UserUpdateWithoutPengajuanSupplierDiperiksaInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
-  approvals?: Prisma.ApprovalUpdateManyWithoutManagerNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUpdateManyWithoutUserNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
@@ -836,7 +806,6 @@ export type UserUncheckedUpdateWithoutPengajuanSupplierDiperiksaInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvals?: Prisma.ApprovalUncheckedUpdateManyWithoutManagerNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUncheckedUpdateManyWithoutUserNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
@@ -851,7 +820,6 @@ export type UserCreateWithoutTransaksiPembelianInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
-  approvals?: Prisma.ApprovalCreateNestedManyWithoutManagerInput
   prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPengajuInput
@@ -867,7 +835,6 @@ export type UserUncheckedCreateWithoutTransaksiPembelianInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
-  approvals?: Prisma.ApprovalUncheckedCreateNestedManyWithoutManagerInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPengajuInput
@@ -898,7 +865,6 @@ export type UserUpdateWithoutTransaksiPembelianInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
-  approvals?: Prisma.ApprovalUpdateManyWithoutManagerNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPengajuNestedInput
@@ -914,85 +880,6 @@ export type UserUncheckedUpdateWithoutTransaksiPembelianInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvals?: Prisma.ApprovalUncheckedUpdateManyWithoutManagerNestedInput
-  prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutUserNestedInput
-  transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
-  pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPengajuNestedInput
-  pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPemeriksaNestedInput
-}
-
-export type UserCreateWithoutApprovalsInput = {
-  username: string
-  password: string
-  nama: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  deletedAt?: Date | string | null
-  role: Prisma.RoleCreateNestedOneWithoutUsersInput
-  transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedManyWithoutUserInput
-  prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutUserInput
-  transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
-  pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPengajuInput
-  pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPemeriksaInput
-}
-
-export type UserUncheckedCreateWithoutApprovalsInput = {
-  id?: number
-  username: string
-  password: string
-  nama: string
-  roleId: number
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  deletedAt?: Date | string | null
-  transaksiPembelian?: Prisma.TransaksiPembelianUncheckedCreateNestedManyWithoutUserInput
-  prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutUserInput
-  transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
-  pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPengajuInput
-  pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPemeriksaInput
-}
-
-export type UserCreateOrConnectWithoutApprovalsInput = {
-  where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutApprovalsInput, Prisma.UserUncheckedCreateWithoutApprovalsInput>
-}
-
-export type UserUpsertWithoutApprovalsInput = {
-  update: Prisma.XOR<Prisma.UserUpdateWithoutApprovalsInput, Prisma.UserUncheckedUpdateWithoutApprovalsInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutApprovalsInput, Prisma.UserUncheckedCreateWithoutApprovalsInput>
-  where?: Prisma.UserWhereInput
-}
-
-export type UserUpdateToOneWithWhereWithoutApprovalsInput = {
-  where?: Prisma.UserWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutApprovalsInput, Prisma.UserUncheckedUpdateWithoutApprovalsInput>
-}
-
-export type UserUpdateWithoutApprovalsInput = {
-  username?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
-  nama?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
-  transaksiPembelian?: Prisma.TransaksiPembelianUpdateManyWithoutUserNestedInput
-  prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutUserNestedInput
-  transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
-  pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPengajuNestedInput
-  pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPemeriksaNestedInput
-}
-
-export type UserUncheckedUpdateWithoutApprovalsInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  username?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
-  nama?: Prisma.StringFieldUpdateOperationsInput | string
-  roleId?: Prisma.IntFieldUpdateOperationsInput | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  transaksiPembelian?: Prisma.TransaksiPembelianUncheckedUpdateManyWithoutUserNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPengajuNestedInput
@@ -1007,7 +894,6 @@ export type UserCreateWithoutProsesSawmillInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
-  approvals?: Prisma.ApprovalCreateNestedManyWithoutManagerInput
   transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPengajuInput
@@ -1023,7 +909,6 @@ export type UserUncheckedCreateWithoutProsesSawmillInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
-  approvals?: Prisma.ApprovalUncheckedCreateNestedManyWithoutManagerInput
   transaksiPembelian?: Prisma.TransaksiPembelianUncheckedCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPengajuInput
@@ -1054,7 +939,6 @@ export type UserUpdateWithoutProsesSawmillInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
-  approvals?: Prisma.ApprovalUpdateManyWithoutManagerNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPengajuNestedInput
@@ -1070,7 +954,6 @@ export type UserUncheckedUpdateWithoutProsesSawmillInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvals?: Prisma.ApprovalUncheckedUpdateManyWithoutManagerNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUncheckedUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPengajuNestedInput
@@ -1085,7 +968,6 @@ export type UserCreateWithoutTransaksiPenjualanInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
-  approvals?: Prisma.ApprovalCreateNestedManyWithoutManagerInput
   transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedManyWithoutUserInput
   prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPengajuInput
@@ -1101,7 +983,6 @@ export type UserUncheckedCreateWithoutTransaksiPenjualanInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
-  approvals?: Prisma.ApprovalUncheckedCreateNestedManyWithoutManagerInput
   transaksiPembelian?: Prisma.TransaksiPembelianUncheckedCreateNestedManyWithoutUserInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPengajuInput
@@ -1132,7 +1013,6 @@ export type UserUpdateWithoutTransaksiPenjualanInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
-  approvals?: Prisma.ApprovalUpdateManyWithoutManagerNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUpdateManyWithoutUserNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPengajuNestedInput
@@ -1148,7 +1028,6 @@ export type UserUncheckedUpdateWithoutTransaksiPenjualanInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvals?: Prisma.ApprovalUncheckedUpdateManyWithoutManagerNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUncheckedUpdateManyWithoutUserNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPengajuNestedInput
@@ -1172,7 +1051,6 @@ export type UserUpdateWithoutRoleInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvals?: Prisma.ApprovalUpdateManyWithoutManagerNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUpdateManyWithoutUserNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
@@ -1188,7 +1066,6 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  approvals?: Prisma.ApprovalUncheckedUpdateManyWithoutManagerNestedInput
   transaksiPembelian?: Prisma.TransaksiPembelianUncheckedUpdateManyWithoutUserNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
@@ -1212,7 +1089,6 @@ export type UserUncheckedUpdateManyWithoutRoleInput = {
  */
 
 export type UserCountOutputType = {
-  approvals: number
   transaksiPembelian: number
   prosesSawmill: number
   transaksiPenjualan: number
@@ -1221,7 +1097,6 @@ export type UserCountOutputType = {
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  approvals?: boolean | UserCountOutputTypeCountApprovalsArgs
   transaksiPembelian?: boolean | UserCountOutputTypeCountTransaksiPembelianArgs
   prosesSawmill?: boolean | UserCountOutputTypeCountProsesSawmillArgs
   transaksiPenjualan?: boolean | UserCountOutputTypeCountTransaksiPenjualanArgs
@@ -1237,13 +1112,6 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the UserCountOutputType
    */
   select?: Prisma.UserCountOutputTypeSelect<ExtArgs> | null
-}
-
-/**
- * UserCountOutputType without action
- */
-export type UserCountOutputTypeCountApprovalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ApprovalWhereInput
 }
 
 /**
@@ -1292,7 +1160,6 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   deletedAt?: boolean
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
-  approvals?: boolean | Prisma.User$approvalsArgs<ExtArgs>
   transaksiPembelian?: boolean | Prisma.User$transaksiPembelianArgs<ExtArgs>
   prosesSawmill?: boolean | Prisma.User$prosesSawmillArgs<ExtArgs>
   transaksiPenjualan?: boolean | Prisma.User$transaksiPenjualanArgs<ExtArgs>
@@ -1339,7 +1206,6 @@ export type UserSelectScalar = {
 export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "password" | "nama" | "roleId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
-  approvals?: boolean | Prisma.User$approvalsArgs<ExtArgs>
   transaksiPembelian?: boolean | Prisma.User$transaksiPembelianArgs<ExtArgs>
   prosesSawmill?: boolean | Prisma.User$prosesSawmillArgs<ExtArgs>
   transaksiPenjualan?: boolean | Prisma.User$transaksiPenjualanArgs<ExtArgs>
@@ -1358,7 +1224,6 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "User"
   objects: {
     role: Prisma.$RolePayload<ExtArgs>
-    approvals: Prisma.$ApprovalPayload<ExtArgs>[]
     transaksiPembelian: Prisma.$TransaksiPembelianPayload<ExtArgs>[]
     prosesSawmill: Prisma.$ProsesSawmillPayload<ExtArgs>[]
     transaksiPenjualan: Prisma.$TransaksiPenjualanPayload<ExtArgs>[]
@@ -1769,7 +1634,6 @@ readonly fields: UserFieldRefs;
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   role<T extends Prisma.RoleDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoleDefaultArgs<ExtArgs>>): Prisma.Prisma__RoleClient<runtime.Types.Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  approvals<T extends Prisma.User$approvalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transaksiPembelian<T extends Prisma.User$transaksiPembelianArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$transaksiPembelianArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransaksiPembelianPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   prosesSawmill<T extends Prisma.User$prosesSawmillArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$prosesSawmillArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProsesSawmillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transaksiPenjualan<T extends Prisma.User$transaksiPenjualanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$transaksiPenjualanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransaksiPenjualanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2210,30 +2074,6 @@ export type UserDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Users to delete.
    */
   limit?: number
-}
-
-/**
- * User.approvals
- */
-export type User$approvalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Approval
-   */
-  select?: Prisma.ApprovalSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Approval
-   */
-  omit?: Prisma.ApprovalOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ApprovalInclude<ExtArgs> | null
-  where?: Prisma.ApprovalWhereInput
-  orderBy?: Prisma.ApprovalOrderByWithRelationInput | Prisma.ApprovalOrderByWithRelationInput[]
-  cursor?: Prisma.ApprovalWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ApprovalScalarFieldEnum | Prisma.ApprovalScalarFieldEnum[]
 }
 
 /**

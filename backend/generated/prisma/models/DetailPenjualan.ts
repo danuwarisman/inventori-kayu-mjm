@@ -27,7 +27,7 @@ export type AggregateDetailPenjualan = {
 }
 
 export type DetailPenjualanAvgAggregateOutputType = {
-  idDetail: number | null
+  idDetailPenjualan: number | null
   idPenjualan: number | null
   idLog: number | null
   idPlank: number | null
@@ -36,7 +36,7 @@ export type DetailPenjualanAvgAggregateOutputType = {
 }
 
 export type DetailPenjualanSumAggregateOutputType = {
-  idDetail: number | null
+  idDetailPenjualan: number | null
   idPenjualan: number | null
   idLog: number | null
   idPlank: number | null
@@ -45,7 +45,7 @@ export type DetailPenjualanSumAggregateOutputType = {
 }
 
 export type DetailPenjualanMinAggregateOutputType = {
-  idDetail: number | null
+  idDetailPenjualan: number | null
   idPenjualan: number | null
   referensiBarang: string | null
   idLog: number | null
@@ -56,7 +56,7 @@ export type DetailPenjualanMinAggregateOutputType = {
 }
 
 export type DetailPenjualanMaxAggregateOutputType = {
-  idDetail: number | null
+  idDetailPenjualan: number | null
   idPenjualan: number | null
   referensiBarang: string | null
   idLog: number | null
@@ -67,7 +67,7 @@ export type DetailPenjualanMaxAggregateOutputType = {
 }
 
 export type DetailPenjualanCountAggregateOutputType = {
-  idDetail: number
+  idDetailPenjualan: number
   idPenjualan: number
   referensiBarang: number
   idLog: number
@@ -80,7 +80,7 @@ export type DetailPenjualanCountAggregateOutputType = {
 
 
 export type DetailPenjualanAvgAggregateInputType = {
-  idDetail?: true
+  idDetailPenjualan?: true
   idPenjualan?: true
   idLog?: true
   idPlank?: true
@@ -89,7 +89,7 @@ export type DetailPenjualanAvgAggregateInputType = {
 }
 
 export type DetailPenjualanSumAggregateInputType = {
-  idDetail?: true
+  idDetailPenjualan?: true
   idPenjualan?: true
   idLog?: true
   idPlank?: true
@@ -98,7 +98,7 @@ export type DetailPenjualanSumAggregateInputType = {
 }
 
 export type DetailPenjualanMinAggregateInputType = {
-  idDetail?: true
+  idDetailPenjualan?: true
   idPenjualan?: true
   referensiBarang?: true
   idLog?: true
@@ -109,7 +109,7 @@ export type DetailPenjualanMinAggregateInputType = {
 }
 
 export type DetailPenjualanMaxAggregateInputType = {
-  idDetail?: true
+  idDetailPenjualan?: true
   idPenjualan?: true
   referensiBarang?: true
   idLog?: true
@@ -120,7 +120,7 @@ export type DetailPenjualanMaxAggregateInputType = {
 }
 
 export type DetailPenjualanCountAggregateInputType = {
-  idDetail?: true
+  idDetailPenjualan?: true
   idPenjualan?: true
   referensiBarang?: true
   idLog?: true
@@ -218,7 +218,7 @@ export type DetailPenjualanGroupByArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 export type DetailPenjualanGroupByOutputType = {
-  idDetail: number
+  idDetailPenjualan: number
   idPenjualan: number
   referensiBarang: string
   idLog: number | null
@@ -252,7 +252,7 @@ export type DetailPenjualanWhereInput = {
   AND?: Prisma.DetailPenjualanWhereInput | Prisma.DetailPenjualanWhereInput[]
   OR?: Prisma.DetailPenjualanWhereInput[]
   NOT?: Prisma.DetailPenjualanWhereInput | Prisma.DetailPenjualanWhereInput[]
-  idDetail?: Prisma.IntFilter<"DetailPenjualan"> | number
+  idDetailPenjualan?: Prisma.IntFilter<"DetailPenjualan"> | number
   idPenjualan?: Prisma.IntFilter<"DetailPenjualan"> | number
   referensiBarang?: Prisma.StringFilter<"DetailPenjualan"> | string
   idLog?: Prisma.IntNullableFilter<"DetailPenjualan"> | number | null
@@ -266,7 +266,7 @@ export type DetailPenjualanWhereInput = {
 }
 
 export type DetailPenjualanOrderByWithRelationInput = {
-  idDetail?: Prisma.SortOrder
+  idDetailPenjualan?: Prisma.SortOrder
   idPenjualan?: Prisma.SortOrder
   referensiBarang?: Prisma.SortOrder
   idLog?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -280,7 +280,7 @@ export type DetailPenjualanOrderByWithRelationInput = {
 }
 
 export type DetailPenjualanWhereUniqueInput = Prisma.AtLeast<{
-  idDetail?: number
+  idDetailPenjualan?: number
   AND?: Prisma.DetailPenjualanWhereInput | Prisma.DetailPenjualanWhereInput[]
   OR?: Prisma.DetailPenjualanWhereInput[]
   NOT?: Prisma.DetailPenjualanWhereInput | Prisma.DetailPenjualanWhereInput[]
@@ -294,10 +294,10 @@ export type DetailPenjualanWhereUniqueInput = Prisma.AtLeast<{
   transaksiPenjualan?: Prisma.XOR<Prisma.TransaksiPenjualanScalarRelationFilter, Prisma.TransaksiPenjualanWhereInput>
   stokLog?: Prisma.XOR<Prisma.StokLogNullableScalarRelationFilter, Prisma.StokLogWhereInput> | null
   plank?: Prisma.XOR<Prisma.PlankNullableScalarRelationFilter, Prisma.PlankWhereInput> | null
-}, "idDetail">
+}, "idDetailPenjualan">
 
 export type DetailPenjualanOrderByWithAggregationInput = {
-  idDetail?: Prisma.SortOrder
+  idDetailPenjualan?: Prisma.SortOrder
   idPenjualan?: Prisma.SortOrder
   referensiBarang?: Prisma.SortOrder
   idLog?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -316,7 +316,7 @@ export type DetailPenjualanScalarWhereWithAggregatesInput = {
   AND?: Prisma.DetailPenjualanScalarWhereWithAggregatesInput | Prisma.DetailPenjualanScalarWhereWithAggregatesInput[]
   OR?: Prisma.DetailPenjualanScalarWhereWithAggregatesInput[]
   NOT?: Prisma.DetailPenjualanScalarWhereWithAggregatesInput | Prisma.DetailPenjualanScalarWhereWithAggregatesInput[]
-  idDetail?: Prisma.IntWithAggregatesFilter<"DetailPenjualan"> | number
+  idDetailPenjualan?: Prisma.IntWithAggregatesFilter<"DetailPenjualan"> | number
   idPenjualan?: Prisma.IntWithAggregatesFilter<"DetailPenjualan"> | number
   referensiBarang?: Prisma.StringWithAggregatesFilter<"DetailPenjualan"> | string
   idLog?: Prisma.IntNullableWithAggregatesFilter<"DetailPenjualan"> | number | null
@@ -337,7 +337,7 @@ export type DetailPenjualanCreateInput = {
 }
 
 export type DetailPenjualanUncheckedCreateInput = {
-  idDetail?: number
+  idDetailPenjualan?: number
   idPenjualan: number
   referensiBarang: string
   idLog?: number | null
@@ -358,7 +358,7 @@ export type DetailPenjualanUpdateInput = {
 }
 
 export type DetailPenjualanUncheckedUpdateInput = {
-  idDetail?: Prisma.IntFieldUpdateOperationsInput | number
+  idDetailPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   idPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   referensiBarang?: Prisma.StringFieldUpdateOperationsInput | string
   idLog?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -369,7 +369,7 @@ export type DetailPenjualanUncheckedUpdateInput = {
 }
 
 export type DetailPenjualanCreateManyInput = {
-  idDetail?: number
+  idDetailPenjualan?: number
   idPenjualan: number
   referensiBarang: string
   idLog?: number | null
@@ -387,7 +387,7 @@ export type DetailPenjualanUpdateManyMutationInput = {
 }
 
 export type DetailPenjualanUncheckedUpdateManyInput = {
-  idDetail?: Prisma.IntFieldUpdateOperationsInput | number
+  idDetailPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   idPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   referensiBarang?: Prisma.StringFieldUpdateOperationsInput | string
   idLog?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -408,7 +408,7 @@ export type DetailPenjualanOrderByRelationAggregateInput = {
 }
 
 export type DetailPenjualanCountOrderByAggregateInput = {
-  idDetail?: Prisma.SortOrder
+  idDetailPenjualan?: Prisma.SortOrder
   idPenjualan?: Prisma.SortOrder
   referensiBarang?: Prisma.SortOrder
   idLog?: Prisma.SortOrder
@@ -419,7 +419,7 @@ export type DetailPenjualanCountOrderByAggregateInput = {
 }
 
 export type DetailPenjualanAvgOrderByAggregateInput = {
-  idDetail?: Prisma.SortOrder
+  idDetailPenjualan?: Prisma.SortOrder
   idPenjualan?: Prisma.SortOrder
   idLog?: Prisma.SortOrder
   idPlank?: Prisma.SortOrder
@@ -428,7 +428,7 @@ export type DetailPenjualanAvgOrderByAggregateInput = {
 }
 
 export type DetailPenjualanMaxOrderByAggregateInput = {
-  idDetail?: Prisma.SortOrder
+  idDetailPenjualan?: Prisma.SortOrder
   idPenjualan?: Prisma.SortOrder
   referensiBarang?: Prisma.SortOrder
   idLog?: Prisma.SortOrder
@@ -439,7 +439,7 @@ export type DetailPenjualanMaxOrderByAggregateInput = {
 }
 
 export type DetailPenjualanMinOrderByAggregateInput = {
-  idDetail?: Prisma.SortOrder
+  idDetailPenjualan?: Prisma.SortOrder
   idPenjualan?: Prisma.SortOrder
   referensiBarang?: Prisma.SortOrder
   idLog?: Prisma.SortOrder
@@ -450,7 +450,7 @@ export type DetailPenjualanMinOrderByAggregateInput = {
 }
 
 export type DetailPenjualanSumOrderByAggregateInput = {
-  idDetail?: Prisma.SortOrder
+  idDetailPenjualan?: Prisma.SortOrder
   idPenjualan?: Prisma.SortOrder
   idLog?: Prisma.SortOrder
   idPlank?: Prisma.SortOrder
@@ -594,7 +594,7 @@ export type DetailPenjualanCreateWithoutStokLogInput = {
 }
 
 export type DetailPenjualanUncheckedCreateWithoutStokLogInput = {
-  idDetail?: number
+  idDetailPenjualan?: number
   idPenjualan: number
   referensiBarang: string
   idPlank?: number | null
@@ -633,7 +633,7 @@ export type DetailPenjualanScalarWhereInput = {
   AND?: Prisma.DetailPenjualanScalarWhereInput | Prisma.DetailPenjualanScalarWhereInput[]
   OR?: Prisma.DetailPenjualanScalarWhereInput[]
   NOT?: Prisma.DetailPenjualanScalarWhereInput | Prisma.DetailPenjualanScalarWhereInput[]
-  idDetail?: Prisma.IntFilter<"DetailPenjualan"> | number
+  idDetailPenjualan?: Prisma.IntFilter<"DetailPenjualan"> | number
   idPenjualan?: Prisma.IntFilter<"DetailPenjualan"> | number
   referensiBarang?: Prisma.StringFilter<"DetailPenjualan"> | string
   idLog?: Prisma.IntNullableFilter<"DetailPenjualan"> | number | null
@@ -653,7 +653,7 @@ export type DetailPenjualanCreateWithoutPlankInput = {
 }
 
 export type DetailPenjualanUncheckedCreateWithoutPlankInput = {
-  idDetail?: number
+  idDetailPenjualan?: number
   idPenjualan: number
   referensiBarang: string
   idLog?: number | null
@@ -698,7 +698,7 @@ export type DetailPenjualanCreateWithoutTransaksiPenjualanInput = {
 }
 
 export type DetailPenjualanUncheckedCreateWithoutTransaksiPenjualanInput = {
-  idDetail?: number
+  idDetailPenjualan?: number
   referensiBarang: string
   idLog?: number | null
   idPlank?: number | null
@@ -734,7 +734,7 @@ export type DetailPenjualanUpdateManyWithWhereWithoutTransaksiPenjualanInput = {
 }
 
 export type DetailPenjualanCreateManyStokLogInput = {
-  idDetail?: number
+  idDetailPenjualan?: number
   idPenjualan: number
   referensiBarang: string
   idPlank?: number | null
@@ -753,7 +753,7 @@ export type DetailPenjualanUpdateWithoutStokLogInput = {
 }
 
 export type DetailPenjualanUncheckedUpdateWithoutStokLogInput = {
-  idDetail?: Prisma.IntFieldUpdateOperationsInput | number
+  idDetailPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   idPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   referensiBarang?: Prisma.StringFieldUpdateOperationsInput | string
   idPlank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -763,7 +763,7 @@ export type DetailPenjualanUncheckedUpdateWithoutStokLogInput = {
 }
 
 export type DetailPenjualanUncheckedUpdateManyWithoutStokLogInput = {
-  idDetail?: Prisma.IntFieldUpdateOperationsInput | number
+  idDetailPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   idPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   referensiBarang?: Prisma.StringFieldUpdateOperationsInput | string
   idPlank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -773,7 +773,7 @@ export type DetailPenjualanUncheckedUpdateManyWithoutStokLogInput = {
 }
 
 export type DetailPenjualanCreateManyPlankInput = {
-  idDetail?: number
+  idDetailPenjualan?: number
   idPenjualan: number
   referensiBarang: string
   idLog?: number | null
@@ -792,7 +792,7 @@ export type DetailPenjualanUpdateWithoutPlankInput = {
 }
 
 export type DetailPenjualanUncheckedUpdateWithoutPlankInput = {
-  idDetail?: Prisma.IntFieldUpdateOperationsInput | number
+  idDetailPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   idPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   referensiBarang?: Prisma.StringFieldUpdateOperationsInput | string
   idLog?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -802,7 +802,7 @@ export type DetailPenjualanUncheckedUpdateWithoutPlankInput = {
 }
 
 export type DetailPenjualanUncheckedUpdateManyWithoutPlankInput = {
-  idDetail?: Prisma.IntFieldUpdateOperationsInput | number
+  idDetailPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   idPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   referensiBarang?: Prisma.StringFieldUpdateOperationsInput | string
   idLog?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -812,7 +812,7 @@ export type DetailPenjualanUncheckedUpdateManyWithoutPlankInput = {
 }
 
 export type DetailPenjualanCreateManyTransaksiPenjualanInput = {
-  idDetail?: number
+  idDetailPenjualan?: number
   referensiBarang: string
   idLog?: number | null
   idPlank?: number | null
@@ -831,7 +831,7 @@ export type DetailPenjualanUpdateWithoutTransaksiPenjualanInput = {
 }
 
 export type DetailPenjualanUncheckedUpdateWithoutTransaksiPenjualanInput = {
-  idDetail?: Prisma.IntFieldUpdateOperationsInput | number
+  idDetailPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   referensiBarang?: Prisma.StringFieldUpdateOperationsInput | string
   idLog?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   idPlank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -841,7 +841,7 @@ export type DetailPenjualanUncheckedUpdateWithoutTransaksiPenjualanInput = {
 }
 
 export type DetailPenjualanUncheckedUpdateManyWithoutTransaksiPenjualanInput = {
-  idDetail?: Prisma.IntFieldUpdateOperationsInput | number
+  idDetailPenjualan?: Prisma.IntFieldUpdateOperationsInput | number
   referensiBarang?: Prisma.StringFieldUpdateOperationsInput | string
   idLog?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   idPlank?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -853,7 +853,7 @@ export type DetailPenjualanUncheckedUpdateManyWithoutTransaksiPenjualanInput = {
 
 
 export type DetailPenjualanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  idDetail?: boolean
+  idDetailPenjualan?: boolean
   idPenjualan?: boolean
   referensiBarang?: boolean
   idLog?: boolean
@@ -867,7 +867,7 @@ export type DetailPenjualanSelect<ExtArgs extends runtime.Types.Extensions.Inter
 }, ExtArgs["result"]["detailPenjualan"]>
 
 export type DetailPenjualanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  idDetail?: boolean
+  idDetailPenjualan?: boolean
   idPenjualan?: boolean
   referensiBarang?: boolean
   idLog?: boolean
@@ -881,7 +881,7 @@ export type DetailPenjualanSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
 }, ExtArgs["result"]["detailPenjualan"]>
 
 export type DetailPenjualanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  idDetail?: boolean
+  idDetailPenjualan?: boolean
   idPenjualan?: boolean
   referensiBarang?: boolean
   idLog?: boolean
@@ -895,7 +895,7 @@ export type DetailPenjualanSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
 }, ExtArgs["result"]["detailPenjualan"]>
 
 export type DetailPenjualanSelectScalar = {
-  idDetail?: boolean
+  idDetailPenjualan?: boolean
   idPenjualan?: boolean
   referensiBarang?: boolean
   idLog?: boolean
@@ -905,7 +905,7 @@ export type DetailPenjualanSelectScalar = {
   hargaSatuan?: boolean
 }
 
-export type DetailPenjualanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"idDetail" | "idPenjualan" | "referensiBarang" | "idLog" | "idPlank" | "deletedAt" | "kuantitasTerjual" | "hargaSatuan", ExtArgs["result"]["detailPenjualan"]>
+export type DetailPenjualanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"idDetailPenjualan" | "idPenjualan" | "referensiBarang" | "idLog" | "idPlank" | "deletedAt" | "kuantitasTerjual" | "hargaSatuan", ExtArgs["result"]["detailPenjualan"]>
 export type DetailPenjualanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   transaksiPenjualan?: boolean | Prisma.TransaksiPenjualanDefaultArgs<ExtArgs>
   stokLog?: boolean | Prisma.DetailPenjualan$stokLogArgs<ExtArgs>
@@ -930,7 +930,7 @@ export type $DetailPenjualanPayload<ExtArgs extends runtime.Types.Extensions.Int
     plank: Prisma.$PlankPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    idDetail: number
+    idDetailPenjualan: number
     idPenjualan: number
     referensiBarang: string
     idLog: number | null
@@ -1021,8 +1021,8 @@ export interface DetailPenjualanDelegate<ExtArgs extends runtime.Types.Extension
    * // Get first 10 DetailPenjualans
    * const detailPenjualans = await prisma.detailPenjualan.findMany({ take: 10 })
    * 
-   * // Only select the `idDetail`
-   * const detailPenjualanWithIdDetailOnly = await prisma.detailPenjualan.findMany({ select: { idDetail: true } })
+   * // Only select the `idDetailPenjualan`
+   * const detailPenjualanWithIdDetailPenjualanOnly = await prisma.detailPenjualan.findMany({ select: { idDetailPenjualan: true } })
    * 
    */
   findMany<T extends DetailPenjualanFindManyArgs>(args?: Prisma.SelectSubset<T, DetailPenjualanFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DetailPenjualanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1066,9 +1066,9 @@ export interface DetailPenjualanDelegate<ExtArgs extends runtime.Types.Extension
    *   ]
    * })
    * 
-   * // Create many DetailPenjualans and only return the `idDetail`
-   * const detailPenjualanWithIdDetailOnly = await prisma.detailPenjualan.createManyAndReturn({
-   *   select: { idDetail: true },
+   * // Create many DetailPenjualans and only return the `idDetailPenjualan`
+   * const detailPenjualanWithIdDetailPenjualanOnly = await prisma.detailPenjualan.createManyAndReturn({
+   *   select: { idDetailPenjualan: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1157,9 +1157,9 @@ export interface DetailPenjualanDelegate<ExtArgs extends runtime.Types.Extension
    *   ]
    * })
    * 
-   * // Update zero or more DetailPenjualans and only return the `idDetail`
-   * const detailPenjualanWithIdDetailOnly = await prisma.detailPenjualan.updateManyAndReturn({
-   *   select: { idDetail: true },
+   * // Update zero or more DetailPenjualans and only return the `idDetailPenjualan`
+   * const detailPenjualanWithIdDetailPenjualanOnly = await prisma.detailPenjualan.updateManyAndReturn({
+   *   select: { idDetailPenjualan: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1364,7 +1364,7 @@ export interface Prisma__DetailPenjualanClient<T, Null = never, ExtArgs extends 
  * Fields of the DetailPenjualan model
  */
 export interface DetailPenjualanFieldRefs {
-  readonly idDetail: Prisma.FieldRef<"DetailPenjualan", 'Int'>
+  readonly idDetailPenjualan: Prisma.FieldRef<"DetailPenjualan", 'Int'>
   readonly idPenjualan: Prisma.FieldRef<"DetailPenjualan", 'Int'>
   readonly referensiBarang: Prisma.FieldRef<"DetailPenjualan", 'String'>
   readonly idLog: Prisma.FieldRef<"DetailPenjualan", 'Int'>

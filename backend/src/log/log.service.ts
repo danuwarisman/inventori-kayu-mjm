@@ -194,7 +194,6 @@ export class LogService {
           dimensiLog: `${p} x ${d}`,
           volumeLog: vol,
           statusLog: status,
-          suplier: dto.suplier || 'PT. Suplier',
           harga: dto.harga ? Number(dto.harga) : 0,
           tanggalMasuk: tanggal,
         },

@@ -59,7 +59,6 @@ export const ModelName = {
   Kavling: 'Kavling',
   StokLog: 'StokLog',
   TransaksiPembelian: 'TransaksiPembelian',
-  Approval: 'Approval',
   ProsesSawmill: 'ProsesSawmill',
   Plank: 'Plank',
   Palet: 'Palet',
@@ -171,7 +170,6 @@ export const StokLogScalarFieldEnum = {
   dimensiLog: 'dimensiLog',
   volumeLog: 'volumeLog',
   statusLog: 'statusLog',
-  suplier: 'suplier',
   harga: 'harga',
   tanggalMasuk: 'tanggalMasuk',
   deletedAt: 'deletedAt'
@@ -185,25 +183,11 @@ export const TransaksiPembelianScalarFieldEnum = {
   idSupplier: 'idSupplier',
   idUser: 'idUser',
   tanggalBeli: 'tanggalBeli',
-  statusVerifikasi: 'statusVerifikasi',
   statusPembelian: 'statusPembelian',
   deletedAt: 'deletedAt'
 } as const
 
 export type TransaksiPembelianScalarFieldEnum = (typeof TransaksiPembelianScalarFieldEnum)[keyof typeof TransaksiPembelianScalarFieldEnum]
-
-
-export const ApprovalScalarFieldEnum = {
-  idApproval: 'idApproval',
-  idUserManager: 'idUserManager',
-  idPembelian: 'idPembelian',
-  idPenjualan: 'idPenjualan',
-  status: 'status',
-  keteranganCatatan: 'keteranganCatatan',
-  tanggalApprove: 'tanggalApprove'
-} as const
-
-export type ApprovalScalarFieldEnum = (typeof ApprovalScalarFieldEnum)[keyof typeof ApprovalScalarFieldEnum]
 
 
 export const ProsesSawmillScalarFieldEnum = {
@@ -275,23 +259,21 @@ export const DryKilnScalarFieldEnum = {
   tanggalKeluar: 'tanggalKeluar',
   deletedAt: 'deletedAt',
   statusPengeringan: 'statusPengeringan',
-  stage: 'stage',
-  kodeLog: 'kodeLog',
-  kodePlank: 'kodePlank'
+  stage: 'stage'
 } as const
 
 export type DryKilnScalarFieldEnum = (typeof DryKilnScalarFieldEnum)[keyof typeof DryKilnScalarFieldEnum]
 
 
 export const HasilDryKilnScalarFieldEnum = {
-  idHasilOven: 'idHasilOven',
+  idHasilDryKiln: 'idHasilDryKiln',
   idOven: 'idOven',
   idPlank: 'idPlank',
   gradeAkhir: 'gradeAkhir',
   volumeAkhir: 'volumeAkhir',
   kadarAirAkhir: 'kadarAirAkhir',
   deletedAt: 'deletedAt',
-  statusKelayakan: 'statusKelayakan'
+  statusKelayakanKayu: 'statusKelayakanKayu'
 } as const
 
 export type HasilDryKilnScalarFieldEnum = (typeof HasilDryKilnScalarFieldEnum)[keyof typeof HasilDryKilnScalarFieldEnum]
@@ -302,7 +284,6 @@ export const TransaksiPenjualanScalarFieldEnum = {
   idCustomer: 'idCustomer',
   idUserInput: 'idUserInput',
   tanggalJual: 'tanggalJual',
-  statusVerifikasi: 'statusVerifikasi',
   statusPenjualan: 'statusPenjualan',
   deletedAt: 'deletedAt'
 } as const
@@ -311,7 +292,7 @@ export type TransaksiPenjualanScalarFieldEnum = (typeof TransaksiPenjualanScalar
 
 
 export const DetailPenjualanScalarFieldEnum = {
-  idDetail: 'idDetail',
+  idDetailPenjualan: 'idDetailPenjualan',
   idPenjualan: 'idPenjualan',
   referensiBarang: 'referensiBarang',
   idLog: 'idLog',
@@ -328,8 +309,6 @@ export const DetailPembelianScalarFieldEnum = {
   idDetailPembelian: 'idDetailPembelian',
   idPembelian: 'idPembelian',
   asalSortimen: 'asalSortimen',
-  volume: 'volume',
-  hargaPerKubik: 'hargaPerKubik',
   panjang: 'panjang',
   diameter: 'diameter',
   dimensiLog: 'dimensiLog',

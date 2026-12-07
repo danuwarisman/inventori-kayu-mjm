@@ -314,7 +314,7 @@ export default function PurchaseModal({
                           </option>
                           {!SORTIMEN_OPTIONS.some(
                             (sortimen) => sortimen === row.asalSortimen
-                          ) &&
+                          ) &&  
                             row.asalSortimen && (
                               <option value={row.asalSortimen}>
                                 {row.asalSortimen}

@@ -9,16 +9,6 @@
 * 🟢 You can import this file directly.
 */
 
-export const StatusVerifikasi = {
-  PENDING: 'PENDING',
-  DISETUJUI: 'DISETUJUI',
-  DITOLAK: 'DITOLAK',
-  DIBATALKAN: 'DIBATALKAN'
-} as const
-
-export type StatusVerifikasi = (typeof StatusVerifikasi)[keyof typeof StatusVerifikasi]
-
-
 export const StatusPengajuanSupplier = {
   MENUNGGU: 'MENUNGGU',
   DISETUJUI: 'DISETUJUI',

@@ -58,11 +58,6 @@ export type StokLog = Prisma.StokLogModel
  */
 export type TransaksiPembelian = Prisma.TransaksiPembelianModel
 /**
- * Model Approval
- * 
- */
-export type Approval = Prisma.ApprovalModel
-/**
  * Model ProsesSawmill
  * 
  */

@@ -26,11 +26,9 @@ model User {
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
-  approvals          Approval[]
-  transaksiPembelian TransaksiPembelian[]
-  prosesSawmill      ProsesSawmill[]
-  transaksiPenjualan TransaksiPenjualan[]
-
+  transaksiPembelian         TransaksiPembelian[]
+  prosesSawmill              ProsesSawmill[]
+  transaksiPenjualan         TransaksiPenjualan[]
   pengajuanSupplierDibuat    PengajuanPerubahanSupplier[] @relation("PengajuanSupplierPengaju")
   pengajuanSupplierDiperiksa PengajuanPerubahanSupplier[] @relation("PengajuanSupplierPemeriksa")
 }
@@ -117,38 +115,19 @@ model StokLog {
 }
 
 model TransaksiPembelian {
-  idPembelian Int      @id @default(autoincrement()) @map("id_pembelian")
-  idSupplier  Int      @map("id_supplier")
-  idUser      Int      @map("id_user")
-  tanggalBeli DateTime @map("tanggal_beli") @db.Date
-
-  statusVerifikasi StatusVerifikasi @default(PENDING) @map("status_verifikasi")
-  statusPembelian  StatusPembelian  @default(MENUNGGU) @map("status_pembelian")
-  deletedAt        DateTime?        @map("deleted_at")
+  idPembelian     Int             @id @default(autoincrement()) @map("id_pembelian")
+  idSupplier      Int             @map("id_supplier")
+  idUser          Int             @map("id_user")
+  tanggalBeli     DateTime        @map("tanggal_beli") @db.Date
+  statusPembelian StatusPembelian @default(MENUNGGU) @map("status_pembelian")
+  deletedAt       DateTime?       @map("deleted_at")
 
   supplier        Supplier          @relation(fields: [idSupplier], references: [idSupplier])
   user            User              @relation(fields: [idUser], references: [id])
   stokLogs        StokLog[]
-  approvals       Approval[]
   detailPembelian DetailPembelian[]
 
   @@map("transaksi_pembelian")
-}
-
-model Approval {
-  idApproval        Int              @id @default(autoincrement()) @map("id_approval")
-  idUserManager     Int              @map("id_user_manager")
-  idPembelian       Int?             @map("id_pembelian")
-  idPenjualan       Int?             @map("id_penjualan")
-  status            StatusVerifikasi @map("status")
-  keteranganCatatan String?          @map("keterangan_catatan") @db.VarChar(100)
-  tanggalApprove    DateTime         @default(now()) @map("tanggal_approve")
-
-  manager   User                @relation(fields: [idUserManager], references: [id])
-  pembelian TransaksiPembelian? @relation(fields: [idPembelian], references: [idPembelian])
-  penjualan TransaksiPenjualan? @relation(fields: [idPenjualan], references: [idPenjualan])
-
-  @@map("approval")
 }
 
 model ProsesSawmill {
@@ -253,13 +232,6 @@ model HasilDryKiln {
   plank   Plank   @relation(fields: [idPlank], references: [idPlank])
 }
 
-enum StatusVerifikasi {
-  PENDING
-  DISETUJUI
-  DITOLAK
-  DIBATALKAN
-}
-
 enum StatusPengajuanSupplier {
   MENUNGGU
   DISETUJUI
@@ -295,15 +267,13 @@ enum StatusPenjualan {
 }
 
 model TransaksiPenjualan {
-  idPenjualan      Int              @id @default(autoincrement()) @map("id_penjualan")
-  idCustomer       Int              @map("id_customer")
-  idUserInput      Int              @map("id_user_input")
-  tanggalJual      DateTime         @map("tanggal_jual") @db.Date
-  statusVerifikasi StatusVerifikasi @default(PENDING) @map("status_verifikasi")
-  statusPenjualan  StatusPenjualan  @default(MENUNGGU) @map("status_penjualan")
-  deletedAt        DateTime?        @map("deleted_at")
+  idPenjualan     Int             @id @default(autoincrement()) @map("id_penjualan")
+  idCustomer      Int             @map("id_customer")
+  idUserInput     Int             @map("id_user_input")
+  tanggalJual     DateTime        @map("tanggal_jual") @db.Date
+  statusPenjualan StatusPenjualan @default(MENUNGGU) @map("status_penjualan")
+  deletedAt       DateTime?       @map("deleted_at")
 
-  approvals       Approval[]
   detailPenjualan DetailPenjualan[]
   customer        Customer          @relation(fields: [idCustomer], references: [idCustomer])
   user            User              @relation(fields: [idUserInput], references: [id])
@@ -330,8 +300,6 @@ model DetailPembelian {
   idDetailPembelian Int      @id @default(autoincrement()) @map("id_detail_pembelian")
   idPembelian       Int      @map("id_pembelian")
   asalSortimen      String   @map("asal_sortimen")
-  volume            Decimal  @db.Decimal(10, 3)
-  hargaPerKubik     Decimal  @map("harga_per_kubik") @db.Decimal(15, 2)
   panjang           Decimal? @db.Decimal(10, 2)
   diameter          Decimal? @db.Decimal(10, 2)
   dimensiLog        String?  @map("dimensi_log")

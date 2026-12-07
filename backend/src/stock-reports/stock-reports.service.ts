@@ -19,7 +19,7 @@ export class StockReportsService {
               include: {
                 hasilDryKiln: {
                   where: { deletedAt: null },
-                  orderBy: { idHasilOven: 'desc' },
+                  orderBy: { idHasilOven: 'desc' } as any,
                 },
               },
             },
@@ -47,8 +47,8 @@ export class StockReportsService {
           lebar: Number(plank.lebar ?? 0),
           panjang: Number(plank.panjang ?? 0),
           volume: Number(hasil?.volumeAkhir ?? plank.volumePlank),
-          statusKelayakan: hasil?.statusKelayakan ?? null,
-          siapJual: hasil?.statusKelayakan === 'SIAP_JUAL',
+          statusKelayakan: hasil?.statusKelayakanKayu ?? null,
+          siapJual: hasil?.statusKelayakanKayu === 'SIAP_JUAL',
         };
       });
 

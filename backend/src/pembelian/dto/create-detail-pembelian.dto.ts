@@ -1,6 +1,7 @@
 import {
   IsNotEmpty,
   IsNumber,
+  IsInt,
   IsString,
   MaxLength,
   Min,
@@ -12,11 +13,24 @@ export class CreateDetailPembelianDto {
   @MaxLength(100)
   asalSortimen!: string;
 
-  @IsNumber({ maxDecimalPlaces: 3 })
-  @Min(0.001)
-  volume!: number;
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0.01)
+  panjang!: number;
+
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0.01)
+  diameter!: number;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(50)
+  dimensiLog!: string;
+
+  @IsInt()
+  @Min(1)
+  jumlahDipesan!: number;
 
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
-  hargaPerKubik!: number;
+  hargaPerLog!: number;
 }

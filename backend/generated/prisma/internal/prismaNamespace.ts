@@ -405,7 +405,6 @@ export const ModelName = {
   Kavling: 'Kavling',
   StokLog: 'StokLog',
   TransaksiPembelian: 'TransaksiPembelian',
-  Approval: 'Approval',
   ProsesSawmill: 'ProsesSawmill',
   Plank: 'Plank',
   Palet: 'Palet',
@@ -430,7 +429,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "user" | "supplier" | "pengajuanPerubahanSupplier" | "customer" | "kavling" | "stokLog" | "transaksiPembelian" | "approval" | "prosesSawmill" | "plank" | "palet" | "detailPalet" | "dryKiln" | "hasilDryKiln" | "transaksiPenjualan" | "detailPenjualan" | "detailPembelian"
+    modelProps: "role" | "user" | "supplier" | "pengajuanPerubahanSupplier" | "customer" | "kavling" | "stokLog" | "transaksiPembelian" | "prosesSawmill" | "plank" | "palet" | "detailPalet" | "dryKiln" | "hasilDryKiln" | "transaksiPenjualan" | "detailPenjualan" | "detailPembelian"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1023,80 +1022,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.TransaksiPembelianCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.TransaksiPembelianCountAggregateOutputType> | number
-        }
-      }
-    }
-    Approval: {
-      payload: Prisma.$ApprovalPayload<ExtArgs>
-      fields: Prisma.ApprovalFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.ApprovalFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.ApprovalFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPayload>
-        }
-        findFirst: {
-          args: Prisma.ApprovalFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.ApprovalFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPayload>
-        }
-        findMany: {
-          args: Prisma.ApprovalFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPayload>[]
-        }
-        create: {
-          args: Prisma.ApprovalCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPayload>
-        }
-        createMany: {
-          args: Prisma.ApprovalCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.ApprovalCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPayload>[]
-        }
-        delete: {
-          args: Prisma.ApprovalDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPayload>
-        }
-        update: {
-          args: Prisma.ApprovalUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPayload>
-        }
-        deleteMany: {
-          args: Prisma.ApprovalDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.ApprovalUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.ApprovalUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPayload>[]
-        }
-        upsert: {
-          args: Prisma.ApprovalUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPayload>
-        }
-        aggregate: {
-          args: Prisma.ApprovalAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateApproval>
-        }
-        groupBy: {
-          args: Prisma.ApprovalGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ApprovalGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.ApprovalCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ApprovalCountAggregateOutputType> | number
         }
       }
     }
@@ -1889,7 +1814,6 @@ export const StokLogScalarFieldEnum = {
   dimensiLog: 'dimensiLog',
   volumeLog: 'volumeLog',
   statusLog: 'statusLog',
-  suplier: 'suplier',
   harga: 'harga',
   tanggalMasuk: 'tanggalMasuk',
   deletedAt: 'deletedAt'
@@ -1903,25 +1827,11 @@ export const TransaksiPembelianScalarFieldEnum = {
   idSupplier: 'idSupplier',
   idUser: 'idUser',
   tanggalBeli: 'tanggalBeli',
-  statusVerifikasi: 'statusVerifikasi',
   statusPembelian: 'statusPembelian',
   deletedAt: 'deletedAt'
 } as const
 
 export type TransaksiPembelianScalarFieldEnum = (typeof TransaksiPembelianScalarFieldEnum)[keyof typeof TransaksiPembelianScalarFieldEnum]
-
-
-export const ApprovalScalarFieldEnum = {
-  idApproval: 'idApproval',
-  idUserManager: 'idUserManager',
-  idPembelian: 'idPembelian',
-  idPenjualan: 'idPenjualan',
-  status: 'status',
-  keteranganCatatan: 'keteranganCatatan',
-  tanggalApprove: 'tanggalApprove'
-} as const
-
-export type ApprovalScalarFieldEnum = (typeof ApprovalScalarFieldEnum)[keyof typeof ApprovalScalarFieldEnum]
 
 
 export const ProsesSawmillScalarFieldEnum = {
@@ -1993,23 +1903,21 @@ export const DryKilnScalarFieldEnum = {
   tanggalKeluar: 'tanggalKeluar',
   deletedAt: 'deletedAt',
   statusPengeringan: 'statusPengeringan',
-  stage: 'stage',
-  kodeLog: 'kodeLog',
-  kodePlank: 'kodePlank'
+  stage: 'stage'
 } as const
 
 export type DryKilnScalarFieldEnum = (typeof DryKilnScalarFieldEnum)[keyof typeof DryKilnScalarFieldEnum]
 
 
 export const HasilDryKilnScalarFieldEnum = {
-  idHasilOven: 'idHasilOven',
+  idHasilDryKiln: 'idHasilDryKiln',
   idOven: 'idOven',
   idPlank: 'idPlank',
   gradeAkhir: 'gradeAkhir',
   volumeAkhir: 'volumeAkhir',
   kadarAirAkhir: 'kadarAirAkhir',
   deletedAt: 'deletedAt',
-  statusKelayakan: 'statusKelayakan'
+  statusKelayakanKayu: 'statusKelayakanKayu'
 } as const
 
 export type HasilDryKilnScalarFieldEnum = (typeof HasilDryKilnScalarFieldEnum)[keyof typeof HasilDryKilnScalarFieldEnum]
@@ -2020,7 +1928,6 @@ export const TransaksiPenjualanScalarFieldEnum = {
   idCustomer: 'idCustomer',
   idUserInput: 'idUserInput',
   tanggalJual: 'tanggalJual',
-  statusVerifikasi: 'statusVerifikasi',
   statusPenjualan: 'statusPenjualan',
   deletedAt: 'deletedAt'
 } as const
@@ -2029,7 +1936,7 @@ export type TransaksiPenjualanScalarFieldEnum = (typeof TransaksiPenjualanScalar
 
 
 export const DetailPenjualanScalarFieldEnum = {
-  idDetail: 'idDetail',
+  idDetailPenjualan: 'idDetailPenjualan',
   idPenjualan: 'idPenjualan',
   referensiBarang: 'referensiBarang',
   idLog: 'idLog',
@@ -2046,8 +1953,6 @@ export const DetailPembelianScalarFieldEnum = {
   idDetailPembelian: 'idDetailPembelian',
   idPembelian: 'idPembelian',
   asalSortimen: 'asalSortimen',
-  volume: 'volume',
-  hargaPerKubik: 'hargaPerKubik',
   panjang: 'panjang',
   diameter: 'diameter',
   dimensiLog: 'dimensiLog',
@@ -2170,20 +2075,6 @@ export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
  * Reference to a field of type 'Decimal[]'
  */
 export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
-    
-
-
-/**
- * Reference to a field of type 'StatusVerifikasi'
- */
-export type EnumStatusVerifikasiFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusVerifikasi'>
-    
-
-
-/**
- * Reference to a field of type 'StatusVerifikasi[]'
- */
-export type ListEnumStatusVerifikasiFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusVerifikasi[]'>
     
 
 
@@ -2401,7 +2292,6 @@ export type GlobalOmitConfig = {
   kavling?: Prisma.KavlingOmit
   stokLog?: Prisma.StokLogOmit
   transaksiPembelian?: Prisma.TransaksiPembelianOmit
-  approval?: Prisma.ApprovalOmit
   prosesSawmill?: Prisma.ProsesSawmillOmit
   plank?: Prisma.PlankOmit
   palet?: Prisma.PaletOmit
