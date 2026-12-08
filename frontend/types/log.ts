@@ -15,6 +15,8 @@ export interface LogItem {
   diameter: number;
   volume: number;
   volumeLog?: number;
+  totalVolumePlank?: number;
+  rendemen?: number;
   stage: LogStage;
   tanggal_masuk: string;
   suplier: string;

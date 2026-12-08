@@ -881,6 +881,7 @@ export default function DataLogPage() {
                         <th className="py-2.5 px-2 text-center">PANJANG (cm)</th>
                         <th className="py-2.5 px-2 text-center">DIAMETER (cm)</th>
                         <th className="py-2.5 px-2 text-center">VOLUME (m³)</th>
+                        <th className="py-2.5 px-2 text-center">RENDEMEN (%)</th>
                         <th className="py-2.5 px-2 text-center">STATUS</th>
                         {(canUpdate || canDelete) && (
                           <th className="py-2.5 px-2 text-center w-16">ACTION</th>
@@ -894,6 +895,9 @@ export default function DataLogPage() {
                           <td className="py-2 px-2 text-center">{log.panjang}</td>
                           <td className="py-2 px-2 text-center">{log.diameter}</td>
                           <td className="py-2 px-2 text-center font-medium">{log.volume.toFixed(3)}</td>
+                          <td className="py-2 px-2 text-center font-semibold">
+                            {log.rendemen !== undefined ? `${log.rendemen.toFixed(2)}%` : '-'}
+                          </td>
                           <td className="py-2 px-2 text-center">
                             {log.stage === 'Log' ? (
                               <span className="px-2 py-0.5 text-[10px] font-medium text-green-800 bg-green-100 rounded border border-green-300">Log</span>
