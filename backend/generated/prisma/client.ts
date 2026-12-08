@@ -105,6 +105,11 @@ export type DetailPalet = Prisma.DetailPaletModel
  */
 export type DryKiln = Prisma.DryKilnModel
 /**
+ * Model DetailDryKiln
+ * 
+ */
+export type DetailDryKiln = Prisma.DetailDryKilnModel
+/**
  * Model HasilDryKiln
  * 
  */

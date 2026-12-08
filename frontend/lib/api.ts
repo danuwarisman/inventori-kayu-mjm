@@ -1304,7 +1304,7 @@ function normalizePraDryKilnBatch(batch: PraDryKilnBatch): PraDryKilnBatch {
     idLogAsal: plank.idLogAsal ?? null,
     kodeLog: plank.stokLog?.kodeLog ?? plank.kodeLog ?? null,
     sortimen: plank.stokLog?.asalSortimen ?? plank.sortimen ?? raw.sortimen ?? '',
-    stage: plank.stage ?? raw.stage ?? null,
+    stage: plank.stage ?? null,
   }));
 
   const range = (key: 'tinggi' | 'panjang' | 'lebar') => {

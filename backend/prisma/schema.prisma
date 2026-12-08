@@ -161,6 +161,7 @@ model Plank {
   deletedAt    DateTime? @map("deleted_at")
 
   detailPalet     DetailPalet[]
+  detailDryKiln   DetailDryKiln[]
   hasilDryKiln    HasilDryKiln[]
   detailPenjualan DetailPenjualan[]
 
@@ -214,9 +215,22 @@ model DryKiln {
   kodePlank         String?   @map("kode_plank")
 
   hasilDryKiln HasilDryKiln[]
+  detailDryKiln DetailDryKiln[] 
   palet        Palet?         @relation(fields: [idPalet], references: [idPalet])
 
   @@map("dry_kiln")
+}
+
+model DetailDryKiln {
+  idDetailDryKiln Int       @id @default(autoincrement())
+  idOven           Int
+  idPlank          Int
+  deletedAt        DateTime? @map("deleted_at")
+
+  dryKiln DryKiln @relation(fields: [idOven], references: [idOven])
+  plank   Plank   @relation(fields: [idPlank], references: [idPlank])
+
+  @@unique([idOven, idPlank])
 }
 
 model HasilDryKiln {

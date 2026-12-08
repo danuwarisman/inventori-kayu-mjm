@@ -12,34 +12,47 @@ export class DryKilnService {
   constructor(private readonly prisma: PrismaService) {}
 
   private readonly includePalet = {
-    palet: {
+    palet: true,
+    detailDryKiln: {
+      where: {
+        deletedAt: null,
+        plank: {
+          deletedAt: null,
+        },
+      },
       include: {
-        detailPalet: {
-          where: { deletedAt: null },
+        plank: {
           include: {
-            plank: {
-              include: {
-                stokLog: true,
-              },
-            },
+            stokLog: true,
           },
         },
       },
     },
   };
 
-  private mapDryKiln(item: any) {
+    private mapDryKiln(item: any) {
     const palet = item.palet;
-    const details = palet?.detailPalet ?? [];
-    const planks = details
-      .filter((detail: any) => detail.plank && !detail.plank.deletedAt)
+
+    const planks = (item.detailDryKiln ?? [])
+      .filter((detail: any) => detail.plank)
       .map((detail: any) => detail.plank);
 
     const firstPlank = planks[0];
+
     const totalVolumePlank = planks.reduce(
       (total: number, plank: any) => total + Number(plank.volumePlank ?? 0),
       0,
     );
+
+    const getRange = (values: number[]) => {
+      if (values.length === 0) return '-';
+
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+
+      return min === max ? `${min} cm` : `${min} cm - ${max} cm`;
+    };
+
     const date = item.tanggalMasuk
       ? new Date(item.tanggalMasuk).toISOString().split('T')[0]
       : new Date().toISOString().split('T')[0];
@@ -50,28 +63,36 @@ export class DryKilnService {
       id_palet: palet ? `PAL-${palet.idPalet}` : `PAL-${item.idPalet}`,
       id_backend: item.idOven,
       id_log: firstPlank?.stokLog?.kodeLog ?? '-',
-      id_plank: firstPlank?.kodePlank ?? `PAL-${item.idPalet}`,
+      id_plank: firstPlank?.kodePlank ?? '-',
       kodeOven: item.kodeOven,
       sortimen: palet?.sortimen ?? item.sortimen ?? '-',
-      panjang: firstPlank?.panjang ? Number(firstPlank.panjang) : 0,
-      lebar: firstPlank?.lebar ? Number(firstPlank.lebar) : 0,
-      tinggi: firstPlank?.tinggi ? Number(firstPlank.tinggi) : 0,
-      volume:
-        planks.length > 0
-          ? totalVolumePlank
-          : Number(palet?.totalVolume ?? item.volume ?? 0),
+
+      panjang: Number(firstPlank?.panjang ?? 0),
+      lebar: Number(firstPlank?.lebar ?? 0),
+      tinggi: Number(firstPlank?.tinggi ?? 0),
+
+      panjangRange: getRange(
+        planks.map((plank: any) => Number(plank.panjang ?? 0)),
+      ),
+      lebarRange: getRange(
+        planks.map((plank: any) => Number(plank.lebar ?? 0)),
+      ),
+
+      volume: Number(totalVolumePlank.toFixed(3)),
       grade: palet?.grade ?? item.grade ?? 'Grade A',
       stage: item.stage ?? item.statusPengeringan ?? 'in-drykiln',
-      statusPengeringan: item.statusPengeringan ?? item.stage ?? 'in-drykiln',
+      statusPengeringan:
+        item.statusPengeringan ?? item.stage ?? 'in-drykiln',
       date,
       tanggalMasuk: item.tanggalMasuk,
       tanggalKeluar: item.tanggalKeluar,
       jumlahPlank: planks.length,
+
       planks: planks.map((plank: any) => ({
         idPlank: plank.idPlank,
         kodePlank: plank.kodePlank,
         kodeLog: plank.stokLog?.kodeLog ?? '-',
-        idLog: plank.idLog ?? null,
+        idLog: plank.idLogAsal ?? null,
         grade: plank.gradePapan,
         panjang: Number(plank.panjang ?? 0),
         lebar: Number(plank.lebar ?? 0),
@@ -130,7 +151,7 @@ export class DryKilnService {
     return this.mapDryKiln(item);
   }
 
-  async create(dto: CreateDryKilnDto) {
+    async create(dto: CreateDryKilnDto) {
     return this.prisma.$transaction(async (tx) => {
       const palet = await tx.palet.findFirst({
         where: {
@@ -141,11 +162,12 @@ export class DryKilnService {
           detailPalet: {
             where: { deletedAt: null },
             include: {
-              plank: true,
+              plank: {
+                include: {
+                  stokLog: true,
+                },
+              },
             },
-          },
-          dryKilns: {
-            where: { deletedAt: null },
           },
         },
       });
@@ -158,13 +180,21 @@ export class DryKilnService {
 
       if (palet.stage !== 'Pra-Dry Kiln') {
         throw new BadRequestException(
-          'Palet tidak berada pada tahap Pra Dry Kiln',
+          'Palet tidak berada pada tahap Pra-Dry Kiln atau seluruh Plank sudah diproses',
         );
       }
 
-      if (palet.dryKilns.length > 0) {
+      if (!dto.idPlanks || dto.idPlanks.length === 0) {
         throw new BadRequestException(
-          'Palet ini sudah pernah dimasukkan ke Dry Kiln',
+          'Pilih minimal satu Plank untuk diproses',
+        );
+      }
+
+      const uniquePlankIds = [...new Set(dto.idPlanks)];
+
+      if (uniquePlankIds.length !== dto.idPlanks.length) {
+        throw new BadRequestException(
+          'Terdapat ID Plank yang dipilih lebih dari satu kali',
         );
       }
 
@@ -176,22 +206,57 @@ export class DryKilnService {
         throw new BadRequestException('Palet tidak memiliki Plank aktif');
       }
 
-      const plankIds = activeDetails.map((detail) => detail.idPlank);
+      const selectedDetails = activeDetails.filter((detail) =>
+        uniquePlankIds.includes(detail.idPlank),
+      );
 
-      const invalidPlank = activeDetails.find(
+      if (selectedDetails.length !== uniquePlankIds.length) {
+        throw new BadRequestException(
+          'Terdapat Plank yang bukan bagian dari Palet ini atau sudah tidak aktif',
+        );
+      }
+
+      const invalidPlank = selectedDetails.find(
         (detail) => detail.plank.stage !== 'Pra-Dry Kiln',
       );
 
       if (invalidPlank) {
         throw new BadRequestException(
-          'Semua Plank dalam Palet harus berada pada tahap Pra-Dry Kiln',
+          `Plank ID ${invalidPlank.idPlank} tidak tersedia untuk diproses`,
         );
       }
+
+      const existingDetails = await tx.detailDryKiln.findMany({
+        where: {
+          idPlank: { in: uniquePlankIds },
+          deletedAt: null,
+          dryKiln: {
+            deletedAt: null,
+          },
+        },
+      });
+
+      if (existingDetails.length > 0) {
+        throw new BadRequestException(
+          'Terdapat Plank yang sudah masuk ke batch Dry Kiln lain',
+        );
+      }
+
+      const selectedPlanks = selectedDetails.map(
+        (detail) => detail.plank,
+      );
+
+      const totalVolume = selectedPlanks.reduce(
+        (total, plank) => total + Number(plank.volumePlank ?? 0),
+        0,
+      );
 
       const entryDate = dto.date ? new Date(dto.date) : new Date();
 
       if (Number.isNaN(entryDate.getTime())) {
-        throw new BadRequestException('Tanggal masuk Dry Kiln tidak valid');
+        throw new BadRequestException(
+          'Tanggal masuk Dry Kiln tidak valid',
+        );
       }
 
       const created = await tx.dryKiln.create({
@@ -199,16 +264,23 @@ export class DryKilnService {
           idPalet: palet.idPalet,
           sortimen: palet.sortimen,
           grade: palet.grade,
-          volume: palet.totalVolume,
+          volume: Number(totalVolume.toFixed(3)),
           tanggalMasuk: entryDate,
           statusPengeringan: 'in-drykiln',
           stage: 'in-drykiln',
         },
       });
 
+      await tx.detailDryKiln.createMany({
+        data: uniquePlankIds.map((idPlank) => ({
+          idOven: created.idOven,
+          idPlank,
+        })),
+      });
+
       await tx.plank.updateMany({
         where: {
-          idPlank: { in: plankIds },
+          idPlank: { in: uniquePlankIds },
           deletedAt: null,
         },
         data: {
@@ -216,12 +288,26 @@ export class DryKilnService {
         },
       });
 
+      const selectedIdSet = new Set(uniquePlankIds);
+
+      const remainingPlanks = activeDetails.filter(
+        (detail) =>
+          detail.plank.stage === 'Pra-Dry Kiln' &&
+          !selectedIdSet.has(detail.idPlank),
+      );
+
       await tx.palet.update({
         where: { idPalet: palet.idPalet },
-        data: {
-          stage: 'in-drykiln',
-          statusPalet: 'Dalam Dry Kiln',
-        },
+        data:
+          remainingPlanks.length > 0
+            ? {
+                stage: 'Pra-Dry Kiln',
+                statusPalet: 'Aktif',
+              }
+            : {
+                stage: 'in-drykiln',
+                statusPalet: 'Dalam Dry Kiln',
+              },
       });
 
       const result = await tx.dryKiln.findUnique({
@@ -253,15 +339,31 @@ export class DryKilnService {
     return this.mapDryKiln(updated);
   }
 
-  async remove(id: number) {
+    async remove(id: number) {
     return this.prisma.$transaction(async (tx) => {
       const existing = await tx.dryKiln.findFirst({
-        where: { idOven: id, deletedAt: null },
+        where: {
+          idOven: id,
+          deletedAt: null,
+        },
         include: {
+          detailDryKiln: {
+            where: { deletedAt: null },
+            select: { idPlank: true },
+          },
           palet: {
             include: {
               detailPalet: {
                 where: { deletedAt: null },
+                include: {
+                  plank: {
+                    select: {
+                      idPlank: true,
+                      stage: true,
+                      deletedAt: true,
+                    },
+                  },
+                },
               },
             },
           },
@@ -272,7 +374,9 @@ export class DryKilnService {
       });
 
       if (!existing) {
-        throw new NotFoundException(`Dry Kiln entry #${id} tidak ditemukan`);
+        throw new NotFoundException(
+          `Dry Kiln entry #${id} tidak ditemukan`,
+        );
       }
 
       if (existing.hasilDryKiln.length > 0) {
@@ -281,31 +385,116 @@ export class DryKilnService {
         );
       }
 
+      const now = new Date();
+      const plankIds = existing.detailDryKiln.map(
+        (detail) => detail.idPlank,
+      );
+
+      // Soft delete batch Dry Kiln.
       await tx.dryKiln.update({
         where: { idOven: id },
-        data: { deletedAt: new Date() },
+        data: { deletedAt: now },
       });
 
-      if (existing.idPalet !== null) {
-        const plankIds =
-          existing.palet?.detailPalet.map((detail) => detail.idPlank) ?? [];
+      // Soft delete detail Plank yang tercatat pada batch ini.
+      await tx.detailDryKiln.updateMany({
+        where: {
+          idOven: id,
+          deletedAt: null,
+        },
+        data: { deletedAt: now },
+      });
 
-        if (plankIds.length > 0) {
+      if (existing.idPalet !== null && plankIds.length > 0) {
+        // Cari Plank yang masih digunakan oleh batch Dry Kiln aktif lain.
+        const activeDetails = await tx.detailDryKiln.findMany({
+          where: {
+            idPlank: { in: plankIds },
+            deletedAt: null,
+            dryKiln: {
+              deletedAt: null,
+            },
+          },
+          select: {
+            idPlank: true,
+          },
+        });
+
+        const plankIdsInOtherBatches = new Set(
+          activeDetails.map((detail) => detail.idPlank),
+        );
+
+        // Kembalikan hanya Plank yang tidak terhubung ke batch aktif lain.
+        const plankIdsToRestore = plankIds.filter(
+          (plankId) => !plankIdsInOtherBatches.has(plankId),
+        );
+
+        if (plankIdsToRestore.length > 0) {
           await tx.plank.updateMany({
             where: {
-              idPlank: { in: plankIds },
+              idPlank: { in: plankIdsToRestore },
               deletedAt: null,
             },
             data: { stage: 'Pra-Dry Kiln' },
           });
         }
+      }
+
+      if (existing.idPalet !== null) {
+        // Ambil ulang kondisi Plank setelah proses pengembalian.
+        const updatedPalet = await tx.palet.findFirst({
+          where: {
+            idPalet: existing.idPalet,
+            deletedAt: null,
+          },
+          include: {
+            detailPalet: {
+              where: { deletedAt: null },
+              include: {
+                plank: {
+                  select: {
+                    stage: true,
+                    deletedAt: true,
+                  },
+                },
+              },
+            },
+          },
+        });
+
+        const hasAvailablePlank =
+          updatedPalet?.detailPalet.some(
+            (detail) =>
+              detail.plank &&
+              !detail.plank.deletedAt &&
+              detail.plank.stage === 'Pra-Dry Kiln',
+          ) ?? false;
+
+        const otherActiveBatch = await tx.dryKiln.findFirst({
+          where: {
+            idPalet: existing.idPalet,
+            idOven: { not: id },
+            deletedAt: null,
+          },
+          select: { idOven: true },
+        });
 
         await tx.palet.update({
           where: { idPalet: existing.idPalet },
-          data: {
-            stage: 'Pra-Dry Kiln',
-            statusPalet: 'Aktif',
-          },
+          data: hasAvailablePlank
+            ? {
+                stage: 'Pra-Dry Kiln',
+                statusPalet: 'Aktif',
+              }
+            : otherActiveBatch
+              ? {
+                  stage: 'in-drykiln',
+                  statusPalet: 'Dalam Dry Kiln',
+                }
+              : {
+                  stage: 'Pra-Dry Kiln',
+                  statusPalet: 'Aktif',
+                },
         });
       }
 

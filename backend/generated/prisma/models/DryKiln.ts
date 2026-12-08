@@ -59,6 +59,8 @@ export type DryKilnMinAggregateOutputType = {
   deletedAt: Date | null
   statusPengeringan: string | null
   stage: string | null
+  kodeLog: string | null
+  kodePlank: string | null
 }
 
 export type DryKilnMaxAggregateOutputType = {
@@ -76,6 +78,8 @@ export type DryKilnMaxAggregateOutputType = {
   deletedAt: Date | null
   statusPengeringan: string | null
   stage: string | null
+  kodeLog: string | null
+  kodePlank: string | null
 }
 
 export type DryKilnCountAggregateOutputType = {
@@ -93,6 +97,8 @@ export type DryKilnCountAggregateOutputType = {
   deletedAt: number
   statusPengeringan: number
   stage: number
+  kodeLog: number
+  kodePlank: number
   _all: number
 }
 
@@ -130,6 +136,8 @@ export type DryKilnMinAggregateInputType = {
   deletedAt?: true
   statusPengeringan?: true
   stage?: true
+  kodeLog?: true
+  kodePlank?: true
 }
 
 export type DryKilnMaxAggregateInputType = {
@@ -147,6 +155,8 @@ export type DryKilnMaxAggregateInputType = {
   deletedAt?: true
   statusPengeringan?: true
   stage?: true
+  kodeLog?: true
+  kodePlank?: true
 }
 
 export type DryKilnCountAggregateInputType = {
@@ -164,6 +174,8 @@ export type DryKilnCountAggregateInputType = {
   deletedAt?: true
   statusPengeringan?: true
   stage?: true
+  kodeLog?: true
+  kodePlank?: true
   _all?: true
 }
 
@@ -268,6 +280,8 @@ export type DryKilnGroupByOutputType = {
   deletedAt: Date | null
   statusPengeringan: string
   stage: string | null
+  kodeLog: string | null
+  kodePlank: string | null
   _count: DryKilnCountAggregateOutputType | null
   _avg: DryKilnAvgAggregateOutputType | null
   _sum: DryKilnSumAggregateOutputType | null
@@ -308,7 +322,10 @@ export type DryKilnWhereInput = {
   deletedAt?: Prisma.DateTimeNullableFilter<"DryKiln"> | Date | string | null
   statusPengeringan?: Prisma.StringFilter<"DryKiln"> | string
   stage?: Prisma.StringNullableFilter<"DryKiln"> | string | null
+  kodeLog?: Prisma.StringNullableFilter<"DryKiln"> | string | null
+  kodePlank?: Prisma.StringNullableFilter<"DryKiln"> | string | null
   hasilDryKiln?: Prisma.HasilDryKilnListRelationFilter
+  detailDryKiln?: Prisma.DetailDryKilnListRelationFilter
   palet?: Prisma.XOR<Prisma.PaletNullableScalarRelationFilter, Prisma.PaletWhereInput> | null
 }
 
@@ -327,7 +344,10 @@ export type DryKilnOrderByWithRelationInput = {
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   statusPengeringan?: Prisma.SortOrder
   stage?: Prisma.SortOrderInput | Prisma.SortOrder
+  kodeLog?: Prisma.SortOrderInput | Prisma.SortOrder
+  kodePlank?: Prisma.SortOrderInput | Prisma.SortOrder
   hasilDryKiln?: Prisma.HasilDryKilnOrderByRelationAggregateInput
+  detailDryKiln?: Prisma.DetailDryKilnOrderByRelationAggregateInput
   palet?: Prisma.PaletOrderByWithRelationInput
 }
 
@@ -349,7 +369,10 @@ export type DryKilnWhereUniqueInput = Prisma.AtLeast<{
   deletedAt?: Prisma.DateTimeNullableFilter<"DryKiln"> | Date | string | null
   statusPengeringan?: Prisma.StringFilter<"DryKiln"> | string
   stage?: Prisma.StringNullableFilter<"DryKiln"> | string | null
+  kodeLog?: Prisma.StringNullableFilter<"DryKiln"> | string | null
+  kodePlank?: Prisma.StringNullableFilter<"DryKiln"> | string | null
   hasilDryKiln?: Prisma.HasilDryKilnListRelationFilter
+  detailDryKiln?: Prisma.DetailDryKilnListRelationFilter
   palet?: Prisma.XOR<Prisma.PaletNullableScalarRelationFilter, Prisma.PaletWhereInput> | null
 }, "idOven">
 
@@ -368,6 +391,8 @@ export type DryKilnOrderByWithAggregationInput = {
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   statusPengeringan?: Prisma.SortOrder
   stage?: Prisma.SortOrderInput | Prisma.SortOrder
+  kodeLog?: Prisma.SortOrderInput | Prisma.SortOrder
+  kodePlank?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DryKilnCountOrderByAggregateInput
   _avg?: Prisma.DryKilnAvgOrderByAggregateInput
   _max?: Prisma.DryKilnMaxOrderByAggregateInput
@@ -393,6 +418,8 @@ export type DryKilnScalarWhereWithAggregatesInput = {
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DryKiln"> | Date | string | null
   statusPengeringan?: Prisma.StringWithAggregatesFilter<"DryKiln"> | string
   stage?: Prisma.StringNullableWithAggregatesFilter<"DryKiln"> | string | null
+  kodeLog?: Prisma.StringNullableWithAggregatesFilter<"DryKiln"> | string | null
+  kodePlank?: Prisma.StringNullableWithAggregatesFilter<"DryKiln"> | string | null
 }
 
 export type DryKilnCreateInput = {
@@ -408,7 +435,10 @@ export type DryKilnCreateInput = {
   deletedAt?: Date | string | null
   statusPengeringan?: string
   stage?: string | null
+  kodeLog?: string | null
+  kodePlank?: string | null
   hasilDryKiln?: Prisma.HasilDryKilnCreateNestedManyWithoutDryKilnInput
+  detailDryKiln?: Prisma.DetailDryKilnCreateNestedManyWithoutDryKilnInput
   palet?: Prisma.PaletCreateNestedOneWithoutDryKilnsInput
 }
 
@@ -427,7 +457,10 @@ export type DryKilnUncheckedCreateInput = {
   deletedAt?: Date | string | null
   statusPengeringan?: string
   stage?: string | null
+  kodeLog?: string | null
+  kodePlank?: string | null
   hasilDryKiln?: Prisma.HasilDryKilnUncheckedCreateNestedManyWithoutDryKilnInput
+  detailDryKiln?: Prisma.DetailDryKilnUncheckedCreateNestedManyWithoutDryKilnInput
 }
 
 export type DryKilnUpdateInput = {
@@ -443,7 +476,10 @@ export type DryKilnUpdateInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPengeringan?: Prisma.StringFieldUpdateOperationsInput | string
   stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodePlank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasilDryKiln?: Prisma.HasilDryKilnUpdateManyWithoutDryKilnNestedInput
+  detailDryKiln?: Prisma.DetailDryKilnUpdateManyWithoutDryKilnNestedInput
   palet?: Prisma.PaletUpdateOneWithoutDryKilnsNestedInput
 }
 
@@ -462,7 +498,10 @@ export type DryKilnUncheckedUpdateInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPengeringan?: Prisma.StringFieldUpdateOperationsInput | string
   stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodePlank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasilDryKiln?: Prisma.HasilDryKilnUncheckedUpdateManyWithoutDryKilnNestedInput
+  detailDryKiln?: Prisma.DetailDryKilnUncheckedUpdateManyWithoutDryKilnNestedInput
 }
 
 export type DryKilnCreateManyInput = {
@@ -480,6 +519,8 @@ export type DryKilnCreateManyInput = {
   deletedAt?: Date | string | null
   statusPengeringan?: string
   stage?: string | null
+  kodeLog?: string | null
+  kodePlank?: string | null
 }
 
 export type DryKilnUpdateManyMutationInput = {
@@ -495,6 +536,8 @@ export type DryKilnUpdateManyMutationInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPengeringan?: Prisma.StringFieldUpdateOperationsInput | string
   stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodePlank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DryKilnUncheckedUpdateManyInput = {
@@ -512,6 +555,8 @@ export type DryKilnUncheckedUpdateManyInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPengeringan?: Prisma.StringFieldUpdateOperationsInput | string
   stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodePlank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DryKilnListRelationFilter = {
@@ -539,6 +584,8 @@ export type DryKilnCountOrderByAggregateInput = {
   deletedAt?: Prisma.SortOrder
   statusPengeringan?: Prisma.SortOrder
   stage?: Prisma.SortOrder
+  kodeLog?: Prisma.SortOrder
+  kodePlank?: Prisma.SortOrder
 }
 
 export type DryKilnAvgOrderByAggregateInput = {
@@ -565,6 +612,8 @@ export type DryKilnMaxOrderByAggregateInput = {
   deletedAt?: Prisma.SortOrder
   statusPengeringan?: Prisma.SortOrder
   stage?: Prisma.SortOrder
+  kodeLog?: Prisma.SortOrder
+  kodePlank?: Prisma.SortOrder
 }
 
 export type DryKilnMinOrderByAggregateInput = {
@@ -582,6 +631,8 @@ export type DryKilnMinOrderByAggregateInput = {
   deletedAt?: Prisma.SortOrder
   statusPengeringan?: Prisma.SortOrder
   stage?: Prisma.SortOrder
+  kodeLog?: Prisma.SortOrder
+  kodePlank?: Prisma.SortOrder
 }
 
 export type DryKilnSumOrderByAggregateInput = {
@@ -640,6 +691,20 @@ export type DryKilnUncheckedUpdateManyWithoutPaletNestedInput = {
   deleteMany?: Prisma.DryKilnScalarWhereInput | Prisma.DryKilnScalarWhereInput[]
 }
 
+export type DryKilnCreateNestedOneWithoutDetailDryKilnInput = {
+  create?: Prisma.XOR<Prisma.DryKilnCreateWithoutDetailDryKilnInput, Prisma.DryKilnUncheckedCreateWithoutDetailDryKilnInput>
+  connectOrCreate?: Prisma.DryKilnCreateOrConnectWithoutDetailDryKilnInput
+  connect?: Prisma.DryKilnWhereUniqueInput
+}
+
+export type DryKilnUpdateOneRequiredWithoutDetailDryKilnNestedInput = {
+  create?: Prisma.XOR<Prisma.DryKilnCreateWithoutDetailDryKilnInput, Prisma.DryKilnUncheckedCreateWithoutDetailDryKilnInput>
+  connectOrCreate?: Prisma.DryKilnCreateOrConnectWithoutDetailDryKilnInput
+  upsert?: Prisma.DryKilnUpsertWithoutDetailDryKilnInput
+  connect?: Prisma.DryKilnWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DryKilnUpdateToOneWithWhereWithoutDetailDryKilnInput, Prisma.DryKilnUpdateWithoutDetailDryKilnInput>, Prisma.DryKilnUncheckedUpdateWithoutDetailDryKilnInput>
+}
+
 export type DryKilnCreateNestedOneWithoutHasilDryKilnInput = {
   create?: Prisma.XOR<Prisma.DryKilnCreateWithoutHasilDryKilnInput, Prisma.DryKilnUncheckedCreateWithoutHasilDryKilnInput>
   connectOrCreate?: Prisma.DryKilnCreateOrConnectWithoutHasilDryKilnInput
@@ -667,7 +732,10 @@ export type DryKilnCreateWithoutPaletInput = {
   deletedAt?: Date | string | null
   statusPengeringan?: string
   stage?: string | null
+  kodeLog?: string | null
+  kodePlank?: string | null
   hasilDryKiln?: Prisma.HasilDryKilnCreateNestedManyWithoutDryKilnInput
+  detailDryKiln?: Prisma.DetailDryKilnCreateNestedManyWithoutDryKilnInput
 }
 
 export type DryKilnUncheckedCreateWithoutPaletInput = {
@@ -684,7 +752,10 @@ export type DryKilnUncheckedCreateWithoutPaletInput = {
   deletedAt?: Date | string | null
   statusPengeringan?: string
   stage?: string | null
+  kodeLog?: string | null
+  kodePlank?: string | null
   hasilDryKiln?: Prisma.HasilDryKilnUncheckedCreateNestedManyWithoutDryKilnInput
+  detailDryKiln?: Prisma.DetailDryKilnUncheckedCreateNestedManyWithoutDryKilnInput
 }
 
 export type DryKilnCreateOrConnectWithoutPaletInput = {
@@ -731,6 +802,102 @@ export type DryKilnScalarWhereInput = {
   deletedAt?: Prisma.DateTimeNullableFilter<"DryKiln"> | Date | string | null
   statusPengeringan?: Prisma.StringFilter<"DryKiln"> | string
   stage?: Prisma.StringNullableFilter<"DryKiln"> | string | null
+  kodeLog?: Prisma.StringNullableFilter<"DryKiln"> | string | null
+  kodePlank?: Prisma.StringNullableFilter<"DryKiln"> | string | null
+}
+
+export type DryKilnCreateWithoutDetailDryKilnInput = {
+  kodeOven?: string | null
+  sortimen?: string | null
+  grade?: string | null
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lebar?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tinggi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  volume?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
+  tanggalKeluar?: Date | string | null
+  deletedAt?: Date | string | null
+  statusPengeringan?: string
+  stage?: string | null
+  kodeLog?: string | null
+  kodePlank?: string | null
+  hasilDryKiln?: Prisma.HasilDryKilnCreateNestedManyWithoutDryKilnInput
+  palet?: Prisma.PaletCreateNestedOneWithoutDryKilnsInput
+}
+
+export type DryKilnUncheckedCreateWithoutDetailDryKilnInput = {
+  idOven?: number
+  idPalet?: number | null
+  kodeOven?: string | null
+  sortimen?: string | null
+  grade?: string | null
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lebar?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tinggi?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  volume?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
+  tanggalKeluar?: Date | string | null
+  deletedAt?: Date | string | null
+  statusPengeringan?: string
+  stage?: string | null
+  kodeLog?: string | null
+  kodePlank?: string | null
+  hasilDryKiln?: Prisma.HasilDryKilnUncheckedCreateNestedManyWithoutDryKilnInput
+}
+
+export type DryKilnCreateOrConnectWithoutDetailDryKilnInput = {
+  where: Prisma.DryKilnWhereUniqueInput
+  create: Prisma.XOR<Prisma.DryKilnCreateWithoutDetailDryKilnInput, Prisma.DryKilnUncheckedCreateWithoutDetailDryKilnInput>
+}
+
+export type DryKilnUpsertWithoutDetailDryKilnInput = {
+  update: Prisma.XOR<Prisma.DryKilnUpdateWithoutDetailDryKilnInput, Prisma.DryKilnUncheckedUpdateWithoutDetailDryKilnInput>
+  create: Prisma.XOR<Prisma.DryKilnCreateWithoutDetailDryKilnInput, Prisma.DryKilnUncheckedCreateWithoutDetailDryKilnInput>
+  where?: Prisma.DryKilnWhereInput
+}
+
+export type DryKilnUpdateToOneWithWhereWithoutDetailDryKilnInput = {
+  where?: Prisma.DryKilnWhereInput
+  data: Prisma.XOR<Prisma.DryKilnUpdateWithoutDetailDryKilnInput, Prisma.DryKilnUncheckedUpdateWithoutDetailDryKilnInput>
+}
+
+export type DryKilnUpdateWithoutDetailDryKilnInput = {
+  kodeOven?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortimen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lebar?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tinggi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  volume?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tanggalKeluar?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusPengeringan?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodePlank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasilDryKiln?: Prisma.HasilDryKilnUpdateManyWithoutDryKilnNestedInput
+  palet?: Prisma.PaletUpdateOneWithoutDryKilnsNestedInput
+}
+
+export type DryKilnUncheckedUpdateWithoutDetailDryKilnInput = {
+  idOven?: Prisma.IntFieldUpdateOperationsInput | number
+  idPalet?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  kodeOven?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortimen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lebar?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tinggi?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  volume?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tanggalKeluar?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  statusPengeringan?: Prisma.StringFieldUpdateOperationsInput | string
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodePlank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasilDryKiln?: Prisma.HasilDryKilnUncheckedUpdateManyWithoutDryKilnNestedInput
 }
 
 export type DryKilnCreateWithoutHasilDryKilnInput = {
@@ -746,6 +913,9 @@ export type DryKilnCreateWithoutHasilDryKilnInput = {
   deletedAt?: Date | string | null
   statusPengeringan?: string
   stage?: string | null
+  kodeLog?: string | null
+  kodePlank?: string | null
+  detailDryKiln?: Prisma.DetailDryKilnCreateNestedManyWithoutDryKilnInput
   palet?: Prisma.PaletCreateNestedOneWithoutDryKilnsInput
 }
 
@@ -764,6 +934,9 @@ export type DryKilnUncheckedCreateWithoutHasilDryKilnInput = {
   deletedAt?: Date | string | null
   statusPengeringan?: string
   stage?: string | null
+  kodeLog?: string | null
+  kodePlank?: string | null
+  detailDryKiln?: Prisma.DetailDryKilnUncheckedCreateNestedManyWithoutDryKilnInput
 }
 
 export type DryKilnCreateOrConnectWithoutHasilDryKilnInput = {
@@ -795,6 +968,9 @@ export type DryKilnUpdateWithoutHasilDryKilnInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPengeringan?: Prisma.StringFieldUpdateOperationsInput | string
   stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodePlank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailDryKiln?: Prisma.DetailDryKilnUpdateManyWithoutDryKilnNestedInput
   palet?: Prisma.PaletUpdateOneWithoutDryKilnsNestedInput
 }
 
@@ -813,6 +989,9 @@ export type DryKilnUncheckedUpdateWithoutHasilDryKilnInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPengeringan?: Prisma.StringFieldUpdateOperationsInput | string
   stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodePlank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detailDryKiln?: Prisma.DetailDryKilnUncheckedUpdateManyWithoutDryKilnNestedInput
 }
 
 export type DryKilnCreateManyPaletInput = {
@@ -829,6 +1008,8 @@ export type DryKilnCreateManyPaletInput = {
   deletedAt?: Date | string | null
   statusPengeringan?: string
   stage?: string | null
+  kodeLog?: string | null
+  kodePlank?: string | null
 }
 
 export type DryKilnUpdateWithoutPaletInput = {
@@ -844,7 +1025,10 @@ export type DryKilnUpdateWithoutPaletInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPengeringan?: Prisma.StringFieldUpdateOperationsInput | string
   stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodePlank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasilDryKiln?: Prisma.HasilDryKilnUpdateManyWithoutDryKilnNestedInput
+  detailDryKiln?: Prisma.DetailDryKilnUpdateManyWithoutDryKilnNestedInput
 }
 
 export type DryKilnUncheckedUpdateWithoutPaletInput = {
@@ -861,7 +1045,10 @@ export type DryKilnUncheckedUpdateWithoutPaletInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPengeringan?: Prisma.StringFieldUpdateOperationsInput | string
   stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodePlank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasilDryKiln?: Prisma.HasilDryKilnUncheckedUpdateManyWithoutDryKilnNestedInput
+  detailDryKiln?: Prisma.DetailDryKilnUncheckedUpdateManyWithoutDryKilnNestedInput
 }
 
 export type DryKilnUncheckedUpdateManyWithoutPaletInput = {
@@ -878,6 +1065,8 @@ export type DryKilnUncheckedUpdateManyWithoutPaletInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusPengeringan?: Prisma.StringFieldUpdateOperationsInput | string
   stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kodePlank?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -887,10 +1076,12 @@ export type DryKilnUncheckedUpdateManyWithoutPaletInput = {
 
 export type DryKilnCountOutputType = {
   hasilDryKiln: number
+  detailDryKiln: number
 }
 
 export type DryKilnCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   hasilDryKiln?: boolean | DryKilnCountOutputTypeCountHasilDryKilnArgs
+  detailDryKiln?: boolean | DryKilnCountOutputTypeCountDetailDryKilnArgs
 }
 
 /**
@@ -910,6 +1101,13 @@ export type DryKilnCountOutputTypeCountHasilDryKilnArgs<ExtArgs extends runtime.
   where?: Prisma.HasilDryKilnWhereInput
 }
 
+/**
+ * DryKilnCountOutputType without action
+ */
+export type DryKilnCountOutputTypeCountDetailDryKilnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DetailDryKilnWhereInput
+}
+
 
 export type DryKilnSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   idOven?: boolean
@@ -926,7 +1124,10 @@ export type DryKilnSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   deletedAt?: boolean
   statusPengeringan?: boolean
   stage?: boolean
+  kodeLog?: boolean
+  kodePlank?: boolean
   hasilDryKiln?: boolean | Prisma.DryKiln$hasilDryKilnArgs<ExtArgs>
+  detailDryKiln?: boolean | Prisma.DryKiln$detailDryKilnArgs<ExtArgs>
   palet?: boolean | Prisma.DryKiln$paletArgs<ExtArgs>
   _count?: boolean | Prisma.DryKilnCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dryKiln"]>
@@ -946,6 +1147,8 @@ export type DryKilnSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   deletedAt?: boolean
   statusPengeringan?: boolean
   stage?: boolean
+  kodeLog?: boolean
+  kodePlank?: boolean
   palet?: boolean | Prisma.DryKiln$paletArgs<ExtArgs>
 }, ExtArgs["result"]["dryKiln"]>
 
@@ -964,6 +1167,8 @@ export type DryKilnSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   deletedAt?: boolean
   statusPengeringan?: boolean
   stage?: boolean
+  kodeLog?: boolean
+  kodePlank?: boolean
   palet?: boolean | Prisma.DryKiln$paletArgs<ExtArgs>
 }, ExtArgs["result"]["dryKiln"]>
 
@@ -982,11 +1187,14 @@ export type DryKilnSelectScalar = {
   deletedAt?: boolean
   statusPengeringan?: boolean
   stage?: boolean
+  kodeLog?: boolean
+  kodePlank?: boolean
 }
 
-export type DryKilnOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"idOven" | "idPalet" | "kodeOven" | "sortimen" | "grade" | "panjang" | "lebar" | "tinggi" | "volume" | "tanggalMasuk" | "tanggalKeluar" | "deletedAt" | "statusPengeringan" | "stage", ExtArgs["result"]["dryKiln"]>
+export type DryKilnOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"idOven" | "idPalet" | "kodeOven" | "sortimen" | "grade" | "panjang" | "lebar" | "tinggi" | "volume" | "tanggalMasuk" | "tanggalKeluar" | "deletedAt" | "statusPengeringan" | "stage" | "kodeLog" | "kodePlank", ExtArgs["result"]["dryKiln"]>
 export type DryKilnInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   hasilDryKiln?: boolean | Prisma.DryKiln$hasilDryKilnArgs<ExtArgs>
+  detailDryKiln?: boolean | Prisma.DryKiln$detailDryKilnArgs<ExtArgs>
   palet?: boolean | Prisma.DryKiln$paletArgs<ExtArgs>
   _count?: boolean | Prisma.DryKilnCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1001,6 +1209,7 @@ export type $DryKilnPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "DryKiln"
   objects: {
     hasilDryKiln: Prisma.$HasilDryKilnPayload<ExtArgs>[]
+    detailDryKiln: Prisma.$DetailDryKilnPayload<ExtArgs>[]
     palet: Prisma.$PaletPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1018,6 +1227,8 @@ export type $DryKilnPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     deletedAt: Date | null
     statusPengeringan: string
     stage: string | null
+    kodeLog: string | null
+    kodePlank: string | null
   }, ExtArgs["result"]["dryKiln"]>
   composites: {}
 }
@@ -1413,6 +1624,7 @@ readonly fields: DryKilnFieldRefs;
 export interface Prisma__DryKilnClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   hasilDryKiln<T extends Prisma.DryKiln$hasilDryKilnArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DryKiln$hasilDryKilnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HasilDryKilnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  detailDryKiln<T extends Prisma.DryKiln$detailDryKilnArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DryKiln$detailDryKilnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DetailDryKilnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   palet<T extends Prisma.DryKiln$paletArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DryKiln$paletArgs<ExtArgs>>): Prisma.Prisma__PaletClient<runtime.Types.Result.GetResult<Prisma.$PaletPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1457,6 +1669,8 @@ export interface DryKilnFieldRefs {
   readonly deletedAt: Prisma.FieldRef<"DryKiln", 'DateTime'>
   readonly statusPengeringan: Prisma.FieldRef<"DryKiln", 'String'>
   readonly stage: Prisma.FieldRef<"DryKiln", 'String'>
+  readonly kodeLog: Prisma.FieldRef<"DryKiln", 'String'>
+  readonly kodePlank: Prisma.FieldRef<"DryKiln", 'String'>
 }
     
 
@@ -1879,6 +2093,30 @@ export type DryKiln$hasilDryKilnArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.HasilDryKilnScalarFieldEnum | Prisma.HasilDryKilnScalarFieldEnum[]
+}
+
+/**
+ * DryKiln.detailDryKiln
+ */
+export type DryKiln$detailDryKilnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DetailDryKiln
+   */
+  select?: Prisma.DetailDryKilnSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DetailDryKiln
+   */
+  omit?: Prisma.DetailDryKilnOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DetailDryKilnInclude<ExtArgs> | null
+  where?: Prisma.DetailDryKilnWhereInput
+  orderBy?: Prisma.DetailDryKilnOrderByWithRelationInput | Prisma.DetailDryKilnOrderByWithRelationInput[]
+  cursor?: Prisma.DetailDryKilnWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DetailDryKilnScalarFieldEnum | Prisma.DetailDryKilnScalarFieldEnum[]
 }
 
 /**

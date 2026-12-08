@@ -64,6 +64,7 @@ export const ModelName = {
   Palet: 'Palet',
   DetailPalet: 'DetailPalet',
   DryKiln: 'DryKiln',
+  DetailDryKiln: 'DetailDryKiln',
   HasilDryKiln: 'HasilDryKiln',
   TransaksiPenjualan: 'TransaksiPenjualan',
   DetailPenjualan: 'DetailPenjualan',
@@ -170,6 +171,7 @@ export const StokLogScalarFieldEnum = {
   dimensiLog: 'dimensiLog',
   volumeLog: 'volumeLog',
   statusLog: 'statusLog',
+  suplier: 'suplier',
   harga: 'harga',
   tanggalMasuk: 'tanggalMasuk',
   deletedAt: 'deletedAt'
@@ -228,6 +230,7 @@ export const PaletScalarFieldEnum = {
   sortimen: 'sortimen',
   grade: 'grade',
   totalVolume: 'totalVolume',
+  harga: 'harga',
   stage: 'stage',
   deletedAt: 'deletedAt'
 } as const
@@ -259,21 +262,33 @@ export const DryKilnScalarFieldEnum = {
   tanggalKeluar: 'tanggalKeluar',
   deletedAt: 'deletedAt',
   statusPengeringan: 'statusPengeringan',
-  stage: 'stage'
+  stage: 'stage',
+  kodeLog: 'kodeLog',
+  kodePlank: 'kodePlank'
 } as const
 
 export type DryKilnScalarFieldEnum = (typeof DryKilnScalarFieldEnum)[keyof typeof DryKilnScalarFieldEnum]
 
 
+export const DetailDryKilnScalarFieldEnum = {
+  idDetailDryKiln: 'idDetailDryKiln',
+  idOven: 'idOven',
+  idPlank: 'idPlank',
+  deletedAt: 'deletedAt'
+} as const
+
+export type DetailDryKilnScalarFieldEnum = (typeof DetailDryKilnScalarFieldEnum)[keyof typeof DetailDryKilnScalarFieldEnum]
+
+
 export const HasilDryKilnScalarFieldEnum = {
-  idHasilDryKiln: 'idHasilDryKiln',
+  idHasilOven: 'idHasilOven',
   idOven: 'idOven',
   idPlank: 'idPlank',
   gradeAkhir: 'gradeAkhir',
   volumeAkhir: 'volumeAkhir',
   kadarAirAkhir: 'kadarAirAkhir',
   deletedAt: 'deletedAt',
-  statusKelayakanKayu: 'statusKelayakanKayu'
+  statusKelayakan: 'statusKelayakan'
 } as const
 
 export type HasilDryKilnScalarFieldEnum = (typeof HasilDryKilnScalarFieldEnum)[keyof typeof HasilDryKilnScalarFieldEnum]
@@ -292,7 +307,7 @@ export type TransaksiPenjualanScalarFieldEnum = (typeof TransaksiPenjualanScalar
 
 
 export const DetailPenjualanScalarFieldEnum = {
-  idDetailPenjualan: 'idDetailPenjualan',
+  idDetail: 'idDetail',
   idPenjualan: 'idPenjualan',
   referensiBarang: 'referensiBarang',
   idLog: 'idLog',

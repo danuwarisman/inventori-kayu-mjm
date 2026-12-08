@@ -90,6 +90,28 @@ export class PraDryKilnService {
       );
     }
 
+        const planksWithoutThickness = planks.filter(
+      (plank: any) => plank.tinggi == null,
+    );
+
+    if (planksWithoutThickness.length > 0) {
+      throw new BadRequestException(
+        'Semua plank dalam satu Palet harus memiliki ketebalan.',
+      );
+    }
+
+    const ketebalans: number[] = [
+      ...new Set<number>(
+        planks.map((plank: any) => Number(plank.tinggi)),
+      ),
+    ];
+
+    if (ketebalans.length !== 1) {
+      throw new BadRequestException(
+        'Semua plank dalam satu Palet harus memiliki ketebalan yang sama.',
+      );
+    }
+
     const totalVolume = planks.reduce(
       (total: number, plank: any) => total + Number(plank.volumePlank),
       0,

@@ -29,11 +29,13 @@ export type AggregatePalet = {
 export type PaletAvgAggregateOutputType = {
   idPalet: number | null
   totalVolume: runtime.Decimal | null
+  harga: runtime.Decimal | null
 }
 
 export type PaletSumAggregateOutputType = {
   idPalet: number | null
   totalVolume: runtime.Decimal | null
+  harga: runtime.Decimal | null
 }
 
 export type PaletMinAggregateOutputType = {
@@ -43,6 +45,7 @@ export type PaletMinAggregateOutputType = {
   sortimen: string | null
   grade: string | null
   totalVolume: runtime.Decimal | null
+  harga: runtime.Decimal | null
   stage: string | null
   deletedAt: Date | null
 }
@@ -54,6 +57,7 @@ export type PaletMaxAggregateOutputType = {
   sortimen: string | null
   grade: string | null
   totalVolume: runtime.Decimal | null
+  harga: runtime.Decimal | null
   stage: string | null
   deletedAt: Date | null
 }
@@ -65,6 +69,7 @@ export type PaletCountAggregateOutputType = {
   sortimen: number
   grade: number
   totalVolume: number
+  harga: number
   stage: number
   deletedAt: number
   _all: number
@@ -74,11 +79,13 @@ export type PaletCountAggregateOutputType = {
 export type PaletAvgAggregateInputType = {
   idPalet?: true
   totalVolume?: true
+  harga?: true
 }
 
 export type PaletSumAggregateInputType = {
   idPalet?: true
   totalVolume?: true
+  harga?: true
 }
 
 export type PaletMinAggregateInputType = {
@@ -88,6 +95,7 @@ export type PaletMinAggregateInputType = {
   sortimen?: true
   grade?: true
   totalVolume?: true
+  harga?: true
   stage?: true
   deletedAt?: true
 }
@@ -99,6 +107,7 @@ export type PaletMaxAggregateInputType = {
   sortimen?: true
   grade?: true
   totalVolume?: true
+  harga?: true
   stage?: true
   deletedAt?: true
 }
@@ -110,6 +119,7 @@ export type PaletCountAggregateInputType = {
   sortimen?: true
   grade?: true
   totalVolume?: true
+  harga?: true
   stage?: true
   deletedAt?: true
   _all?: true
@@ -208,6 +218,7 @@ export type PaletGroupByOutputType = {
   sortimen: string
   grade: string
   totalVolume: runtime.Decimal
+  harga: runtime.Decimal | null
   stage: string
   deletedAt: Date | null
   _count: PaletCountAggregateOutputType | null
@@ -242,6 +253,7 @@ export type PaletWhereInput = {
   sortimen?: Prisma.StringFilter<"Palet"> | string
   grade?: Prisma.StringFilter<"Palet"> | string
   totalVolume?: Prisma.DecimalFilter<"Palet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: Prisma.DecimalNullableFilter<"Palet"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: Prisma.StringFilter<"Palet"> | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Palet"> | Date | string | null
   detailPalet?: Prisma.DetailPaletListRelationFilter
@@ -255,6 +267,7 @@ export type PaletOrderByWithRelationInput = {
   sortimen?: Prisma.SortOrder
   grade?: Prisma.SortOrder
   totalVolume?: Prisma.SortOrder
+  harga?: Prisma.SortOrderInput | Prisma.SortOrder
   stage?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   detailPalet?: Prisma.DetailPaletOrderByRelationAggregateInput
@@ -271,6 +284,7 @@ export type PaletWhereUniqueInput = Prisma.AtLeast<{
   sortimen?: Prisma.StringFilter<"Palet"> | string
   grade?: Prisma.StringFilter<"Palet"> | string
   totalVolume?: Prisma.DecimalFilter<"Palet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: Prisma.DecimalNullableFilter<"Palet"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: Prisma.StringFilter<"Palet"> | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Palet"> | Date | string | null
   detailPalet?: Prisma.DetailPaletListRelationFilter
@@ -284,6 +298,7 @@ export type PaletOrderByWithAggregationInput = {
   sortimen?: Prisma.SortOrder
   grade?: Prisma.SortOrder
   totalVolume?: Prisma.SortOrder
+  harga?: Prisma.SortOrderInput | Prisma.SortOrder
   stage?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PaletCountOrderByAggregateInput
@@ -303,6 +318,7 @@ export type PaletScalarWhereWithAggregatesInput = {
   sortimen?: Prisma.StringWithAggregatesFilter<"Palet"> | string
   grade?: Prisma.StringWithAggregatesFilter<"Palet"> | string
   totalVolume?: Prisma.DecimalWithAggregatesFilter<"Palet"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: Prisma.DecimalNullableWithAggregatesFilter<"Palet"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: Prisma.StringWithAggregatesFilter<"Palet"> | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Palet"> | Date | string | null
 }
@@ -313,6 +329,7 @@ export type PaletCreateInput = {
   sortimen: string
   grade: string
   totalVolume?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: string
   deletedAt?: Date | string | null
   detailPalet?: Prisma.DetailPaletCreateNestedManyWithoutPaletInput
@@ -326,6 +343,7 @@ export type PaletUncheckedCreateInput = {
   sortimen: string
   grade: string
   totalVolume?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: string
   deletedAt?: Date | string | null
   detailPalet?: Prisma.DetailPaletUncheckedCreateNestedManyWithoutPaletInput
@@ -338,6 +356,7 @@ export type PaletUpdateInput = {
   sortimen?: Prisma.StringFieldUpdateOperationsInput | string
   grade?: Prisma.StringFieldUpdateOperationsInput | string
   totalVolume?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detailPalet?: Prisma.DetailPaletUpdateManyWithoutPaletNestedInput
@@ -351,6 +370,7 @@ export type PaletUncheckedUpdateInput = {
   sortimen?: Prisma.StringFieldUpdateOperationsInput | string
   grade?: Prisma.StringFieldUpdateOperationsInput | string
   totalVolume?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detailPalet?: Prisma.DetailPaletUncheckedUpdateManyWithoutPaletNestedInput
@@ -364,6 +384,7 @@ export type PaletCreateManyInput = {
   sortimen: string
   grade: string
   totalVolume?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: string
   deletedAt?: Date | string | null
 }
@@ -374,6 +395,7 @@ export type PaletUpdateManyMutationInput = {
   sortimen?: Prisma.StringFieldUpdateOperationsInput | string
   grade?: Prisma.StringFieldUpdateOperationsInput | string
   totalVolume?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -385,6 +407,7 @@ export type PaletUncheckedUpdateManyInput = {
   sortimen?: Prisma.StringFieldUpdateOperationsInput | string
   grade?: Prisma.StringFieldUpdateOperationsInput | string
   totalVolume?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -396,6 +419,7 @@ export type PaletCountOrderByAggregateInput = {
   sortimen?: Prisma.SortOrder
   grade?: Prisma.SortOrder
   totalVolume?: Prisma.SortOrder
+  harga?: Prisma.SortOrder
   stage?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
 }
@@ -403,6 +427,7 @@ export type PaletCountOrderByAggregateInput = {
 export type PaletAvgOrderByAggregateInput = {
   idPalet?: Prisma.SortOrder
   totalVolume?: Prisma.SortOrder
+  harga?: Prisma.SortOrder
 }
 
 export type PaletMaxOrderByAggregateInput = {
@@ -412,6 +437,7 @@ export type PaletMaxOrderByAggregateInput = {
   sortimen?: Prisma.SortOrder
   grade?: Prisma.SortOrder
   totalVolume?: Prisma.SortOrder
+  harga?: Prisma.SortOrder
   stage?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
 }
@@ -423,6 +449,7 @@ export type PaletMinOrderByAggregateInput = {
   sortimen?: Prisma.SortOrder
   grade?: Prisma.SortOrder
   totalVolume?: Prisma.SortOrder
+  harga?: Prisma.SortOrder
   stage?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
 }
@@ -430,6 +457,7 @@ export type PaletMinOrderByAggregateInput = {
 export type PaletSumOrderByAggregateInput = {
   idPalet?: Prisma.SortOrder
   totalVolume?: Prisma.SortOrder
+  harga?: Prisma.SortOrder
 }
 
 export type PaletScalarRelationFilter = {
@@ -478,6 +506,7 @@ export type PaletCreateWithoutDetailPaletInput = {
   sortimen: string
   grade: string
   totalVolume?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: string
   deletedAt?: Date | string | null
   dryKilns?: Prisma.DryKilnCreateNestedManyWithoutPaletInput
@@ -490,6 +519,7 @@ export type PaletUncheckedCreateWithoutDetailPaletInput = {
   sortimen: string
   grade: string
   totalVolume?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: string
   deletedAt?: Date | string | null
   dryKilns?: Prisma.DryKilnUncheckedCreateNestedManyWithoutPaletInput
@@ -517,6 +547,7 @@ export type PaletUpdateWithoutDetailPaletInput = {
   sortimen?: Prisma.StringFieldUpdateOperationsInput | string
   grade?: Prisma.StringFieldUpdateOperationsInput | string
   totalVolume?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dryKilns?: Prisma.DryKilnUpdateManyWithoutPaletNestedInput
@@ -529,6 +560,7 @@ export type PaletUncheckedUpdateWithoutDetailPaletInput = {
   sortimen?: Prisma.StringFieldUpdateOperationsInput | string
   grade?: Prisma.StringFieldUpdateOperationsInput | string
   totalVolume?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dryKilns?: Prisma.DryKilnUncheckedUpdateManyWithoutPaletNestedInput
@@ -540,6 +572,7 @@ export type PaletCreateWithoutDryKilnsInput = {
   sortimen: string
   grade: string
   totalVolume?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: string
   deletedAt?: Date | string | null
   detailPalet?: Prisma.DetailPaletCreateNestedManyWithoutPaletInput
@@ -552,6 +585,7 @@ export type PaletUncheckedCreateWithoutDryKilnsInput = {
   sortimen: string
   grade: string
   totalVolume?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: string
   deletedAt?: Date | string | null
   detailPalet?: Prisma.DetailPaletUncheckedCreateNestedManyWithoutPaletInput
@@ -579,6 +613,7 @@ export type PaletUpdateWithoutDryKilnsInput = {
   sortimen?: Prisma.StringFieldUpdateOperationsInput | string
   grade?: Prisma.StringFieldUpdateOperationsInput | string
   totalVolume?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detailPalet?: Prisma.DetailPaletUpdateManyWithoutPaletNestedInput
@@ -591,6 +626,7 @@ export type PaletUncheckedUpdateWithoutDryKilnsInput = {
   sortimen?: Prisma.StringFieldUpdateOperationsInput | string
   grade?: Prisma.StringFieldUpdateOperationsInput | string
   totalVolume?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stage?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detailPalet?: Prisma.DetailPaletUncheckedUpdateManyWithoutPaletNestedInput
@@ -643,6 +679,7 @@ export type PaletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sortimen?: boolean
   grade?: boolean
   totalVolume?: boolean
+  harga?: boolean
   stage?: boolean
   deletedAt?: boolean
   detailPalet?: boolean | Prisma.Palet$detailPaletArgs<ExtArgs>
@@ -657,6 +694,7 @@ export type PaletSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   sortimen?: boolean
   grade?: boolean
   totalVolume?: boolean
+  harga?: boolean
   stage?: boolean
   deletedAt?: boolean
 }, ExtArgs["result"]["palet"]>
@@ -668,6 +706,7 @@ export type PaletSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   sortimen?: boolean
   grade?: boolean
   totalVolume?: boolean
+  harga?: boolean
   stage?: boolean
   deletedAt?: boolean
 }, ExtArgs["result"]["palet"]>
@@ -679,11 +718,12 @@ export type PaletSelectScalar = {
   sortimen?: boolean
   grade?: boolean
   totalVolume?: boolean
+  harga?: boolean
   stage?: boolean
   deletedAt?: boolean
 }
 
-export type PaletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"idPalet" | "tanggalSticking" | "statusPalet" | "sortimen" | "grade" | "totalVolume" | "stage" | "deletedAt", ExtArgs["result"]["palet"]>
+export type PaletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"idPalet" | "tanggalSticking" | "statusPalet" | "sortimen" | "grade" | "totalVolume" | "harga" | "stage" | "deletedAt", ExtArgs["result"]["palet"]>
 export type PaletInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   detailPalet?: boolean | Prisma.Palet$detailPaletArgs<ExtArgs>
   dryKilns?: boolean | Prisma.Palet$dryKilnsArgs<ExtArgs>
@@ -705,6 +745,7 @@ export type $PaletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     sortimen: string
     grade: string
     totalVolume: runtime.Decimal
+    harga: runtime.Decimal | null
     stage: string
     deletedAt: Date | null
   }, ExtArgs["result"]["palet"]>
@@ -1138,6 +1179,7 @@ export interface PaletFieldRefs {
   readonly sortimen: Prisma.FieldRef<"Palet", 'String'>
   readonly grade: Prisma.FieldRef<"Palet", 'String'>
   readonly totalVolume: Prisma.FieldRef<"Palet", 'Decimal'>
+  readonly harga: Prisma.FieldRef<"Palet", 'Decimal'>
   readonly stage: Prisma.FieldRef<"Palet", 'String'>
   readonly deletedAt: Prisma.FieldRef<"Palet", 'DateTime'>
 }

@@ -410,6 +410,7 @@ export const ModelName = {
   Palet: 'Palet',
   DetailPalet: 'DetailPalet',
   DryKiln: 'DryKiln',
+  DetailDryKiln: 'DetailDryKiln',
   HasilDryKiln: 'HasilDryKiln',
   TransaksiPenjualan: 'TransaksiPenjualan',
   DetailPenjualan: 'DetailPenjualan',
@@ -429,7 +430,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "user" | "supplier" | "pengajuanPerubahanSupplier" | "customer" | "kavling" | "stokLog" | "transaksiPembelian" | "prosesSawmill" | "plank" | "palet" | "detailPalet" | "dryKiln" | "hasilDryKiln" | "transaksiPenjualan" | "detailPenjualan" | "detailPembelian"
+    modelProps: "role" | "user" | "supplier" | "pengajuanPerubahanSupplier" | "customer" | "kavling" | "stokLog" | "transaksiPembelian" | "prosesSawmill" | "plank" | "palet" | "detailPalet" | "dryKiln" | "detailDryKiln" | "hasilDryKiln" | "transaksiPenjualan" | "detailPenjualan" | "detailPembelian"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1395,6 +1396,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DetailDryKiln: {
+      payload: Prisma.$DetailDryKilnPayload<ExtArgs>
+      fields: Prisma.DetailDryKilnFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DetailDryKilnFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DetailDryKilnPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DetailDryKilnFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DetailDryKilnPayload>
+        }
+        findFirst: {
+          args: Prisma.DetailDryKilnFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DetailDryKilnPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DetailDryKilnFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DetailDryKilnPayload>
+        }
+        findMany: {
+          args: Prisma.DetailDryKilnFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DetailDryKilnPayload>[]
+        }
+        create: {
+          args: Prisma.DetailDryKilnCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DetailDryKilnPayload>
+        }
+        createMany: {
+          args: Prisma.DetailDryKilnCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DetailDryKilnCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DetailDryKilnPayload>[]
+        }
+        delete: {
+          args: Prisma.DetailDryKilnDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DetailDryKilnPayload>
+        }
+        update: {
+          args: Prisma.DetailDryKilnUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DetailDryKilnPayload>
+        }
+        deleteMany: {
+          args: Prisma.DetailDryKilnDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DetailDryKilnUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DetailDryKilnUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DetailDryKilnPayload>[]
+        }
+        upsert: {
+          args: Prisma.DetailDryKilnUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DetailDryKilnPayload>
+        }
+        aggregate: {
+          args: Prisma.DetailDryKilnAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDetailDryKiln>
+        }
+        groupBy: {
+          args: Prisma.DetailDryKilnGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DetailDryKilnGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DetailDryKilnCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DetailDryKilnCountAggregateOutputType> | number
+        }
+      }
+    }
     HasilDryKiln: {
       payload: Prisma.$HasilDryKilnPayload<ExtArgs>
       fields: Prisma.HasilDryKilnFieldRefs
@@ -1814,6 +1889,7 @@ export const StokLogScalarFieldEnum = {
   dimensiLog: 'dimensiLog',
   volumeLog: 'volumeLog',
   statusLog: 'statusLog',
+  suplier: 'suplier',
   harga: 'harga',
   tanggalMasuk: 'tanggalMasuk',
   deletedAt: 'deletedAt'
@@ -1872,6 +1948,7 @@ export const PaletScalarFieldEnum = {
   sortimen: 'sortimen',
   grade: 'grade',
   totalVolume: 'totalVolume',
+  harga: 'harga',
   stage: 'stage',
   deletedAt: 'deletedAt'
 } as const
@@ -1903,21 +1980,33 @@ export const DryKilnScalarFieldEnum = {
   tanggalKeluar: 'tanggalKeluar',
   deletedAt: 'deletedAt',
   statusPengeringan: 'statusPengeringan',
-  stage: 'stage'
+  stage: 'stage',
+  kodeLog: 'kodeLog',
+  kodePlank: 'kodePlank'
 } as const
 
 export type DryKilnScalarFieldEnum = (typeof DryKilnScalarFieldEnum)[keyof typeof DryKilnScalarFieldEnum]
 
 
+export const DetailDryKilnScalarFieldEnum = {
+  idDetailDryKiln: 'idDetailDryKiln',
+  idOven: 'idOven',
+  idPlank: 'idPlank',
+  deletedAt: 'deletedAt'
+} as const
+
+export type DetailDryKilnScalarFieldEnum = (typeof DetailDryKilnScalarFieldEnum)[keyof typeof DetailDryKilnScalarFieldEnum]
+
+
 export const HasilDryKilnScalarFieldEnum = {
-  idHasilDryKiln: 'idHasilDryKiln',
+  idHasilOven: 'idHasilOven',
   idOven: 'idOven',
   idPlank: 'idPlank',
   gradeAkhir: 'gradeAkhir',
   volumeAkhir: 'volumeAkhir',
   kadarAirAkhir: 'kadarAirAkhir',
   deletedAt: 'deletedAt',
-  statusKelayakanKayu: 'statusKelayakanKayu'
+  statusKelayakan: 'statusKelayakan'
 } as const
 
 export type HasilDryKilnScalarFieldEnum = (typeof HasilDryKilnScalarFieldEnum)[keyof typeof HasilDryKilnScalarFieldEnum]
@@ -1936,7 +2025,7 @@ export type TransaksiPenjualanScalarFieldEnum = (typeof TransaksiPenjualanScalar
 
 
 export const DetailPenjualanScalarFieldEnum = {
-  idDetailPenjualan: 'idDetailPenjualan',
+  idDetail: 'idDetail',
   idPenjualan: 'idPenjualan',
   referensiBarang: 'referensiBarang',
   idLog: 'idLog',
@@ -2297,6 +2386,7 @@ export type GlobalOmitConfig = {
   palet?: Prisma.PaletOmit
   detailPalet?: Prisma.DetailPaletOmit
   dryKiln?: Prisma.DryKilnOmit
+  detailDryKiln?: Prisma.DetailDryKilnOmit
   hasilDryKiln?: Prisma.HasilDryKilnOmit
   transaksiPenjualan?: Prisma.TransaksiPenjualanOmit
   detailPenjualan?: Prisma.DetailPenjualanOmit

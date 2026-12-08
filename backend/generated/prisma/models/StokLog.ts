@@ -57,6 +57,7 @@ export type StokLogMinAggregateOutputType = {
   dimensiLog: string | null
   volumeLog: runtime.Decimal | null
   statusLog: string | null
+  suplier: string | null
   harga: runtime.Decimal | null
   tanggalMasuk: Date | null
   deletedAt: Date | null
@@ -73,6 +74,7 @@ export type StokLogMaxAggregateOutputType = {
   dimensiLog: string | null
   volumeLog: runtime.Decimal | null
   statusLog: string | null
+  suplier: string | null
   harga: runtime.Decimal | null
   tanggalMasuk: Date | null
   deletedAt: Date | null
@@ -89,6 +91,7 @@ export type StokLogCountAggregateOutputType = {
   dimensiLog: number
   volumeLog: number
   statusLog: number
+  suplier: number
   harga: number
   tanggalMasuk: number
   deletedAt: number
@@ -127,6 +130,7 @@ export type StokLogMinAggregateInputType = {
   dimensiLog?: true
   volumeLog?: true
   statusLog?: true
+  suplier?: true
   harga?: true
   tanggalMasuk?: true
   deletedAt?: true
@@ -143,6 +147,7 @@ export type StokLogMaxAggregateInputType = {
   dimensiLog?: true
   volumeLog?: true
   statusLog?: true
+  suplier?: true
   harga?: true
   tanggalMasuk?: true
   deletedAt?: true
@@ -159,6 +164,7 @@ export type StokLogCountAggregateInputType = {
   dimensiLog?: true
   volumeLog?: true
   statusLog?: true
+  suplier?: true
   harga?: true
   tanggalMasuk?: true
   deletedAt?: true
@@ -257,13 +263,14 @@ export type StokLogGroupByOutputType = {
   kodeLog: string | null
   idPembelian: number | null
   asalSortimen: string
-  panjang: runtime.Decimal
-  diameter: runtime.Decimal
+  panjang: runtime.Decimal | null
+  diameter: runtime.Decimal | null
   dimensiLog: string
   volumeLog: runtime.Decimal
   statusLog: string
-  harga: runtime.Decimal
-  tanggalMasuk: Date
+  suplier: string | null
+  harga: runtime.Decimal | null
+  tanggalMasuk: Date | null
   deletedAt: Date | null
   _count: StokLogCountAggregateOutputType | null
   _avg: StokLogAvgAggregateOutputType | null
@@ -296,13 +303,14 @@ export type StokLogWhereInput = {
   kodeLog?: Prisma.StringNullableFilter<"StokLog"> | string | null
   idPembelian?: Prisma.IntNullableFilter<"StokLog"> | number | null
   asalSortimen?: Prisma.StringFilter<"StokLog"> | string
-  panjang?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFilter<"StokLog"> | string
   volumeLog?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFilter<"StokLog"> | string
-  harga?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFilter<"StokLog"> | Date | string
+  suplier?: Prisma.StringNullableFilter<"StokLog"> | string | null
+  harga?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
   kavling?: Prisma.XOR<Prisma.KavlingScalarRelationFilter, Prisma.KavlingWhereInput>
   planks?: Prisma.PlankListRelationFilter
@@ -317,13 +325,14 @@ export type StokLogOrderByWithRelationInput = {
   kodeLog?: Prisma.SortOrderInput | Prisma.SortOrder
   idPembelian?: Prisma.SortOrderInput | Prisma.SortOrder
   asalSortimen?: Prisma.SortOrder
-  panjang?: Prisma.SortOrder
-  diameter?: Prisma.SortOrder
+  panjang?: Prisma.SortOrderInput | Prisma.SortOrder
+  diameter?: Prisma.SortOrderInput | Prisma.SortOrder
   dimensiLog?: Prisma.SortOrder
   volumeLog?: Prisma.SortOrder
   statusLog?: Prisma.SortOrder
-  harga?: Prisma.SortOrder
-  tanggalMasuk?: Prisma.SortOrder
+  suplier?: Prisma.SortOrderInput | Prisma.SortOrder
+  harga?: Prisma.SortOrderInput | Prisma.SortOrder
+  tanggalMasuk?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   kavling?: Prisma.KavlingOrderByWithRelationInput
   planks?: Prisma.PlankOrderByRelationAggregateInput
@@ -341,13 +350,14 @@ export type StokLogWhereUniqueInput = Prisma.AtLeast<{
   kodeLog?: Prisma.StringNullableFilter<"StokLog"> | string | null
   idPembelian?: Prisma.IntNullableFilter<"StokLog"> | number | null
   asalSortimen?: Prisma.StringFilter<"StokLog"> | string
-  panjang?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFilter<"StokLog"> | string
   volumeLog?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFilter<"StokLog"> | string
-  harga?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFilter<"StokLog"> | Date | string
+  suplier?: Prisma.StringNullableFilter<"StokLog"> | string | null
+  harga?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
   kavling?: Prisma.XOR<Prisma.KavlingScalarRelationFilter, Prisma.KavlingWhereInput>
   planks?: Prisma.PlankListRelationFilter
@@ -362,13 +372,14 @@ export type StokLogOrderByWithAggregationInput = {
   kodeLog?: Prisma.SortOrderInput | Prisma.SortOrder
   idPembelian?: Prisma.SortOrderInput | Prisma.SortOrder
   asalSortimen?: Prisma.SortOrder
-  panjang?: Prisma.SortOrder
-  diameter?: Prisma.SortOrder
+  panjang?: Prisma.SortOrderInput | Prisma.SortOrder
+  diameter?: Prisma.SortOrderInput | Prisma.SortOrder
   dimensiLog?: Prisma.SortOrder
   volumeLog?: Prisma.SortOrder
   statusLog?: Prisma.SortOrder
-  harga?: Prisma.SortOrder
-  tanggalMasuk?: Prisma.SortOrder
+  suplier?: Prisma.SortOrderInput | Prisma.SortOrder
+  harga?: Prisma.SortOrderInput | Prisma.SortOrder
+  tanggalMasuk?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.StokLogCountOrderByAggregateInput
   _avg?: Prisma.StokLogAvgOrderByAggregateInput
@@ -386,26 +397,28 @@ export type StokLogScalarWhereWithAggregatesInput = {
   kodeLog?: Prisma.StringNullableWithAggregatesFilter<"StokLog"> | string | null
   idPembelian?: Prisma.IntNullableWithAggregatesFilter<"StokLog"> | number | null
   asalSortimen?: Prisma.StringWithAggregatesFilter<"StokLog"> | string
-  panjang?: Prisma.DecimalWithAggregatesFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalWithAggregatesFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.DecimalNullableWithAggregatesFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.DecimalNullableWithAggregatesFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringWithAggregatesFilter<"StokLog"> | string
   volumeLog?: Prisma.DecimalWithAggregatesFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringWithAggregatesFilter<"StokLog"> | string
-  harga?: Prisma.DecimalWithAggregatesFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeWithAggregatesFilter<"StokLog"> | Date | string
+  suplier?: Prisma.StringNullableWithAggregatesFilter<"StokLog"> | string | null
+  harga?: Prisma.DecimalNullableWithAggregatesFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.DateTimeNullableWithAggregatesFilter<"StokLog"> | Date | string | null
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"StokLog"> | Date | string | null
 }
 
 export type StokLogCreateInput = {
   kodeLog?: string | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
   kavling: Prisma.KavlingCreateNestedOneWithoutStokLogsInput
   planks?: Prisma.PlankCreateNestedManyWithoutStokLogInput
@@ -420,13 +433,14 @@ export type StokLogUncheckedCreateInput = {
   kodeLog?: string | null
   idPembelian?: number | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
   planks?: Prisma.PlankUncheckedCreateNestedManyWithoutStokLogInput
   detailPenjualan?: Prisma.DetailPenjualanUncheckedCreateNestedManyWithoutStokLogInput
@@ -436,13 +450,14 @@ export type StokLogUncheckedCreateInput = {
 export type StokLogUpdateInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kavling?: Prisma.KavlingUpdateOneRequiredWithoutStokLogsNestedInput
   planks?: Prisma.PlankUpdateManyWithoutStokLogNestedInput
@@ -457,13 +472,14 @@ export type StokLogUncheckedUpdateInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planks?: Prisma.PlankUncheckedUpdateManyWithoutStokLogNestedInput
   detailPenjualan?: Prisma.DetailPenjualanUncheckedUpdateManyWithoutStokLogNestedInput
@@ -476,26 +492,28 @@ export type StokLogCreateManyInput = {
   kodeLog?: string | null
   idPembelian?: number | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
 }
 
 export type StokLogUpdateManyMutationInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
@@ -505,13 +523,14 @@ export type StokLogUncheckedUpdateManyInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
@@ -536,6 +555,7 @@ export type StokLogCountOrderByAggregateInput = {
   dimensiLog?: Prisma.SortOrder
   volumeLog?: Prisma.SortOrder
   statusLog?: Prisma.SortOrder
+  suplier?: Prisma.SortOrder
   harga?: Prisma.SortOrder
   tanggalMasuk?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -562,6 +582,7 @@ export type StokLogMaxOrderByAggregateInput = {
   dimensiLog?: Prisma.SortOrder
   volumeLog?: Prisma.SortOrder
   statusLog?: Prisma.SortOrder
+  suplier?: Prisma.SortOrder
   harga?: Prisma.SortOrder
   tanggalMasuk?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -578,6 +599,7 @@ export type StokLogMinOrderByAggregateInput = {
   dimensiLog?: Prisma.SortOrder
   volumeLog?: Prisma.SortOrder
   statusLog?: Prisma.SortOrder
+  suplier?: Prisma.SortOrder
   harga?: Prisma.SortOrder
   tanggalMasuk?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -643,6 +665,14 @@ export type StokLogUncheckedUpdateManyWithoutKavlingNestedInput = {
   update?: Prisma.StokLogUpdateWithWhereUniqueWithoutKavlingInput | Prisma.StokLogUpdateWithWhereUniqueWithoutKavlingInput[]
   updateMany?: Prisma.StokLogUpdateManyWithWhereWithoutKavlingInput | Prisma.StokLogUpdateManyWithWhereWithoutKavlingInput[]
   deleteMany?: Prisma.StokLogScalarWhereInput | Prisma.StokLogScalarWhereInput[]
+}
+
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type DecimalFieldUpdateOperationsInput = {
@@ -742,13 +772,14 @@ export type StokLogUpdateOneWithoutDetailPenjualanNestedInput = {
 export type StokLogCreateWithoutKavlingInput = {
   kodeLog?: string | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
   planks?: Prisma.PlankCreateNestedManyWithoutStokLogInput
   detailPenjualan?: Prisma.DetailPenjualanCreateNestedManyWithoutStokLogInput
@@ -761,13 +792,14 @@ export type StokLogUncheckedCreateWithoutKavlingInput = {
   kodeLog?: string | null
   idPembelian?: number | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
   planks?: Prisma.PlankUncheckedCreateNestedManyWithoutStokLogInput
   detailPenjualan?: Prisma.DetailPenjualanUncheckedCreateNestedManyWithoutStokLogInput
@@ -809,26 +841,28 @@ export type StokLogScalarWhereInput = {
   kodeLog?: Prisma.StringNullableFilter<"StokLog"> | string | null
   idPembelian?: Prisma.IntNullableFilter<"StokLog"> | number | null
   asalSortimen?: Prisma.StringFilter<"StokLog"> | string
-  panjang?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFilter<"StokLog"> | string
   volumeLog?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFilter<"StokLog"> | string
-  harga?: Prisma.DecimalFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFilter<"StokLog"> | Date | string
+  suplier?: Prisma.StringNullableFilter<"StokLog"> | string | null
+  harga?: Prisma.DecimalNullableFilter<"StokLog"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"StokLog"> | Date | string | null
 }
 
 export type StokLogCreateWithoutTransaksiPembelianInput = {
   kodeLog?: string | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
   kavling: Prisma.KavlingCreateNestedOneWithoutStokLogsInput
   planks?: Prisma.PlankCreateNestedManyWithoutStokLogInput
@@ -841,13 +875,14 @@ export type StokLogUncheckedCreateWithoutTransaksiPembelianInput = {
   idKavling: number
   kodeLog?: string | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
   planks?: Prisma.PlankUncheckedCreateNestedManyWithoutStokLogInput
   detailPenjualan?: Prisma.DetailPenjualanUncheckedCreateNestedManyWithoutStokLogInput
@@ -883,13 +918,14 @@ export type StokLogUpdateManyWithWhereWithoutTransaksiPembelianInput = {
 export type StokLogCreateWithoutProsesSawmillInput = {
   kodeLog?: string | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
   kavling: Prisma.KavlingCreateNestedOneWithoutStokLogsInput
   planks?: Prisma.PlankCreateNestedManyWithoutStokLogInput
@@ -903,13 +939,14 @@ export type StokLogUncheckedCreateWithoutProsesSawmillInput = {
   kodeLog?: string | null
   idPembelian?: number | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
   planks?: Prisma.PlankUncheckedCreateNestedManyWithoutStokLogInput
   detailPenjualan?: Prisma.DetailPenjualanUncheckedCreateNestedManyWithoutStokLogInput
@@ -934,13 +971,14 @@ export type StokLogUpdateToOneWithWhereWithoutProsesSawmillInput = {
 export type StokLogUpdateWithoutProsesSawmillInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kavling?: Prisma.KavlingUpdateOneRequiredWithoutStokLogsNestedInput
   planks?: Prisma.PlankUpdateManyWithoutStokLogNestedInput
@@ -954,13 +992,14 @@ export type StokLogUncheckedUpdateWithoutProsesSawmillInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planks?: Prisma.PlankUncheckedUpdateManyWithoutStokLogNestedInput
   detailPenjualan?: Prisma.DetailPenjualanUncheckedUpdateManyWithoutStokLogNestedInput
@@ -969,13 +1008,14 @@ export type StokLogUncheckedUpdateWithoutProsesSawmillInput = {
 export type StokLogCreateWithoutPlanksInput = {
   kodeLog?: string | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
   kavling: Prisma.KavlingCreateNestedOneWithoutStokLogsInput
   detailPenjualan?: Prisma.DetailPenjualanCreateNestedManyWithoutStokLogInput
@@ -989,13 +1029,14 @@ export type StokLogUncheckedCreateWithoutPlanksInput = {
   kodeLog?: string | null
   idPembelian?: number | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
   detailPenjualan?: Prisma.DetailPenjualanUncheckedCreateNestedManyWithoutStokLogInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutStokLogInput
@@ -1020,13 +1061,14 @@ export type StokLogUpdateToOneWithWhereWithoutPlanksInput = {
 export type StokLogUpdateWithoutPlanksInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kavling?: Prisma.KavlingUpdateOneRequiredWithoutStokLogsNestedInput
   detailPenjualan?: Prisma.DetailPenjualanUpdateManyWithoutStokLogNestedInput
@@ -1040,13 +1082,14 @@ export type StokLogUncheckedUpdateWithoutPlanksInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detailPenjualan?: Prisma.DetailPenjualanUncheckedUpdateManyWithoutStokLogNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutStokLogNestedInput
@@ -1055,13 +1098,14 @@ export type StokLogUncheckedUpdateWithoutPlanksInput = {
 export type StokLogCreateWithoutDetailPenjualanInput = {
   kodeLog?: string | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
   kavling: Prisma.KavlingCreateNestedOneWithoutStokLogsInput
   planks?: Prisma.PlankCreateNestedManyWithoutStokLogInput
@@ -1075,13 +1119,14 @@ export type StokLogUncheckedCreateWithoutDetailPenjualanInput = {
   kodeLog?: string | null
   idPembelian?: number | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
   planks?: Prisma.PlankUncheckedCreateNestedManyWithoutStokLogInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutStokLogInput
@@ -1106,13 +1151,14 @@ export type StokLogUpdateToOneWithWhereWithoutDetailPenjualanInput = {
 export type StokLogUpdateWithoutDetailPenjualanInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kavling?: Prisma.KavlingUpdateOneRequiredWithoutStokLogsNestedInput
   planks?: Prisma.PlankUpdateManyWithoutStokLogNestedInput
@@ -1126,13 +1172,14 @@ export type StokLogUncheckedUpdateWithoutDetailPenjualanInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planks?: Prisma.PlankUncheckedUpdateManyWithoutStokLogNestedInput
   prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutStokLogNestedInput
@@ -1143,26 +1190,28 @@ export type StokLogCreateManyKavlingInput = {
   kodeLog?: string | null
   idPembelian?: number | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
 }
 
 export type StokLogUpdateWithoutKavlingInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planks?: Prisma.PlankUpdateManyWithoutStokLogNestedInput
   detailPenjualan?: Prisma.DetailPenjualanUpdateManyWithoutStokLogNestedInput
@@ -1175,13 +1224,14 @@ export type StokLogUncheckedUpdateWithoutKavlingInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planks?: Prisma.PlankUncheckedUpdateManyWithoutStokLogNestedInput
   detailPenjualan?: Prisma.DetailPenjualanUncheckedUpdateManyWithoutStokLogNestedInput
@@ -1193,13 +1243,14 @@ export type StokLogUncheckedUpdateManyWithoutKavlingInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idPembelian?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
@@ -1208,26 +1259,28 @@ export type StokLogCreateManyTransaksiPembelianInput = {
   idKavling: number
   kodeLog?: string | null
   asalSortimen: string
-  panjang: runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter: runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog: string
   volumeLog: runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog: string
-  harga: runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Date | string
+  suplier?: string | null
+  harga?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Date | string | null
   deletedAt?: Date | string | null
 }
 
 export type StokLogUpdateWithoutTransaksiPembelianInput = {
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kavling?: Prisma.KavlingUpdateOneRequiredWithoutStokLogsNestedInput
   planks?: Prisma.PlankUpdateManyWithoutStokLogNestedInput
@@ -1240,13 +1293,14 @@ export type StokLogUncheckedUpdateWithoutTransaksiPembelianInput = {
   idKavling?: Prisma.IntFieldUpdateOperationsInput | number
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planks?: Prisma.PlankUncheckedUpdateManyWithoutStokLogNestedInput
   detailPenjualan?: Prisma.DetailPenjualanUncheckedUpdateManyWithoutStokLogNestedInput
@@ -1258,13 +1312,14 @@ export type StokLogUncheckedUpdateManyWithoutTransaksiPembelianInput = {
   idKavling?: Prisma.IntFieldUpdateOperationsInput | number
   kodeLog?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   asalSortimen?: Prisma.StringFieldUpdateOperationsInput | string
-  panjang?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  diameter?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  panjang?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  diameter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   dimensiLog?: Prisma.StringFieldUpdateOperationsInput | string
   volumeLog?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   statusLog?: Prisma.StringFieldUpdateOperationsInput | string
-  harga?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  tanggalMasuk?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suplier?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  harga?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  tanggalMasuk?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
@@ -1328,6 +1383,7 @@ export type StokLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   dimensiLog?: boolean
   volumeLog?: boolean
   statusLog?: boolean
+  suplier?: boolean
   harga?: boolean
   tanggalMasuk?: boolean
   deletedAt?: boolean
@@ -1350,6 +1406,7 @@ export type StokLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   dimensiLog?: boolean
   volumeLog?: boolean
   statusLog?: boolean
+  suplier?: boolean
   harga?: boolean
   tanggalMasuk?: boolean
   deletedAt?: boolean
@@ -1368,6 +1425,7 @@ export type StokLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   dimensiLog?: boolean
   volumeLog?: boolean
   statusLog?: boolean
+  suplier?: boolean
   harga?: boolean
   tanggalMasuk?: boolean
   deletedAt?: boolean
@@ -1386,12 +1444,13 @@ export type StokLogSelectScalar = {
   dimensiLog?: boolean
   volumeLog?: boolean
   statusLog?: boolean
+  suplier?: boolean
   harga?: boolean
   tanggalMasuk?: boolean
   deletedAt?: boolean
 }
 
-export type StokLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"idLog" | "idKavling" | "kodeLog" | "idPembelian" | "asalSortimen" | "panjang" | "diameter" | "dimensiLog" | "volumeLog" | "statusLog" | "harga" | "tanggalMasuk" | "deletedAt", ExtArgs["result"]["stokLog"]>
+export type StokLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"idLog" | "idKavling" | "kodeLog" | "idPembelian" | "asalSortimen" | "panjang" | "diameter" | "dimensiLog" | "volumeLog" | "statusLog" | "suplier" | "harga" | "tanggalMasuk" | "deletedAt", ExtArgs["result"]["stokLog"]>
 export type StokLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   kavling?: boolean | Prisma.KavlingDefaultArgs<ExtArgs>
   planks?: boolean | Prisma.StokLog$planksArgs<ExtArgs>
@@ -1424,13 +1483,14 @@ export type $StokLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     kodeLog: string | null
     idPembelian: number | null
     asalSortimen: string
-    panjang: runtime.Decimal
-    diameter: runtime.Decimal
+    panjang: runtime.Decimal | null
+    diameter: runtime.Decimal | null
     dimensiLog: string
     volumeLog: runtime.Decimal
     statusLog: string
-    harga: runtime.Decimal
-    tanggalMasuk: Date
+    suplier: string | null
+    harga: runtime.Decimal | null
+    tanggalMasuk: Date | null
     deletedAt: Date | null
   }, ExtArgs["result"]["stokLog"]>
   composites: {}
@@ -1870,6 +1930,7 @@ export interface StokLogFieldRefs {
   readonly dimensiLog: Prisma.FieldRef<"StokLog", 'String'>
   readonly volumeLog: Prisma.FieldRef<"StokLog", 'Decimal'>
   readonly statusLog: Prisma.FieldRef<"StokLog", 'String'>
+  readonly suplier: Prisma.FieldRef<"StokLog", 'String'>
   readonly harga: Prisma.FieldRef<"StokLog", 'Decimal'>
   readonly tanggalMasuk: Prisma.FieldRef<"StokLog", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"StokLog", 'DateTime'>

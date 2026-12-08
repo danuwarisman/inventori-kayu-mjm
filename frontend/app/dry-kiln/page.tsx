@@ -79,27 +79,31 @@ export default function DryKilnPage() {
   const [isNewBatchOpen, setIsNewBatchOpen] = useState(false);
 
   // Updated to accept a single palet (PraDryKilnBatch) and send it to dry kiln
-  const handleNewBatchSubmit = async (selectedBatch: PraDryKilnBatch) => {
-    setIsNewBatchOpen(false);
-    setPageError(null);
+  const handleNewBatchSubmit = async (
+  selectedBatch: PraDryKilnBatch,
+  selectedPlankIds: number[],
+) => {
+  setIsNewBatchOpen(false);
+  setPageError(null);
 
-    try {
-      const saved = await dryKilnApi.create({
-        idPalet: selectedBatch.idPalet,
-        date: toISODate(),
-      });
+  try {
+    const saved = await dryKilnApi.create({
+      idPalet: selectedBatch.idPalet,
+      idPlanks: selectedPlankIds,
+      date: toISODate(),
+    });
 
-      setItems((prev) => [saved, ...prev]);
-      await fetchPraBatches();
-    } catch (err) {
-      setPageError(
-        `Gagal memasukkan Palet ke Dry Kiln. ${getApiErrorMessage(
-          err,
-          'Silakan coba lagi.'
-        )}`
-      );
-    }
-  };
+    setItems((prev) => [saved, ...prev]);
+    await fetchPraBatches();
+  } catch (err) {
+    setPageError(
+      `Gagal memasukkan Palet ke Dry Kiln. ${getApiErrorMessage(
+        err,
+        'Silakan coba lagi.',
+      )}`,
+    );
+  }
+};
   
   const filteredItems = items.filter((item) => {
     const matchesSortimen =

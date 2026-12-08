@@ -38,6 +38,7 @@ export interface DryKilnItem {
 }
 export interface DryKilnCreatePayload {
   idPalet: number;
+  idPlanks: number[];
   date?: string;
 }
 export interface DryKilnFormData {
