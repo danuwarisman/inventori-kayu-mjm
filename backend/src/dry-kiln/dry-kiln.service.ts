@@ -425,9 +425,9 @@ export class DryKilnService {
         );
 
         // Kembalikan hanya Plank yang tidak terhubung ke batch aktif lain.
-        const plankIdsToRestore = plankIds.filter(
+        const plankIdsToRestore: number[] = plankIds.filter(
           (plankId) => !plankIdsInOtherBatches.has(plankId),
-        );
+        ) as number[];
 
         if (plankIdsToRestore.length > 0) {
           await tx.plank.updateMany({

@@ -19,6 +19,7 @@ export class StockReportsService {
   async findAll() {
     const palets = await this.prisma.palet.findMany({
       where: { deletedAt: null },
+      take: 300,
       include: {
         detailPalet: {
           where: {
