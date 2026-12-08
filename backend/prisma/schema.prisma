@@ -177,6 +177,7 @@ model Palet {
   sortimen        String    @db.VarChar(50)
   grade           String    @db.VarChar(20)
   totalVolume     Decimal   @default(0) @map("total_volume") @db.Decimal(10, 3)
+  harga           Decimal?  @map("harga") @db.Decimal(15, 2)
   stage           String    @default("Pra-Dry Kiln") @db.VarChar(30)
   deletedAt       DateTime? @map("deleted_at")
 

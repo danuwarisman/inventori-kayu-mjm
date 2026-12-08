@@ -35,11 +35,9 @@ export class DryKilnService {
       .filter((detail: any) => detail.plank && !detail.plank.deletedAt)
       .map((detail: any) => detail.plank);
 
-
     const firstPlank = planks[0];
     const totalVolumePlank = planks.reduce(
-      (total: number, plank: any) =>
-        total + Number(plank.volumePlank ?? 0),
+      (total: number, plank: any) => total + Number(plank.volumePlank ?? 0),
       0,
     );
     const date = item.tanggalMasuk

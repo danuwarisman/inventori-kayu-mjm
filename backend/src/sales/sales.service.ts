@@ -1,0 +1,221 @@
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateSalesDto } from './dto/create-sales.dto';
+import { StatusPenjualan } from '../../generated/prisma/enums';
+
+@Injectable()
+export class SalesService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  private calculateAutoPrice(
+    grade: string,
+    thickness: number,
+    randomant: number,
+  ): number {
+    const base =
+      grade === 'Grade A' ? 4500000 : grade === 'Grade B' ? 3500000 : 2500000;
+    const factor = 1 + Math.max(0, randomant - 40) / 200;
+    return Math.round(base * factor);
+  }
+
+  async findAll() {
+    return this.prisma.transaksiPenjualan.findMany({
+      where: { deletedAt: null },
+      include: {
+        customer: true,
+        user: {
+          select: { id: true, username: true, nama: true },
+        },
+        detailPenjualan: {
+          include: {
+            plank: true,
+          },
+        },
+      },
+      orderBy: { idPenjualan: 'desc' },
+    });
+  }
+
+  async findOne(id: number) {
+    const sale = await this.prisma.transaksiPenjualan.findFirst({
+      where: { idPenjualan: id, deletedAt: null },
+      include: {
+        customer: true,
+        user: {
+          select: { id: true, username: true, nama: true },
+        },
+        detailPenjualan: {
+          include: {
+            plank: true,
+          },
+        },
+      },
+    });
+
+    if (!sale) {
+      throw new NotFoundException(`Transaksi penjualan #${id} tidak ditemukan`);
+    }
+
+    return sale;
+  }
+
+  async create(dto: CreateSalesDto) {
+    const customer = await this.prisma.customer.findUnique({
+      where: { idCustomer: dto.idCustomer },
+    });
+
+    if (!customer || customer.deletedAt) {
+      throw new NotFoundException('Customer tidak ditemukan');
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: dto.idUser },
+    });
+
+    if (!user || user.deletedAt) {
+      throw new NotFoundException('User tidak ditemukan');
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const transaksi = await tx.transaksiPenjualan.create({
+        data: {
+          idCustomer: dto.idCustomer,
+          idUserInput: dto.idUser,
+          tanggalJual: new Date(dto.tanggalJual),
+          statusPenjualan: StatusPenjualan.DISETUJUI,
+        },
+      });
+
+      for (const item of dto.detailPenjualan) {
+        let hargaSatuan = item.hargaSatuan;
+        let grade = 'Grade A';
+        let thickness = 2.5;
+        let randomant = 45;
+
+        if (item.idPalet) {
+          const palet = await tx.palet.findUnique({
+            where: { idPalet: item.idPalet },
+            include: {
+              detailPalet: {
+                include: {
+                  plank: {
+                    include: {
+                      stokLog: true,
+                    },
+                  },
+                },
+              },
+            },
+          });
+
+          if (!palet) {
+            throw new NotFoundException(
+              `Palet #${item.idPalet} tidak ditemukan`,
+            );
+          }
+
+          grade = palet.grade || 'Grade A';
+          const firstPlank = palet.detailPalet[0]?.plank;
+          thickness = firstPlank ? Number(firstPlank.tinggi ?? 2.5) : 2.5;
+
+          // Calculate randomant for palet
+          const planks = palet.detailPalet.map((d) => d.plank);
+          const totalVolPlank = planks.reduce(
+            (sum, p) => sum + Number(p.volumePlank),
+            0,
+          );
+          const uniqueLogs = Array.from(
+            new Set(planks.map((p) => p.stokLog).filter(Boolean)),
+          );
+          const totalVolLog = uniqueLogs.reduce(
+            (sum, l) => sum + Number(l?.volumeLog ?? 1),
+            0,
+          );
+          randomant =
+            totalVolLog > 0 ? (totalVolPlank / totalVolLog) * 100 : 45;
+
+          if (!hargaSatuan) {
+            hargaSatuan = (palet as any).harga
+              ? Number((palet as any).harga)
+              : this.calculateAutoPrice(grade, thickness, randomant);
+          }
+
+          for (const dPalet of palet.detailPalet) {
+            await tx.detailPenjualan.create({
+              data: {
+                idPenjualan: transaksi.idPenjualan,
+                referensiBarang: `PAL-${palet.idPalet}`,
+                idPlank: dPalet.idPlank,
+                kuantitasTerjual: dPalet.plank.volumePlank,
+                hargaSatuan,
+              },
+            });
+            await tx.plank.update({
+              where: { idPlank: dPalet.idPlank },
+              data: { stage: 'Terjual' },
+            });
+          }
+        } else if (item.idPlank) {
+          const plank = await tx.plank.findUnique({
+            where: { idPlank: item.idPlank },
+            include: { stokLog: true },
+          });
+
+          if (!plank) {
+            throw new NotFoundException(
+              `Plank #${item.idPlank} tidak ditemukan`,
+            );
+          }
+
+          grade = plank.gradePapan || 'Grade A';
+          thickness = Number(plank.tinggi ?? 2.5);
+          const logVol = plank.stokLog ? Number(plank.stokLog.volumeLog) : 1;
+          randomant =
+            logVol > 0 ? (Number(plank.volumePlank) / logVol) * 100 : 45;
+
+          if (!hargaSatuan) {
+            hargaSatuan = this.calculateAutoPrice(grade, thickness, randomant);
+          }
+
+          await tx.detailPenjualan.create({
+            data: {
+              idPenjualan: transaksi.idPenjualan,
+              referensiBarang: plank.kodePlank || `PLK-${plank.idPlank}`,
+              idPlank: plank.idPlank,
+              kuantitasTerjual: item.kuantitasTerjual || plank.volumePlank,
+              hargaSatuan,
+            },
+          });
+
+          await tx.plank.update({
+            where: { idPlank: plank.idPlank },
+            data: { stage: 'Terjual' },
+          });
+        }
+      }
+
+      return tx.transaksiPenjualan.findUnique({
+        where: { idPenjualan: transaksi.idPenjualan },
+        include: {
+          customer: true,
+          user: { select: { id: true, username: true, nama: true } },
+          detailPenjualan: {
+            include: { plank: true },
+          },
+        },
+      });
+    });
+  }
+
+  async remove(id: number) {
+    await this.findOne(id);
+    return this.prisma.transaksiPenjualan.update({
+      where: { idPenjualan: id },
+      data: { deletedAt: new Date() },
+    });
+  }
+}
