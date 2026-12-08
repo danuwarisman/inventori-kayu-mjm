@@ -176,7 +176,7 @@ async function main() {
       gradeAkhir: 'Grade A',
       volumeAkhir: 0.112,
       kadarAirAkhir: 12.5,
-      statusKelayakanKayu: StatusKelayakanKayu.SIAP_JUAL,
+      statusKelayakan: StatusKelayakanKayu.SIAP_JUAL,
     },
   });
 

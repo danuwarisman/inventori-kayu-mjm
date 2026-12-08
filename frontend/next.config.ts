@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
     // 3. Jika production (Docker Compose): default ke service container http://backend:3001
     const defaultTarget =
       process.env.NODE_ENV === "production"
-        ? "http://backend:3001"
+        ? "http://127.0.0.1:3001"
         : "http://127.0.0.1:8080/api-proxy";
 
     const targetUrl = process.env.INTERNAL_API_URL || defaultTarget;

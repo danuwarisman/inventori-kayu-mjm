@@ -38,6 +38,8 @@ export default function StockReportsPage() {
   >(new Map());
   const [selectedPallet, setSelectedPallet] = useState<{
     id: string;
+    volume: number;
+    jumlahPlank: number;
     planks: StockReportPlank[];
   } | null>(null);
   const [summary, setSummary] = useState<
@@ -426,27 +428,25 @@ export default function StockReportsPage() {
             <thead>
               <tr className="border-b border-green-700 text-green-700 font-bold uppercase tracking-wider">
                 <th className="py-3 px-3 text-center">ID PALET</th>
-                <th className="py-3 px-3 text-center">SORTIMEN</th>
                 <th className="py-3 px-3 text-center">KETEBALAN</th>
                 <th className="py-3 px-3 text-center">PANJANG</th>
                 <th className="py-3 px-3 text-center">LEBAR</th>
+                <th className="py-3 px-3 text-center">TOTAL VOLUME</th>
                 <th className="py-3 px-3 text-center">GRADE</th>
-                <th className="py-3 px-3 text-center">JUMLAH PAPAN</th>
-                <th className="py-3 px-3 text-center">VOLUME SIAP JUAL</th>
-                <th className="py-3 px-3 text-center">STATUS STOK</th>
+                <th className="py-3 px-3 text-center">STAGE</th>
                 <th className="py-3 px-3 text-center">DETAIL</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
               {isLoadingStocks ? (
                 <tr>
-                  <td colSpan={10} className="py-14 text-center text-stone-400">
+                  <td colSpan={8} className="py-14 text-center text-stone-400">
                     Memuat data stok...
                   </td>
                 </tr>
               ) : filteredStocks.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-14 text-center">
+                  <td colSpan={8} className="py-14 text-center">
                     <div className="flex flex-col items-center justify-center gap-2 text-stone-400">
                       <Inbox className="w-8 h-8 stroke-[1.5]" />
                       <p className="text-sm font-semibold text-stone-600">
@@ -464,18 +464,16 @@ export default function StockReportsPage() {
                     key={item.id_log}
                     className="text-green-700 hover:bg-stone-50 transition-colors"
                   >
-                    <td className="py-3 px-3 text-center font-mono font-medium">{item.id_palet ?? '-'}</td>
-                    <td className="py-3 px-3 text-center">{item.sortimen}</td>
+                    <td className="py-3 px-3 text-center font-mono font-medium whitespace-nowrap">{item.id_palet ?? '-'}</td>
                     <td className="py-3 px-3 text-center whitespace-nowrap">{item.thicknessRange}</td>
                     <td className="py-3 px-3 text-center whitespace-nowrap">{item.lengthRange}</td>
                     <td className="py-3 px-3 text-center whitespace-nowrap">{item.widthRange}</td>
+                    <td className="py-3 px-3 text-center font-medium whitespace-nowrap">{Number(item.volume).toFixed(3)} m³</td>
                     <td className="py-3 px-3 text-center">
                       <span className="inline-block px-2 py-0.5 border border-green-700 rounded-xs text-[11px] font-semibold">{item.grade}</span>
                     </td>
-                    <td className="py-3 px-3 text-center">{getPlankCount(item)}</td>
-                    <td className="py-3 px-3 text-center">{Number(item.volume).toFixed(3)} m³</td>
                     <td className="py-3 px-3 text-center">
-                      <span className={`inline-block px-4 py-1 rounded-full text-xs font-medium tracking-wide shadow-2xs ${getStatusBadge(item.status)}`}>
+                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
                         {item.status}
                       </span>
                     </td>
@@ -485,6 +483,8 @@ export default function StockReportsPage() {
                         onClick={() =>
                           setSelectedPallet({
                             id: item.id_palet ?? '-',
+                            volume: Number(item.volume),
+                            jumlahPlank: (stockPlanksByPallet.get(item.id_palet ?? '') ?? []).length,
                             planks:
                               stockPlanksByPallet.get(item.id_palet ?? '') ?? [],
                           })
@@ -518,14 +518,14 @@ export default function StockReportsPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="stock-pallet-detail-title"
-            className="relative w-full max-w-[900px] p-5 bg-orange-50 rounded-[10px] border border-stone-300 shadow-xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto"
+            className="relative w-full max-w-[1000px] p-5 bg-orange-50 rounded-[10px] border border-stone-300 shadow-xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto"
           >
             <div className="flex justify-between items-center pb-2 border-b border-stone-300/60">
               <h2
                 id="stock-pallet-detail-title"
                 className="text-stone-800 text-xl font-bold"
               >
-                Detail Plank {selectedPallet.id}
+                Detail Palet Dry-Kiln ({selectedPallet.id})
               </h2>
               <button
                 type="button"
@@ -537,23 +537,43 @@ export default function StockReportsPage() {
               </button>
             </div>
 
-            <div className="overflow-x-auto p-4 bg-white/80 rounded-[10px] border border-stone-300 text-xs">
+            <div className="p-4 bg-white/80 rounded-[10px] border border-stone-800/80 text-xs overflow-x-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <div className="flex flex-col gap-1">
+                  <label className="font-semibold text-green-700">ID PALET</label>
+                  <div className="h-10 px-4 flex items-center bg-white border border-stone-900 rounded font-mono font-medium text-green-700">
+                    {selectedPallet.id}
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="font-semibold text-green-700">JUMLAH PLANK</label>
+                  <div className="h-10 px-4 flex items-center bg-white border border-stone-900 rounded font-medium text-green-700">
+                    {selectedPallet.jumlahPlank}
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="font-semibold text-green-700">TOTAL VOLUME</label>
+                  <div className="h-10 px-4 flex items-center bg-white border border-stone-900 rounded font-medium text-green-700">
+                    {selectedPallet.volume.toFixed(3)} m³
+                  </div>
+                </div>
+              </div>
+
               <table className="w-full text-xs text-left">
                 <thead>
                   <tr className="border-b border-green-700 text-green-700 font-bold uppercase tracking-wider whitespace-nowrap">
+                    <th className="py-2.5 px-2 text-center">ID LOG</th>
                     <th className="py-2.5 px-2 text-center">ID PLANK</th>
-                    <th className="py-2.5 px-2 text-center">KETEBALAN</th>
-                    <th className="py-2.5 px-2 text-center">PANJANG</th>
-                    <th className="py-2.5 px-2 text-center">LEBAR</th>
-                    <th className="py-2.5 px-2 text-center">GRADE</th>
+                    <th className="py-2.5 px-2 text-center">DIMENSI</th>
                     <th className="py-2.5 px-2 text-center">VOLUME</th>
-                    <th className="py-2.5 px-2 text-center">STATUS KELAYAKAN</th>
+                    <th className="py-2.5 px-2 text-center">GRADE</th>
+                    <th className="py-2.5 px-2 text-center">STATUS</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
                   {selectedPallet.planks.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-stone-500">
+                      <td colSpan={6} className="py-8 text-center text-stone-500">
                         Detail plank tidak tersedia untuk palet ini.
                       </td>
                     </tr>
@@ -561,22 +581,19 @@ export default function StockReportsPage() {
                     selectedPallet.planks.map((plank) => (
                       <tr key={plank.idPlank} className="text-green-700">
                         <td className="py-2 px-2 text-center font-mono">
+                          {plank.kodeLog ?? '-'}
+                        </td>
+                        <td className="py-2 px-2 text-center font-mono">
                           {plank.kodePlank}
                         </td>
                         <td className="py-2 px-2 text-center whitespace-nowrap">
-                          {plank.ketebalan} cm
+                          {plank.ketebalan}cm x {plank.lebar}cm x {plank.panjang}cm
                         </td>
-                        <td className="py-2 px-2 text-center whitespace-nowrap">
-                          {plank.panjang} cm
-                        </td>
-                        <td className="py-2 px-2 text-center whitespace-nowrap">
-                          {plank.lebar} cm
-                        </td>
-                        <td className="py-2 px-2 text-center">{plank.grade}</td>
-                        <td className="py-2 px-2 text-center whitespace-nowrap">
+                        <td className="py-2 px-2 text-center font-medium">
                           {Number(plank.volume).toFixed(3)} m³
                         </td>
-                        <td className="py-2 px-2 text-center whitespace-nowrap">
+                        <td className="py-2 px-2 text-center">{plank.grade}</td>
+                        <td className="py-2 px-2 text-center">
                           {plank.statusKelayakan
                             ? plank.statusKelayakan.replace(/_/g, ' ')
                             : plank.siapJual

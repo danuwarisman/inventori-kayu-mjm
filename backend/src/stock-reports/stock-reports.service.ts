@@ -54,14 +54,15 @@ export class StockReportsService {
         return {
           idPlank: plank.idPlank,
           kodePlank: plank.kodePlank ?? `P-${plank.idPlank}`,
+          kodeLog: plank.stokLog?.kodeLog ?? '-',
           grade: hasil?.gradeAkhir ?? plank.gradePapan,
           ketebalan: Number(plank.tinggi ?? 0),
           lebar: Number(plank.lebar ?? 0),
           panjang: Number(plank.panjang ?? 0),
           volume: Number(hasil?.volumeAkhir ?? plank.volumePlank),
-          statusKelayakan: hasil?.statusKelayakanKayu ?? null,
+          statusKelayakan: hasil?.statusKelayakan ?? null,
           siapJual:
-            hasil?.statusKelayakanKayu === 'SIAP_JUAL' ||
+            hasil?.statusKelayakan === 'SIAP_JUAL' ||
             plank.stage === 'in-drykiln' ||
             plank.stage === 'Pra-Dry Kiln',
         };

@@ -1558,6 +1558,7 @@ export const healthApi = {
 export interface StockReportPlank {
   idPlank: number;
   kodePlank: string;
+  kodeLog?: string | null;
   grade: string;
   ketebalan: number;
   lebar: number;

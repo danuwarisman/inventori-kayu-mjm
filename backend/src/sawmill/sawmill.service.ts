@@ -17,6 +17,7 @@ export class SawmillService {
     const kodeSawmill = item.kodeSawmill || `SWM-${item.idSawmill}`;
     const kodeLog = log?.kodeLog || (log?.idLog ? `L-${log.idLog}` : 'L-0');
     const sortimen = log?.asalSortimen || 'Sortimen A';
+    const kodeKavling = log?.kavling?.kodeKavling || log?.kodeKavling || `KAV-${item.idSawmill}`;
 
     const mappedPlanks = (item.planks || []).map((p: any) => ({
       idPlank: p.idPlank,
@@ -37,6 +38,8 @@ export class SawmillService {
       idSawmill: item.idSawmill,
       id_sawmill: kodeSawmill,
       kodeSawmill: kodeSawmill,
+      kodeKavling: kodeKavling,
+      kode_kavling: kodeKavling,
       idLog: item.idLog,
       id_log_asal: kodeLog,
       sortimen: sortimen,
@@ -73,13 +76,18 @@ export class SawmillService {
     const items = await this.prisma.prosesSawmill.findMany({
       where,
       include: {
-        stokLog: true,
+        stokLog: {
+          include: {
+            kavling: true,
+          },
+        },
         planks: {
           where: { deletedAt: null },
           orderBy: { idPlank: 'asc' },
         },
       },
       orderBy: { idSawmill: 'desc' },
+      take: 300,
     });
 
     return items.map((i) => this.mapSawmill(i));
@@ -95,7 +103,11 @@ export class SawmillService {
         },
       },
       include: {
-        stokLog: true,
+        stokLog: {
+          include: {
+            kavling: true,
+          },
+        },
         planks: {
           where: { deletedAt: null },
           orderBy: { idPlank: 'asc' },
@@ -239,7 +251,11 @@ export class SawmillService {
           deletedAt: null,
         },
         include: {
-          stokLog: true,
+          stokLog: {
+            include: {
+              kavling: true,
+            },
+          },
           planks: {
             where: { deletedAt: null },
             include: {
