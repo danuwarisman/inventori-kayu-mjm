@@ -16,6 +16,17 @@ export class LogService {
     const p = item.panjang ? Number(item.panjang) : 0;
     const d = item.diameter ? Number(item.diameter) : 0;
     const v = item.volumeLog ? Number(item.volumeLog) : 0;
+    const totalVolumePlank = Array.isArray(item.planks)
+      ? item.planks.reduce(
+          (total: number, plank: any) =>
+            total + Number(plank.volumePlank ?? 0),
+          0,
+        )
+      : 0;
+
+    const rendemen =
+      v > 0 ? Number(((totalVolumePlank / v) * 100).toFixed(2)) : 0;
+
     const h = item.harga ? Number(item.harga) : 0;
     const kode = item.kodeLog || `L-${item.idLog}`;
 
@@ -35,6 +46,8 @@ export class LogService {
       diameter: d,
       dimensiLog: item.dimensiLog,
       volumeLog: v,
+      totalVolumePlank,
+      rendemen,
       volume: v,
       statusLog: item.statusLog,
       stage: item.statusLog,
@@ -64,6 +77,14 @@ export class LogService {
       where,
       include: {
         kavling: true,
+        planks: {
+          where: {
+            deletedAt: null,
+          },
+          select: {
+            volumePlank: true,
+          },
+        },
       },
       orderBy: { idLog: 'desc' },
     });
@@ -79,6 +100,14 @@ export class LogService {
       },
       include: {
         kavling: true,
+        planks: {
+          where: {
+            deletedAt: null,
+          },
+          select: {
+            volumePlank: true,
+          },
+        },
       },
     });
 
