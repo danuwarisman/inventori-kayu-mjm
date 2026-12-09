@@ -142,15 +142,7 @@ export interface SalesRejectPayload {
 
 /** Form data untuk SalesModal yang sudah diredesign. */
 export interface SalesModalFormData {
-  id_transaksi: string;
-  idCustomer: number | '';           // backend customer ID
-  nama_customer: string;             // display name
+  idCustomer: number | '';
   tanggal: string;
-  grade: string;                     // Grade A/B/C
-  thickness: number | '';            // cm
-  length: number | '';               // cm
-  width: number | '';                // cm
-  kuantitas: number | '';            // total pcs
-  harga_total: number | '';          // Total Harga (Rp)
-  selectedPlanks: SalesPlankDetail[]; // checklist planks terpilih
+  selectedPlanks: SalesPlankDetail[];
 }

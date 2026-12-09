@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Search, Plus, ChevronDown, RefreshCw, AlertCircle } from 'lucide-react';
-import { SalesItem, SalesPlankDetail, SalesOrder, SalesCreatePayload, SalesDetailPayload } from '@/types/sales';
+import { SalesItem, SalesPlankDetail, SalesOrder, SalesCreatePayload } from '@/types/sales';
 import SalesStatCards from '@/components/sales/SalesStatCards';
 import SalesTable from '@/components/sales/SalesTable';
 import SalesModal from '@/components/sales/SalesModal';
@@ -101,43 +101,14 @@ export default function SalesPage() {
     setIsModalOpen(true);
   };
 
-  const handleModalSubmit = async (data: { 
-    idCustomer: number | ''; 
-    nama_customer: string;
-    tanggal: string;
-    grade: string;
-    thickness: number | '';
-    length: number | '';
-    width: number | '';
-    kuantitas: number | '';
-    harga_total: number | '';
-    selectedPlanks: SalesPlankDetail[];
-  }) => {
+  const handleModalSubmit = async (payload: SalesCreatePayload) => {
     if (!canCreate) return;
-    
     try {
-      // Prepare payload for backend (SalesCreatePayload)
-      // Map selected planks to SalesDetailPayload
-      const detailPenjualan: SalesDetailPayload[] = data.selectedPlanks.map((plank) => ({
-        referensiBarang: plank.kodePlank,
-        idLog: plank.idLogAsal,
-        idPlank: plank.idPlank,
-        kuantitasTerjual: plank.quantity,
-        hargaSatuan: plank.pricePerPiece,
-      }));
-
-      const payload: SalesCreatePayload = {
-        idCustomer: data.idCustomer as number,
-        tanggalJual: data.tanggal,
-        detailPenjualan,
-      };
-      
       await salesApi.create(payload);
-      // Refresh list after successful create
       await fetchSales();
     } catch (err) {
       console.error('[SalesPage] Gagal membuat pesanan:', err);
-      throw err; // Let modal handle error display
+      throw err;
     }
   };
 
