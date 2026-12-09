@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Inbox, Eye, X } from 'lucide-react';
+import { Inbox, Eye, X, Pencil, Trash2 } from 'lucide-react';
 import { DryKilnItem } from '@/types/dry-kiln';
 import { formatDateID } from '@/lib/dates';
 import Pagination from '@/components/Pagination';
@@ -10,6 +10,9 @@ interface DryKilnTableProps {
   items: DryKilnItem[];
   totalCount: number;
   isManager?: boolean;
+  canEdit?: boolean;
+  onEdit?: (item: DryKilnItem) => void;
+  onDelete?: (item: DryKilnItem) => void;
 }
 
 function formatDimensionRange(values: number[]): string {
@@ -27,6 +30,9 @@ export default function DryKilnTable({
   items,
   totalCount,
   isManager = false,
+  canEdit = false,
+  onEdit,
+  onDelete,
 }: DryKilnTableProps) {
   const pageSize = 10;
   const [page, setPage] = useState(1);
@@ -77,12 +83,13 @@ export default function DryKilnTable({
                 <th className="py-3 px-3 text-center">GRADE</th>
                 <th className="py-3 px-3 text-center">STAGE</th>
                 <th className="py-3 px-3 text-center">DETAIL</th>
+                {canEdit && <th className="py-3 px-3 text-center">AKSI</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
               {pallets.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-14 text-center">
+                  <td colSpan={canEdit ? 9 : 8} className="py-14 text-center">
                     <div className="flex flex-col items-center justify-center gap-2 text-stone-400">
                       <Inbox className="w-8 h-8 stroke-[1.5]" />
                       <p className="text-sm font-semibold text-stone-600">
@@ -131,6 +138,32 @@ export default function DryKilnTable({
                         <Eye className="w-4 h-4" />
                       </button>
                     </td>
+                    {canEdit && (
+                      <td className="py-3 px-3 text-center">
+                        <div className="inline-flex items-center justify-center gap-1.5">
+                          {onEdit && (
+                            <button
+                              type="button"
+                              onClick={() => onEdit(item)}
+                              className="p-1 text-green-700 hover:bg-green-100/70 rounded inline-flex cursor-pointer"
+                              title="Edit batch Dry Kiln"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          {onDelete && (
+                            <button
+                              type="button"
+                              onClick={() => onDelete(item)}
+                              className="p-1 text-red-600 hover:bg-red-100 rounded inline-flex cursor-pointer"
+                              title="Hapus / Keluarkan dari Oven"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}

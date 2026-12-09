@@ -14,6 +14,7 @@ import { SawmillItem, PlankItem } from '@/types/sawmill';
 import {
   DryKilnItem,
   DryKilnCreatePayload,
+  DryKilnUpdatePayload,
   HasilDryKilnItem,
   HasilDryKilnPayload,
 } from '@/types/dry-kiln';
@@ -731,7 +732,7 @@ export const dryKilnApi = {
     return normalizeDryKilnItem(result);
   },
 
-  update: async (id: number, data: Partial<DryKilnItem>): Promise<DryKilnItem> => {
+  update: async (id: number, data: DryKilnUpdatePayload): Promise<DryKilnItem> => {
     const result = await request<any>(`/dry-kiln/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(data),
@@ -786,8 +787,6 @@ export function mapBackendCustomer(b: BackendCustomer): CustomerItem {
     nama: b.namaCustomer,
     alamat: b.alamatCustomer,
     no_hp: b.kontakCustomer,
-    // Model Customer backend belum menyimpan email.
-    email: '',
   };
 }
 

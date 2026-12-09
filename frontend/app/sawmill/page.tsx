@@ -37,9 +37,6 @@ export { type PlankItem, type SawmillItem };
 
 const PAGE_SIZE = 10;
 
-// Allowed thickness values (0.5cm increments)
-const THICKNESS_OPTIONS = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5] as const;
-
 export default function DataSawmillPage() {
   const user = useSessionUser();
   const globalSearch = useGlobalSearch();
@@ -409,14 +406,8 @@ export default function DataSawmillPage() {
       return;
     }
 
-    // Validate thickness is in allowed 0.5cm increments
-    const thickness = Number(formTinggiPlank);
-    if (!THICKNESS_OPTIONS.includes(thickness as typeof THICKNESS_OPTIONS[number])) {
-      setFormError(`Tebal harus kelipatan 0.5 cm: ${THICKNESS_OPTIONS.join(', ')} cm`);
-      return;
-    }
-
-    const t = thickness;
+    // Validate thickness
+    const t = Number(formTinggiPlank);
     const w = Number(formLebarPlank);
     const l = Number(formPanjangPlank);
     const vol = calcPlankVolume(t, w, l);
@@ -1238,26 +1229,20 @@ export default function DataSawmillPage() {
                   </div>
                   <div>
                     <label className="text-[11px] text-green-700">Tebal (cm)</label>
-                    <div className="relative">
-                      <select
-                        value={formTinggiPlank === '' ? '' : String(formTinggiPlank)}
-                        onChange={(e) =>
-                          setFormTinggiPlank(
-                            e.target.value === '' ? '' : Number(e.target.value)
-                          )
-                        }
-                        className="w-full h-9 pl-2 pr-8 bg-white border border-stone-300 rounded text-green-700 focus:outline-none focus:border-green-700 cursor-pointer appearance-none"
-                      >
-                        <option value="">-- Pilih Tebal --</option>
-                        {THICKNESS_OPTIONS.map((t) => (
-                          <option key={t} value={String(t)}>
-                            {t} cm
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-stone-500 absolute right-2.5 top-2.5 pointer-events-none" />
-                    </div>
-                    <p className="text-[10px] text-stone-500 mt-1">Kelipatan 0.5 cm: 1.5–7.5 cm</p>
+                    <input
+                      type="number"
+                      required
+                      min={0.1}
+                      step="0.1"
+                      placeholder="2.5"
+                      value={formTinggiPlank === '' ? '' : String(formTinggiPlank)}
+                      onChange={(e) =>
+                        setFormTinggiPlank(
+                          e.target.value === '' ? '' : Number(e.target.value)
+                        )
+                      }
+                      className="w-full h-9 px-2 bg-white border border-stone-300 rounded text-green-700 focus:outline-none focus:border-green-700"
+                    />
                   </div>
                 </div>
               </div>

@@ -5,7 +5,6 @@ export interface CustomerItem {
   nama: string;
   alamat: string;
   no_hp: string;
-  email: string;
 }
 
 export interface CustomerFormData {
@@ -13,7 +12,6 @@ export interface CustomerFormData {
   nama: string;
   alamat: string;
   no_hp: string;
-  email: string;
 }
 
 export interface SmartAlertItem {

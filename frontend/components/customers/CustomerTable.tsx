@@ -47,7 +47,6 @@ export default function CustomerTable({
               <th className="py-3 px-3 text-center">Nama</th>
               <th className="py-3 px-3 text-center min-w-[280px]">Alamat</th>
               <th className="py-3 px-3 text-center">No HP</th>
-              <th className="py-3 px-3 text-center">Email</th>
               {hasAction && (
                 <th className="py-3 px-3 text-center w-20">Action</th>
               )}
@@ -56,7 +55,7 @@ export default function CustomerTable({
           <tbody className="divide-y divide-stone-100">
             {items.length === 0 ? (
               <tr>
-                <td colSpan={5 + (hasAction ? 1 : 0)} className="py-14 text-center">
+                <td colSpan={4 + (hasAction ? 1 : 0)} className="py-14 text-center">
                   {isLoading ? (
                     <div className="flex flex-col items-center justify-center gap-2 text-stone-400">
                       <Loader2 className="w-8 h-8 stroke-[1.5] animate-spin text-green-700" />
@@ -101,9 +100,6 @@ export default function CustomerTable({
                   </td>
                   <td className="py-3 px-3 text-center font-mono font-medium">
                     {item.no_hp}
-                  </td>
-                  <td className="py-3 px-3 text-center font-normal lowercase">
-                    {item.email || '-'}
                   </td>
                   {hasAction && (
                     <td className="py-3 px-3 text-center">

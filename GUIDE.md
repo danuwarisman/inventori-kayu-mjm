@@ -60,23 +60,23 @@ Aplikasi menghubungkan setiap tahapan pengolahan kayu secara terintegrasi:
 
 ### Tahap 4: Penataan Palet Pra Dry-Kiln (`/pra-dry-kiln`)
 1. Papan-papan kayu yang telah dibelah ditata di atas palet untuk persiapan pengeringan (*sticking*).
-2. Di halaman **Pra Dry-Kiln**, klik **"+ New Batch"** untuk mendaftarkan palet papan kayu.
-3. Papan yang sudah siap masuk pengeringan akan berstatus `pra-drykiln` atau `finish pra-drykiln`.
+2. Di halaman **Pra Dry-Kiln**, klik **"+ New Batch"** untuk mendaftarkan palet papan kayu (grade & ketebalan harus konsisten dalam satu palet).
+3. Untuk menambah plank ke palet yang sudah ada: buka detail palet lalu pilih **Tambah Plank ke Palet**. Sistem hanya menampilkan plank Sawmill yang masih bebas dan cocok dengan grade/tebal palet.
+4. Palet yang sudah masuk proses Dry Kiln terkunci (plank tidak bisa ditambah) agar data batch oven tetap konsisten.
 
 ---
 
 ### Tahap 5: Pengiriman Otomatis ke Oven Pengeringan (`Tombol "Ke Oven"`)
 1. Pada tabel papan di **Pra Dry-Kiln**, klik tombol **"Ke Oven"** (ikon api warna amber).
 2. **Otomatisasi Sistem:**
-   - Data papan langsung dikirim ke antrean oven **Dry-Kiln** (memanggil API oven dengan stage `in-drykiln`).
-   - Status papan di Pra Dry-Kiln ter-update menjadi `finish pra-drykiln`.
-   - Muncul notifikasi sukses berwarna hijau lengkap dengan tombol pintasan **"Buka Dry-Kiln"**.
+   - Data papan langsung dikirim ke antrean oven **Dry-Kiln** (stage `in-drykiln`).
+   - Status palet/papan diperbarui dan muncul notifikasi sukses lengkap dengan pintasan **"Buka Dry-Kiln"**.
 
 ---
 
 ### Tahap 6: Pengeringan Kayu di Dry-Kiln (`/dry-kiln`)
 1. Buka menu **Dry-Kiln** untuk melihat daftar papan yang sedang atau telah melalui proses oven.
-2. Informasi harga bahan baku kayu ditampilkan secara otomatis berdasarkan harga log asal.
+2. Gunakan aksi **Edit** untuk memperbarui tanggal masuk/keluar atau stage (`in-drykiln` / `finish drykiln`). Aksi hapus tersedia untuk koreksi (mengeluarkan batch dari oven).
 3. Papan kayu yang telah selesai dikeringkan dan mencapai kadar air standar siap masuk ke inventori akhir (**Ready To Sale**).
 
 ---

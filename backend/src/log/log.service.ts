@@ -51,7 +51,10 @@ export class LogService {
       volume: v,
       statusLog: item.statusLog,
       stage: item.statusLog,
-      suplier: item.suplier || '-',
+      suplier:
+        item.suplier ||
+        item.transaksiPembelian?.supplier?.namaSupplier ||
+        '-',
       harga: h,
       tanggalMasuk: item.tanggalMasuk,
       tanggal_masuk: item.tanggalMasuk
@@ -77,6 +80,9 @@ export class LogService {
       where,
       include: {
         kavling: true,
+        transaksiPembelian: {
+          include: { supplier: true },
+        },
         planks: {
           where: {
             deletedAt: null,
@@ -100,6 +106,9 @@ export class LogService {
       },
       include: {
         kavling: true,
+        transaksiPembelian: {
+          include: { supplier: true },
+        },
         planks: {
           where: {
             deletedAt: null,
@@ -134,6 +143,7 @@ export class LogService {
     const tanggal = dto.tanggalMasuk ? new Date(dto.tanggalMasuk) : new Date();
     const tahun = new Date().getFullYear();
     const kodeKavlingInput = dto.kodeKavling?.trim();
+    let suplier: string | null = dto.suplier?.trim() || null;
 
     if (kodeKavlingInput && status !== 'Log') {
       throw new BadRequestException(
@@ -169,6 +179,7 @@ export class LogService {
             asalSortimen: true,
             statusLog: true,
             idPembelian: true,
+            suplier: true,
           },
         });
 
@@ -188,6 +199,10 @@ export class LogService {
           throw new BadRequestException(
             'Sortimen Log baru harus sama dengan sortimen dalam Kavling',
           );
+        }
+
+        if (!suplier) {
+          suplier = existingLogs.find((log) => log.suplier)?.suplier ?? null;
         }
 
         idKavling = kavling.idKavling;
@@ -223,6 +238,7 @@ export class LogService {
           dimensiLog: `${p} x ${d}`,
           volumeLog: vol,
           statusLog: status,
+          suplier,
           harga: dto.harga ? Number(dto.harga) : 0,
           tanggalMasuk: tanggal,
         },

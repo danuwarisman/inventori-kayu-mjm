@@ -293,7 +293,6 @@ export default function SalesModal({
                     <th className="py-2.5 px-2 text-center w-16">Tebal</th>
                     <th className="py-2.5 px-2 text-center w-16">Panjang</th>
                     <th className="py-2.5 px-2 text-center w-16">Lebar</th>
-                    <th className="py-2.5 px-2 text-center w-16">Rand%</th>
                     <th className="py-2.5 px-2 text-center w-16">Qty</th>
                     <th className="py-2.5 px-2 text-right w-28">Harga Satuan (Rp)</th>
                     <th className="py-2.5 px-2 text-right w-28">Subtotal (Rp)</th>
@@ -396,16 +395,6 @@ export default function SalesModal({
                             step="0.1"
                             value={row.width}
                             onChange={(e) => handleUpdateRow(index, 'width', e.target.value)}
-                            className="w-full h-8 px-1 text-center bg-white border border-stone-300 rounded font-mono focus:outline-none focus:border-green-700"
-                          />
-                        </td>
-
-                        <td className="p-2">
-                          <input
-                            type="number"
-                            step="1"
-                            value={row.randomant}
-                            onChange={(e) => handleUpdateRow(index, 'randomant', e.target.value)}
                             className="w-full h-8 px-1 text-center bg-white border border-stone-300 rounded font-mono focus:outline-none focus:border-green-700"
                           />
                         </td>

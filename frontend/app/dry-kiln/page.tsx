@@ -2,9 +2,10 @@
 
 import React, { useCallback, useState, useEffect } from 'react';
 import { FileDown, Plus, ChevronDown } from 'lucide-react';
-import { DryKilnItem } from '@/types/dry-kiln';
+import { DryKilnItem, DryKilnUpdatePayload } from '@/types/dry-kiln';
 import { PraDryKilnBatch } from '@/types/pra-dry-kiln';
 import DryKilnTable from '@/components/dry-kiln/DryKilnTable';
+import EditDryKilnModal from '@/components/dry-kiln/EditDryKilnModal';
 import NewBatchModal from '@/components/dry-kiln/NewBatchModal';
 import { toISODate, formatDateID } from '@/lib/dates';
 import { exportToPdf } from '@/lib/export';
@@ -129,6 +130,41 @@ export default function DryKilnPage() {
 
     return matchesSortimen && matchesDate && matchesGlobal;
   });
+
+  const canEdit = can(user?.role, 'dry-kiln:update');
+  const canDelete = can(user?.role, 'dry-kiln:delete');
+
+  const [editingItem, setEditingItem] = useState<DryKilnItem | null>(null);
+
+  const handleUpdateItem = async (idOven: number, data: DryKilnUpdatePayload) => {
+    setPageError(null);
+    try {
+      const saved = await dryKilnApi.update(idOven, data);
+      setItems((prev) => prev.map((row) => (row.idOven === idOven ? saved : row)));
+    } catch (err) {
+      throw new Error(getApiErrorMessage(err, 'Gagal menyimpan perubahan.'));
+    }
+  };
+
+  const handleDeleteItem = async (item: DryKilnItem) => {
+    if (
+      !window.confirm(
+        `Hapus batch Dry-Kiln untuk ${item.id_palet}? Plank akan dikembalikan ke tahap Pra-Dry Kiln.`
+      )
+    ) {
+      return;
+    }
+    setPageError(null);
+    try {
+      await dryKilnApi.delete(item.idOven);
+      setItems((prev) => prev.filter((row) => row.idOven !== item.idOven));
+      await fetchPraBatches();
+    } catch (err) {
+      setPageError(
+        `Gagal menghapus batch Dry Kiln. ${getApiErrorMessage(err, 'Silakan coba lagi.')}`
+      );
+    }
+  };
 
   const handleExportPdf = () => {
     const formatRange = (values: number[]) => {
@@ -262,6 +298,16 @@ export default function DryKilnPage() {
         items={filteredItems}
         totalCount={items.length}
         isManager={isManager}
+        canEdit={canEdit}
+        onEdit={canEdit ? setEditingItem : undefined}
+        onDelete={canDelete ? handleDeleteItem : undefined}
+      />
+
+      <EditDryKilnModal
+        isOpen={editingItem !== null}
+        item={editingItem}
+        onClose={() => setEditingItem(null)}
+        onSubmit={handleUpdateItem}
       />
 
       <NewBatchModal

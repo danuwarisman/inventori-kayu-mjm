@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { FileDown, Plus, ChevronDown, CheckCircle2, X, ArrowRight } from 'lucide-react';
-import { praDryKilnApi, getApiErrorMessage } from '@/lib/api';
+import { praDryKilnApi, sawmillApi, getApiErrorMessage } from '@/lib/api';
 import { PraDryKilnItem, PraDryKilnBatch, PraDryKilnStage } from '@/types/pra-dry-kiln';
 import PlankTable from '@/components/pra-dry-kiln/PlankTable';
 import BatchModal from '@/components/pra-dry-kiln/BatchModal';
@@ -51,6 +51,7 @@ export default function PraDryKilnPage() {
           batch.planks.map((plank) => ({
             idPalet: batch.idPalet,
             idOven: batch.idPalet,
+            inDryKiln: batch.inDryKiln ?? false,
             id_plank: plank.kodePlank || `P-${plank.idPlank}`, 
             id_log: plank.kodeLog || `L-${batch.idPalet}`,
             sortimen: plank.sortimen || batch.sortimen || '-',
@@ -118,6 +119,28 @@ export default function PraDryKilnPage() {
       );
     }
   };
+  const handleDeletePalet = async (item: PraDryKilnItem) => {
+    if (!item.idPalet) return;
+    if (
+      !window.confirm(
+        `Yakin ingin menghapus Palet PAL-${item.idPalet}? Plank akan dikembalikan ke stage Sawmill.`
+      )
+    ) {
+      return;
+    }
+    setPageError(null);
+    setTransferSuccess(null);
+    try {
+      await praDryKilnApi.remove(item.idPalet);
+      setRefreshKey((k) => k + 1);
+      setTransferSuccess(`Palet PAL-${item.idPalet} berhasil dihapus.`);
+    } catch (err) {
+      setPageError(
+        `Gagal menghapus palet. ${getApiErrorMessage(err, 'Silakan coba lagi.')}`
+      );
+    }
+  };
+
   const handleOpenEdit = (item: PraDryKilnItem) => {
     setModalMode('edit');
     setSelectedItem(item);
@@ -138,7 +161,21 @@ export default function PraDryKilnPage() {
       try {
         // For adding individual planks, we need to add to an existing palet
         if (selectedBatch) {
-          await praDryKilnApi.addPlank(selectedBatch.idPalet, Number(data.id_plank));
+          const idPlank =
+            data.idPlank ??
+            (await sawmillApi
+              .listPlanks()
+              .then((planks) =>
+                planks.find((p) => p.id_plank === data.id_plank)?.idPlank
+              )
+              .catch(() => undefined));
+          if (!idPlank) {
+            setPageError(
+              `Plank ${data.id_plank} tidak ditemukan di data Sawmill. Muat ulang halaman lalu pilih ulang plank.`
+            );
+            return;
+          }
+          await praDryKilnApi.addPlank(selectedBatch.idPalet, idPlank);
           setRefreshKey((key) => key + 1);
         }
       } catch (err) {
@@ -151,9 +188,34 @@ export default function PraDryKilnPage() {
         return;
       }
     } else if (modalMode === 'edit' && selectedItem) {
-      // Edit is handled by updating the palet/plank in backend
-      // For now, just refresh
-      setRefreshKey((key) => key + 1);
+      try {
+        const idPlank =
+          selectedItem.idPlank ??
+          (await sawmillApi
+            .listPlanks()
+            .then((planks) =>
+              planks.find((p) => p.id_plank === selectedItem.id_plank)?.idPlank
+            )
+            .catch(() => undefined));
+
+        if (!idPlank) {
+          setPageError(`Plank ${selectedItem.id_plank} tidak ditemukan untuk diubah.`);
+          return;
+        }
+
+        await sawmillApi.updatePlank(idPlank, {
+          gradePapan: data.grade,
+          panjang: data.panjang,
+          lebar: data.lebar,
+          tinggi: data.tinggi,
+        });
+        setRefreshKey((key) => key + 1);
+        setTransferSuccess(`Plank ${selectedItem.id_plank} berhasil diperbarui.`);
+      } catch (err) {
+        setPageError(
+          `Gagal memperbarui plank. ${getApiErrorMessage(err, 'Silakan coba lagi.')}`
+        );
+      }
     }
   };
 
@@ -311,12 +373,18 @@ export default function PraDryKilnPage() {
         isManager={isManager}
         canEdit={canUpdate}
         onEdit={handleOpenEdit}
+        onDelete={canUpdate ? handleDeletePalet : undefined}
         onAddPlank={canCreate ? (item) => {
           const batch = batches.find(b => b.idPalet === item.idOven);
-          if (batch) {
-            setSelectedBatch(batch);
-            handleOpenInput(item);
+          if (!batch) return;
+          if (batch.inDryKiln) {
+            setPageError(
+              `Palet ${batch.kodePalet || `PAL-${batch.idPalet}`} sudah masuk proses Dry Kiln, jadi plank tidak bisa ditambah.`
+            );
+            return;
           }
+          setSelectedBatch(batch);
+          handleOpenInput(item);
         } : undefined}
       />
 

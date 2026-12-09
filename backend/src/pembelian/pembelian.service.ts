@@ -143,6 +143,7 @@ export class PembelianService {
               dimensiLog: detail.dimensiLog || `${panjang}x${diameter}`,
               volumeLog,
               statusLog: 'Log',
+              suplier: supplier.namaSupplier,
               harga: detail.hargaPerLog,
               tanggalMasuk: new Date(data.tanggalBeli),
             },

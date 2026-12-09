@@ -41,6 +41,13 @@ export interface DryKilnCreatePayload {
   idPlanks: number[];
   date?: string;
 }
+
+/** Body PATCH /dry-kiln/:idOven — hanya field yang dikirim yang diubah. */
+export interface DryKilnUpdatePayload {
+  date?: string;
+  tanggalKeluar?: string | null;
+  stage?: Extract<DryKilnStage, 'in-drykiln' | 'finish drykiln'>;
+}
 export interface DryKilnFormData {
   id_log: string;
   id_plank: string;

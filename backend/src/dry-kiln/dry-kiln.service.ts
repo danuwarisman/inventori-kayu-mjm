@@ -43,12 +43,14 @@ export class DryKilnService {
       (total: number, plank: any) => total + Number(plank.volumePlank ?? 0),
       0,
     );
+    const finalVolume = totalVolumePlank > 0 ? totalVolumePlank : Number(item.volume ?? 0);
 
     const getRange = (values: number[]) => {
-      if (values.length === 0) return '-';
+      const valid = values.filter((v) => Number.isFinite(v) && v > 0);
+      if (valid.length === 0) return '-';
 
-      const min = Math.min(...values);
-      const max = Math.max(...values);
+      const min = Math.min(...valid);
+      const max = Math.max(...valid);
 
       return min === max ? `${min} cm` : `${min} cm - ${max} cm`;
     };
@@ -62,23 +64,23 @@ export class DryKilnService {
       idPalet: item.idPalet,
       id_palet: palet ? `PAL-${palet.idPalet}` : `PAL-${item.idPalet}`,
       id_backend: item.idOven,
-      id_log: firstPlank?.stokLog?.kodeLog ?? '-',
-      id_plank: firstPlank?.kodePlank ?? '-',
+      id_log: firstPlank?.stokLog?.kodeLog ?? item.kodeLog ?? '-',
+      id_plank: firstPlank?.kodePlank ?? item.kodePlank ?? '-',
       kodeOven: item.kodeOven,
       sortimen: palet?.sortimen ?? item.sortimen ?? '-',
 
-      panjang: Number(firstPlank?.panjang ?? 0),
-      lebar: Number(firstPlank?.lebar ?? 0),
-      tinggi: Number(firstPlank?.tinggi ?? 0),
+      panjang: Number(firstPlank?.panjang ?? item.panjang ?? 0),
+      lebar: Number(firstPlank?.lebar ?? item.lebar ?? 0),
+      tinggi: Number(firstPlank?.tinggi ?? item.tinggi ?? 0),
 
       panjangRange: getRange(
-        planks.map((plank: any) => Number(plank.panjang ?? 0)),
+        planks.length ? planks.map((plank: any) => Number(plank.panjang ?? 0)) : [Number(item.panjang ?? 0)],
       ),
       lebarRange: getRange(
-        planks.map((plank: any) => Number(plank.lebar ?? 0)),
+        planks.length ? planks.map((plank: any) => Number(plank.lebar ?? 0)) : [Number(item.lebar ?? 0)],
       ),
 
-      volume: Number(totalVolumePlank.toFixed(3)),
+      volume: Number(finalVolume.toFixed(3)),
       grade: palet?.grade ?? item.grade ?? 'Grade A',
       stage: item.stage ?? item.statusPengeringan ?? 'in-drykiln',
       statusPengeringan:
@@ -319,24 +321,117 @@ export class DryKilnService {
     });
   }
 
+  /**
+   * Tanggal kalender WIB (UTC+7) sebagai Date UTC tengah malam.
+   * Container berjalan di UTC, sedangkan tanggal bisnis dicatat dalam WIB —
+   * tanpa penyesuaian ini "hari ini" bisa terbaca sebagai kemarin.
+   */
+  private wibDateOnly(value: Date): Date {
+    const wib = new Date(value.getTime() + 7 * 60 * 60 * 1000);
+    return new Date(Date.UTC(wib.getUTCFullYear(), wib.getUTCMonth(), wib.getUTCDate()));
+  }
+
   async update(id: number, dto: UpdateDryKilnDto) {
-    const existing = await this.prisma.dryKiln.findFirst({
-      where: { idOven: id, deletedAt: null },
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.dryKiln.findFirst({
+        where: { idOven: id, deletedAt: null },
+        include: {
+          detailDryKiln: {
+            where: { deletedAt: null, plank: { deletedAt: null } },
+            select: { idPlank: true },
+          },
+        },
+      });
+
+      if (!existing) {
+        throw new NotFoundException(`Dry Kiln entry #${id} tidak ditemukan`);
+      }
+
+      const data: {
+        tanggalMasuk?: Date;
+        tanggalKeluar?: Date | null;
+        stage?: string;
+        statusPengeringan?: string;
+      } = {};
+
+      if (dto.date) {
+        const masuk = new Date(dto.date);
+        if (Number.isNaN(masuk.getTime())) {
+          throw new BadRequestException('Tanggal masuk Dry Kiln tidak valid');
+        }
+        data.tanggalMasuk = masuk;
+      }
+
+      if (dto.tanggalKeluar !== undefined) {
+        if (dto.tanggalKeluar === null) {
+          data.tanggalKeluar = null;
+        } else {
+          const keluar = new Date(dto.tanggalKeluar);
+          if (Number.isNaN(keluar.getTime())) {
+            throw new BadRequestException('Tanggal keluar Dry Kiln tidak valid');
+          }
+          data.tanggalKeluar = keluar;
+        }
+      }
+
+      if (dto.stage) {
+        data.stage = dto.stage;
+        data.statusPengeringan = dto.stage;
+
+        if (dto.stage === 'finish drykiln') {
+          if (data.tanggalKeluar === undefined && !existing.tanggalKeluar) {
+            data.tanggalKeluar = this.wibDateOnly(new Date());
+          }
+        } else if (data.tanggalKeluar === undefined) {
+          data.tanggalKeluar = null;
+        }
+      }
+
+      const masukEfektif = data.tanggalMasuk ?? existing.tanggalMasuk ?? null;
+      const keluarEfektif =
+        data.tanggalKeluar !== undefined ? data.tanggalKeluar : existing.tanggalKeluar ?? null;
+
+      // Bandingkan per tanggal kalender: kolom @db.Date tersimpan sebagai UTC
+      // tengah malam, sedangkan `new Date()` memakai zona waktu server.
+      if (
+        masukEfektif &&
+        keluarEfektif &&
+        this.wibDateOnly(keluarEfektif) < this.wibDateOnly(masukEfektif)
+      ) {
+        throw new BadRequestException(
+          'Tanggal keluar tidak boleh lebih awal dari tanggal masuk oven',
+        );
+      }
+
+      await tx.dryKiln.update({
+        where: { idOven: id },
+        data,
+      });
+
+      // Samakan stage plank dengan stage batch agar alur berikutnya konsisten.
+      if (dto.stage) {
+        const plankIds = existing.detailDryKiln.map((detail) => detail.idPlank);
+
+        if (plankIds.length > 0) {
+          await tx.plank.updateMany({
+            where: { idPlank: { in: plankIds }, deletedAt: null },
+            data: { stage: dto.stage },
+          });
+        }
+      }
+
+      // Baca ulang setelah sinkronisasi plank agar respons mencerminkan data final.
+      const updated = await tx.dryKiln.findUnique({
+        where: { idOven: id },
+        include: this.includePalet,
+      });
+
+      if (!updated) {
+        throw new NotFoundException(`Dry Kiln entry #${id} tidak ditemukan`);
+      }
+
+      return this.mapDryKiln(updated);
     });
-
-    if (!existing) {
-      throw new NotFoundException(`Dry Kiln entry #${id} tidak ditemukan`);
-    }
-
-    const updated = await this.prisma.dryKiln.update({
-      where: { idOven: id },
-      data: {
-        ...(dto.date ? { tanggalMasuk: new Date(dto.date) } : {}),
-      },
-      include: this.includePalet,
-    });
-
-    return this.mapDryKiln(updated);
   }
 
     async remove(id: number) {

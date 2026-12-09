@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import * as bcrypt from 'bcrypt';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, StatusPembelian, StatusKelayakanKayu, StatusPenjualan, JenisAksiSupplier, StatusPengajuanSupplier } from '../generated/prisma/client.js';
 
@@ -27,7 +28,7 @@ async function main() {
     update: {},
     create: {
       username: 'admin',
-      password: '$2b$10$abcdefghijklmnopqrstuv',
+      password: bcrypt.hashSync('password123', 10),
       nama: 'Administrator MJM',
       roleId: adminRole.id,
     },
@@ -38,7 +39,7 @@ async function main() {
     update: {},
     create: {
       username: 'manager',
-      password: '$2b$10$abcdefghijklmnopqrstuv',
+      password: bcrypt.hashSync('password123', 10),
       nama: 'Manager MJM',
       roleId: managerRole.id,
     },

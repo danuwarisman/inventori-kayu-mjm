@@ -16,6 +16,8 @@ export interface PlankItem {
   grade: PlankGrade;
   gradePapan?: string;
   stage?: string;
+  isUsed?: boolean;
+  assignedPalet?: string | null;
 }
 
 export interface SawmillItem {

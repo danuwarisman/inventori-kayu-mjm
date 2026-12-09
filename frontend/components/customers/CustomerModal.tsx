@@ -5,7 +5,6 @@ import { X, Check, Plus, Loader2 } from 'lucide-react';
 import { CustomerItem, CustomerFormData } from '@/types/customer';
 import FormError from '@/components/FormError';
 import {
-  email,
   firstError,
   maxLength,
   phone,
@@ -40,7 +39,6 @@ export default function CustomerModal({
     nama: '',
     alamat: '',
     no_hp: '',
-    email: '',
   });
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -51,7 +49,6 @@ export default function CustomerModal({
         nama: initialData.nama,
         alamat: initialData.alamat,
         no_hp: initialData.no_hp,
-        email: initialData.email,
       });
     } else {
       setFormData({
@@ -59,7 +56,6 @@ export default function CustomerModal({
         nama: '',
         alamat: '',
         no_hp: '',
-        email: '',
       });
     }
   }, [initialData, mode, isOpen, nextCustomerIndex, currentYear]);
@@ -86,7 +82,6 @@ export default function CustomerModal({
       nama: formData.nama.trim(),
       alamat: formData.alamat.trim(),
       no_hp: formData.no_hp.trim(),
-      email: formData.email.trim(),
     };
 
     const validationError = firstError(
@@ -97,9 +92,7 @@ export default function CustomerModal({
       required(payload.alamat, 'Alamat'),
       maxLength(payload.alamat, 'Alamat', 200),
       phone(payload.no_hp, 'No HP'),
-      maxLength(payload.no_hp, 'No HP', 15),
-      email(payload.email),
-      maxLength(payload.email, 'Email', 100)
+      maxLength(payload.no_hp, 'No HP', 15)
     );
 
     if (validationError) {
@@ -186,20 +179,6 @@ export default function CustomerModal({
               value={formData.no_hp}
               onChange={(e) => updateForm({ no_hp: e.target.value })}
               className="w-full h-10 px-3 bg-white border border-stone-300 rounded font-mono text-stone-900 focus:outline-none focus:border-green-700"
-            />
-          </div>
-
-          {/* Email */}
-          <div className="flex flex-col gap-1">
-            <label className="font-semibold text-green-700">Email</label>
-            <input
-              type="email"
-              required
-              maxLength={100}
-              placeholder="kontak@perusahaan.com"
-              value={formData.email}
-              onChange={(e) => updateForm({ email: e.target.value })}
-              className="w-full h-10 px-3 bg-white border border-stone-300 rounded text-stone-900 focus:outline-none focus:border-green-700"
             />
           </div>
 

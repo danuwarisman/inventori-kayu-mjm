@@ -102,9 +102,10 @@ export default function DataLogPage() {
 
   // State Modal Form
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalMode, setModalMode] = useState<'batch' | 'log' | 'edit'>('batch');
+  const [modalMode, setModalMode] = useState<'batch' | 'log' | 'edit' | 'edit-kavling'>('batch');
   const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
   const [selectedKavling, setSelectedKavling] = useState<LogItem | null>(null);
+  const [selectedKavlingGroup, setSelectedKavlingGroup] = useState<any>(null);
   const [kavlingLogs, setKavlingLogs] = useState<LogItem[]>([]);
   const { confirm, ConfirmDialog } = useConfirm();
 
@@ -243,6 +244,7 @@ export default function DataLogPage() {
   const handleOpenEdit = (item: LogItem) => {
     setModalMode('edit');
     setSelectedLogId(item.id_log);
+    setSelectedKavlingGroup(null);
     setFormIdLog(item.id_log);
     setFormSortimen(item.sortimen as SortimenValue);
     setFormPanjang(item.panjang);
@@ -263,11 +265,85 @@ export default function DataLogPage() {
     setIsModalOpen(true);
   };
 
+  const handleOpenEditKavling = (kavling: (typeof kavlingGroups)[number]) => {
+    setModalMode('edit-kavling');
+    setSelectedLogId(null);
+    setSelectedKavlingGroup(kavling);
+    setFormIdLog(kavling.kodeKavling);
+    setFormSortimen(kavling.sortimen as SortimenValue);
+    setFormPanjang('');
+    setFormDiameter('');
+    setFormVolume(kavling.totalVolume);
+    setFormHarga('');
+    const existing = suppliersList.find(
+      (s) => s.toLowerCase() === (kavling.suplier || '').toLowerCase()
+    );
+    if (existing) {
+      setSupplierSelect(existing);
+      setCustomSupplier('');
+    } else {
+      setSupplierSelect('__others__');
+      setCustomSupplier(kavling.suplier || '');
+    }
+    setFormError(null);
+    setIsModalOpen(true);
+  };
+
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const idLog = formIdLog.trim();
     const suplier = (supplierSelect === '__others__' ? customSupplier : supplierSelect).trim();
+
+    if (modalMode === 'edit-kavling' && selectedKavlingGroup) {
+      const validationError = firstError(
+        required(idLog, 'Kode Kavling'),
+        maxLength(idLog, 'Kode Kavling', 50),
+        required(suplier, 'Supplier'),
+        maxLength(suplier, 'Supplier', 100)
+      );
+      if (validationError) {
+        setFormError(validationError);
+        return;
+      }
+
+      setFormError(null);
+      setPageError(null);
+
+      try {
+        for (const log of selectedKavlingGroup.logs) {
+          if (log.idLog) {
+            await logApi.update(log.idLog, {
+              id_log: log.id_log,
+              sortimen: formSortimen,
+              panjang: log.panjang,
+              diameter: log.diameter,
+              volume: log.volume,
+              suplier,
+              harga: log.harga || 0,
+            });
+          }
+        }
+        setLogs((prev) =>
+          prev.map((l) =>
+            selectedKavlingGroup.logs.some((kl: LogItem) => kl.id_log === l.id_log)
+              ? { ...l, kodeKavling: idLog, sortimen: formSortimen, suplier }
+              : l
+          )
+        );
+      } catch (err) {
+        setFormError(
+          `Gagal memperbarui Kavling ${selectedKavlingGroup.kodeKavling}. ${getApiErrorMessage(
+            err,
+            'Silakan coba lagi.'
+          )}`
+        );
+        return;
+      }
+      setIsModalOpen(false);
+      return;
+    }
+
     const validationError = firstError(
       required(idLog, 'ID Log'),
       maxLength(idLog, 'ID Log', 50),
@@ -762,12 +838,12 @@ export default function DataLogPage() {
                             </button>
                           )}
 
-                          {kavling.canEdit && kavling.logs.length === 1 && (
+                          {kavling.canEdit && (
                             <button
                               type="button"
-                              onClick={() => handleOpenEdit(kavling.logs[0])}
+                              onClick={() => handleOpenEditKavling(kavling)}
                               className="p-1 text-blue-700 hover:bg-blue-100/70 rounded transition-colors inline-flex items-center justify-center cursor-pointer"
-                              title="Edit Log tunggal"
+                              title="Edit Kavling"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
@@ -968,6 +1044,8 @@ export default function DataLogPage() {
                   ? 'Input Kavling Baru'
                   : modalMode === 'log'
                   ? 'Tambah Log ke Kavling'
+                  : modalMode === 'edit-kavling'
+                  ? 'Edit Kavling'
                   : 'Edit Log'}
               </h2>
               <button
@@ -989,9 +1067,11 @@ export default function DataLogPage() {
               }}
               className="p-4 bg-white/80 rounded-[10px] border border-stone-800/80 flex flex-col gap-3 text-xs flex-shrink-0"
             >
-              {/* ID LOG */}
+              {/* ID LOG / Kode Kavling */}
               <div className="flex flex-col gap-1">
-                <label className="font-semibold text-green-700">ID LOG</label>
+                <label className="font-semibold text-green-700">
+                  {modalMode === 'edit-kavling' ? 'Kode Kavling' : 'ID LOG'}
+                </label>
                 <input
                   type="text"
                   required
@@ -1025,7 +1105,7 @@ export default function DataLogPage() {
                   <ChevronDown className="w-4 h-4 text-stone-500 absolute right-2.5 top-3 pointer-events-none" />
                 </div>
                 {/* Diameter range hint */}
-                {currentSortimenRange && (
+                {currentSortimenRange && modalMode !== 'edit-kavling' && (
                   <p className="text-[10px] text-stone-500 mt-1">
                     Diameter valid: {currentSortimenRange.minDiameter}–{currentSortimenRange.maxDiameter ? currentSortimenRange.maxDiameter : '∞'} cm
                   </p>
@@ -1033,7 +1113,11 @@ export default function DataLogPage() {
               </div>
 
               {/* Ukuran batch memakai kubikasi; input log memakai dimensi fisik */}
-              {modalMode === 'batch' ? (
+              {modalMode === 'edit-kavling' ? (
+                <div className="p-3 bg-stone-100 rounded text-[11px] text-stone-600">
+                  Mengubah Kode Kavling, Sortimen, atau Supplier akan memperbarui seluruh data log di dalam kavling ini.
+                </div>
+              ) : modalMode === 'batch' ? (
                 <div className="flex flex-col gap-1">
                   <label className="font-semibold text-green-700" htmlFor="volume-kubikasi">
                     Volume Kubikasi (m³)

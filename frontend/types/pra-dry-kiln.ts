@@ -3,6 +3,8 @@ export type PraDryKilnStage = 'pra-drykiln' | 'finish pra-drykiln';
 
 export interface PraDryKilnItem {
   idOven?: number;
+  /** ID numerik plank di backend (Plank.idPlank), dipakai untuk PATCH palet. */
+  idPlank?: number;
   id_plank: string;
   id_log: string;
   sortimen: string;
@@ -87,9 +89,13 @@ export interface PraDryKilnBatch {
   lebarMax: number;
   planks: PraDryKilnPlank[];
   detailPalet?: PraDryKilnDetail[];
+  /** true bila palet sudah punya batch Dry Kiln aktif (plank tidak bisa ditambah). */
+  inDryKiln?: boolean;
 }
 
 export interface PraDryKilnItem {
   idPalet?: number;
   idOven?: number;
+  /** true bila palet sudah punya batch Dry Kiln aktif. */
+  inDryKiln?: boolean;
 }

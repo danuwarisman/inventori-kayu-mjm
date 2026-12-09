@@ -66,23 +66,11 @@ export class PraDryKilnService {
       }
     }
 
-    const sortimens: string[] = [
-      ...new Set<string>(
-        planks.map((plank: any) => plank.stokLog.asalSortimen as string),
-      ),
-    ];
-
     const grades: string[] = [
       ...new Set<string>(
         planks.map((plank: any) => plank.gradePapan as string),
       ),
     ];
-
-    if (sortimens.length !== 1) {
-      throw new BadRequestException(
-        'Semua plank dalam satu Palet harus memiliki sortimen yang sama.',
-      );
-    }
 
     if (grades.length !== 1) {
       throw new BadRequestException(
@@ -117,9 +105,15 @@ export class PraDryKilnService {
       0,
     );
 
+    const sortimens: string[] = [
+      ...new Set<string>(
+        planks.map((plank: any) => plank.stokLog?.asalSortimen || plank.sortimen || 'Campuran'),
+      ),
+    ];
+
     return {
       planks,
-      sortimen: sortimens[0],
+      sortimen: sortimens.join(', ') || 'Campuran',
       grade: grades[0],
       totalVolume: Number(totalVolume.toFixed(3)),
     };
@@ -173,7 +167,7 @@ export class PraDryKilnService {
 
   // Menampilkan semua Palet aktif
   async findAll() {
-    return this.prisma.palet.findMany({
+    const palets = await this.prisma.palet.findMany({
       where: {
         deletedAt: null,
       },
@@ -196,8 +190,18 @@ export class PraDryKilnService {
             },
           },
         },
+        // Palet yang sudah punya batch Dry Kiln tidak boleh ditambah plank.
+        dryKilns: {
+          where: { deletedAt: null },
+          select: { idOven: true },
+        },
       },
     });
+
+    return palets.map(({ dryKilns, ...palet }) => ({
+      ...palet,
+      inDryKiln: dryKilns.length > 0,
+    }));
   }
 
   // Menampilkan detail Palet

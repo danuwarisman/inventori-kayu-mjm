@@ -51,7 +51,11 @@ export class SawmillService {
       tanggal: item.tanggalProses
         ? new Date(item.tanggalProses).toISOString().split('T')[0]
         : new Date().toISOString().split('T')[0],
-      suplier: log?.suplier || 'PT. Suplier',
+      suplier:
+        log?.suplier ||
+        log?.transaksiPembelian?.supplier?.namaSupplier ||
+        item.suplier ||
+        'Kayu Jati Lorejo - Blitar',
       harga: log?.harga ? Number(log.harga) : 0,
       planks: mappedPlanks,
     };
@@ -79,6 +83,9 @@ export class SawmillService {
         stokLog: {
           include: {
             kavling: true,
+            transaksiPembelian: {
+              include: { supplier: true },
+            },
           },
         },
         planks: {
@@ -106,6 +113,9 @@ export class SawmillService {
         stokLog: {
           include: {
             kavling: true,
+            transaksiPembelian: {
+              include: { supplier: true },
+            },
           },
         },
         planks: {
@@ -135,6 +145,11 @@ export class SawmillService {
               ? { idLog: dto.idLog }
               : { kodeLog: dto.id_log_asal }),
             deletedAt: null,
+          },
+          include: {
+            transaksiPembelian: {
+              include: { supplier: true },
+            },
           },
         });
 
@@ -168,7 +183,17 @@ export class SawmillService {
 
         await tx.stokLog.update({
           where: { idLog: log.idLog },
-          data: { statusLog: 'Sawmill' },
+          data: {
+            statusLog: 'Sawmill',
+            suplier:
+              dto.suplier?.trim() ||
+              log.suplier ||
+              log.transaksiPembelian?.supplier?.namaSupplier ||
+              'Kayu Jati Lorejo - Blitar',
+            ...(dto.harga !== undefined
+              ? { harga: Number(dto.harga) }
+              : {}),
+          },
         });
 
         if (dto.planks && dto.planks.length > 0) {
@@ -254,6 +279,9 @@ export class SawmillService {
           stokLog: {
             include: {
               kavling: true,
+              transaksiPembelian: {
+                include: { supplier: true },
+              },
             },
           },
           planks: {
@@ -504,30 +532,47 @@ export class SawmillService {
     const planks = await this.prisma.plank.findMany({
       where: {
         deletedAt: null,
-        stage: 'Sawmill',
         stokLog: {
           deletedAt: null,
         },
       },
       include: {
         stokLog: true,
+        detailPalet: {
+          where: {
+            deletedAt: null,
+          },
+          include: {
+            palet: {
+              select: {
+                idPalet: true,
+                statusPalet: true,
+              },
+            },
+          },
+        },
       },
       orderBy: { idPlank: 'desc' },
     });
 
-    return planks.map((p) => ({
-      idPlank: p.idPlank,
-      id_plank: p.kodePlank || `P-${p.idPlank}`,
-      kodePlank: p.kodePlank || `P-${p.idPlank}`,
-      idLogAsal: p.idLogAsal,
-      id_log: p.stokLog?.kodeLog || `L-${p.idLogAsal}`,
-      sortimen: p.stokLog?.asalSortimen || 'Sortimen A',
-      grade: p.gradePapan,
-      tinggi: p.tinggi ? Number(p.tinggi) : 0,
-      lebar: p.lebar ? Number(p.lebar) : 0,
-      panjang: p.panjang ? Number(p.panjang) : 0,
-      volume: p.volumePlank ? Number(p.volumePlank) : 0,
-      stage: 'Sawmill',
-    }));
+    return planks.map((p) => {
+      const activePalet = p.detailPalet?.[0]?.palet;
+      return {
+        idPlank: p.idPlank,
+        id_plank: p.kodePlank || `P-${p.idPlank}`,
+        kodePlank: p.kodePlank || `P-${p.idPlank}`,
+        idLogAsal: p.idLogAsal,
+        id_log: p.stokLog?.kodeLog || `L-${p.idLogAsal}`,
+        sortimen: p.stokLog?.asalSortimen || 'Sortimen A',
+        grade: p.gradePapan,
+        tinggi: p.tinggi ? Number(p.tinggi) : 0,
+        lebar: p.lebar ? Number(p.lebar) : 0,
+        panjang: p.panjang ? Number(p.panjang) : 0,
+        volume: p.volumePlank ? Number(p.volumePlank) : 0,
+        stage: p.stage || 'Sawmill',
+        isUsed: !!activePalet,
+        assignedPalet: activePalet ? `PAL-${activePalet.idPalet}` : null,
+      };
+    });
   }
 }

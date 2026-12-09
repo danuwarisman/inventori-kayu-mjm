@@ -264,48 +264,7 @@ function BatchModalContent({
             : [];
 
         setLogs(fetchedLogs);
-        setPlanks(fetchedPlanks.length > 0 ? fetchedPlanks : availableItems.map((item) => ({
-          id_plank: item.id_plank,
-          id_log: item.id_log,
-          sortimen: item.sortimen,
-          tinggi: item.tinggi,
-          lebar: item.lebar,
-          panjang: item.panjang,
-          volume: item.volume,
-          grade: item.grade,
-          stage: item.stage,
-        })));
-
-        if (mode === 'input') {
-          if (fetchedPlanks.length > 0) {
-            const firstPlank = fetchedPlanks[0];
-            setFormData((prev) =>
-              prev.id_log === defaultLogId && prev.id_plank === defaultPlankId
-                ? {
-                    ...prev,
-                    id_plank: firstPlank.id_plank,
-                    id_log: firstPlank.id_log || prev.id_log,
-                    sortimen: firstPlank.sortimen || prev.sortimen,
-                    grade: firstPlank.grade || prev.grade,
-                    panjang: firstPlank.panjang || prev.panjang,
-                    lebar: firstPlank.lebar || prev.lebar,
-                    tinggi: firstPlank.tinggi || prev.tinggi,
-                  }
-                : prev
-            );
-          } else if (fetchedLogs.length > 0) {
-            const firstLog = fetchedLogs[0];
-            setFormData((prev) =>
-              prev.id_log === defaultLogId
-                ? {
-                    ...prev,
-                    id_log: firstLog.id_log,
-                    sortimen: firstLog.sortimen || prev.sortimen,
-                  }
-                : prev
-            );
-          }
-        }
+        setPlanks(fetchedPlanks);
       }
     );
 
@@ -322,12 +281,22 @@ function BatchModalContent({
     if (selectedBatch) {
       // Filter by grade - must match exactly
       filtered = filtered.filter((p) => p.grade === selectedBatch.grade);
-      
-      // Filter by thickness (ketebalan/tinggi) range
-      filtered = filtered.filter(
-        (p) => p.tinggi >= selectedBatch.ketebalanMin && p.tinggi <= selectedBatch.ketebalanMax
-      );
-      
+
+      const anchorPlank = selectedBatch.planks?.[0];
+
+      if (anchorPlank) {
+        // Backend mewajibkan grade & ketebalan identik dengan plank yang sudah ada.
+        // Sortimen boleh campur (A2-A5) selama grade & ketebalan sesuai.
+        filtered = filtered.filter(
+          (p) => Number(p.tinggi) === Number(anchorPlank.tinggi)
+        );
+      } else {
+        // Palet masih kosong: gunakan rentang ketebalan batch.
+        filtered = filtered.filter(
+          (p) => p.tinggi >= selectedBatch.ketebalanMin && p.tinggi <= selectedBatch.ketebalanMax
+        );
+      }
+
       // Filter by length (panjang) range
       filtered = filtered.filter(
         (p) => p.panjang >= selectedBatch.panjangMin && p.panjang <= selectedBatch.panjangMax
@@ -339,14 +308,33 @@ function BatchModalContent({
       );
     }
     
-    // Also exclude planks that are already in a palet (stage !== 'Sawmill' or similar)
-    // Filter out planks that already have stage indicating they're in a palet
-    filtered = filtered.filter((p) => p.stage === 'finish Sawmill' || p.stage === 'Sawmill');
-    
+    // Hanya plank yang masih di Sawmill dan belum terdaftar di palet mana pun.
+    // Backend menolak plank yang sudah dipakai, jadi jangan tawarkan di sini.
+    filtered = filtered.filter((p) => p.stage === 'Sawmill' && !p.isUsed);
+
     return filtered;
   };
 
   const filteredPlanks = getFilteredPlanks();
+
+  // Jaga pilihan tetap valid: kalau plank terpilih tidak ada di daftar kandidat,
+  // pakai kandidat pertama supaya submit tidak ditolak backend.
+  useEffect(() => {
+    if (mode !== 'input' || filteredPlanks.length === 0) return;
+    if (filteredPlanks.some((p) => p.id_plank === formData.id_plank)) return;
+
+    const first = filteredPlanks[0];
+    setFormData((prev) => ({
+      ...prev,
+      id_plank: first.id_plank,
+      id_log: first.id_log || prev.id_log,
+      sortimen: first.sortimen || prev.sortimen,
+      grade: first.grade || prev.grade,
+      panjang: first.panjang || prev.panjang,
+      lebar: first.lebar || prev.lebar,
+      tinggi: first.tinggi || prev.tinggi,
+    }));
+  }, [filteredPlanks, formData.id_plank, mode]);
 
   const logIds = Array.from(
     new Set(
@@ -363,8 +351,8 @@ function BatchModalContent({
     new Set(
       [
         ...matchingPlanks.map((p) => p.id_plank),
-        initialData?.id_plank,
-        formData.id_plank,
+        // Mode edit perlu menampilkan plank yang sedang dipakai walau bukan kandidat.
+        ...(mode === 'edit' ? [initialData?.id_plank, formData.id_plank] : []),
       ].filter((v): v is string => Boolean(v && v.trim()))
     )
   );
@@ -464,7 +452,17 @@ function BatchModalContent({
     }
 
     setFormError(null);
+    const matched =
+      filteredPlanks.find((p) => p.id_plank === formData.id_plank.trim()) ||
+      planks.find((p) => p.id_plank === formData.id_plank.trim());
+    if (!matched?.idPlank) {
+      setFormError(
+        'Plank belum dipilih atau tidak ditemukan di data Sawmill. Pilih plank dari daftar.'
+      );
+      return;
+    }
     onSubmit({
+      idPlank: matched.idPlank,
       id_plank: formData.id_plank.trim(),
       id_log: formData.id_log.trim(),
       sortimen: formData.sortimen,
@@ -519,6 +517,13 @@ function BatchModalContent({
               <span className="col-span-3 text-stone-500">Hanya plank yang sesuai grade & rentang dimensi yang ditampilkan.</span>
             </div>
           </div>
+        )}
+
+        {selectedBatch && mode === 'input' && filteredPlanks.length === 0 && (
+          <p className="px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-[11px] font-medium text-amber-800">
+            Tidak ada plank Sawmill yang cocok dengan grade &amp; ketebalan palet ini.
+            Selesaikan potong plank di Sawmill dulu, atau buat palet baru.
+          </p>
         )}
 
         <form

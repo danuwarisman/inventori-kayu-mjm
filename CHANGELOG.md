@@ -4,7 +4,30 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased] - 2026-11-10
+## [Unreleased] - 2026-12-10
+
+### Added
+- **Edit & Hapus Batch Dry Kiln (`/dry-kiln`)**:
+  - Modal edit batch untuk memperbarui tanggal masuk, tanggal keluar, dan stage (`in-drykiln` / `finish drykiln`).
+  - Aksi hapus/keluarkan batch dari oven dengan konfirmasi, khusus untuk koreksi data.
+  - Sinkronisasi stage plank otomatis saat stage batch Dry Kiln diubah.
+
+### Changed
+- **Penambahan Plank ke Palet Pra-Dry-Kiln (`/pra-dry-kiln`)**:
+  - Tombol tambah plank hanya tersedia untuk palet yang masih berstatus `Pra-Dry Kiln` dan belum memiliki batch Dry Kiln aktif.
+  - Daftar kandidat plank dibatasi ke plank ber-stage `Sawmill` yang belum terdaftar di palet mana pun (mencegah pemilihan ganda).
+  - Penanda visual pada pilihan plank yang sudah terdaftar di palet lain, serta pesan jelas saat tidak ada kandidat yang cocok dengan grade/tebal palet.
+- **Validasi Tanggal Dry Kiln**:
+  - Tanggal keluar tidak boleh lebih awal dari tanggal masuk.
+  - Perhitungan tanggal default "hari ini" disesuaikan ke zona waktu WIB (UTC+7) agar konsisten di server.
+- **Form Penjualan (`/sales`)**:
+  - Kolom randemen disembunyikan dari antarmuka input penjualan; perhitungan harga tetap diproses di backend.
+
+### Fixed
+- **Sawmill (`/sawmill`)**: daftar plank menyertakan informasi palet tujuan agar plank yang sudah dipakai tidak ditawarkan ulang.
+- **Konsistensi Data Dry Kiln**: respons pembaruan batch membaca ulang data setelah sinkronisasi stage plank, sehingga status yang ditampilkan selalu mutakhir.
+
+## [2026-11-10]
 
 ### Changed
 - **Penyederhanaan Alur Pembelian & Otomatisasi Stok Log (`/pembelian`)**:

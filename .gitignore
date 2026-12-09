@@ -26,3 +26,31 @@ sdd/
 
 # Backup file hasil edit manual
 *.bak
+
+# Local deploy artifacts / scratch scripts
+__pycache__/
+*.pyc
+*.tar.gz
+*.zip
+*.dump
+*.pkl
+deploy_remote.py
+import_all_data.py
+import_full_excel_data.py
+seed_sales.py
+dist_deploy/
+backend_deploy.tar.gz
+backend_dist.zip
+backend_src.tar.gz
+backend_src.zip
+frontend_app.zip
+frontend_build.zip
+frontend_components.zip
+frontend_deploy.tar.gz
+frontend_lib.zip
+frontend_next.tar.gz
+frontend_next.zip
+frontend_src.tar.gz
+frontend_src.zip
+frontend_stock_reports.zip
+frontend_types.zip
