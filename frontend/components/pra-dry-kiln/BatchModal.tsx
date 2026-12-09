@@ -276,38 +276,30 @@ function BatchModalContent({
   // Filter planks based on selected batch's grade and dimension ranges
   const getFilteredPlanks = () => {
     let filtered = [...planks];
-    
-    // If we have a selected batch, filter by its specs
-    if (selectedBatch) {
-      // Filter by grade - must match exactly
+
+    // Tambah plank ke palet: kunci ke GRADE + KETEBALAN saja.
+    // Jangan dikunci ke id_log / rentang panjang-lebar — backend hanya mewajibkan
+    // grade & ketebalan sama, jadi plank dari log/batch/sortimen berbeda tetap valid.
+    if (mode === 'input' && selectedBatch) {
       filtered = filtered.filter((p) => p.grade === selectedBatch.grade);
 
       const anchorPlank = selectedBatch.planks?.[0];
-
       if (anchorPlank) {
-        // Backend mewajibkan grade & ketebalan identik dengan plank yang sudah ada.
-        // Sortimen boleh campur (A2-A5) selama grade & ketebalan sesuai.
         filtered = filtered.filter(
           (p) => Number(p.tinggi) === Number(anchorPlank.tinggi)
         );
       } else {
-        // Palet masih kosong: gunakan rentang ketebalan batch.
-        filtered = filtered.filter(
-          (p) => p.tinggi >= selectedBatch.ketebalanMin && p.tinggi <= selectedBatch.ketebalanMax
-        );
+        filtered = filtered.filter((p) => {
+          const t = Number(p.tinggi);
+          return selectedBatch.ketebalanMin === selectedBatch.ketebalanMax
+            ? Math.abs(t - Number(selectedBatch.ketebalanMin)) < 0.001
+            : t >= selectedBatch.ketebalanMin && t <= selectedBatch.ketebalanMax;
+        });
       }
-
-      // Filter by length (panjang) range
-      filtered = filtered.filter(
-        (p) => p.panjang >= selectedBatch.panjangMin && p.panjang <= selectedBatch.panjangMax
-      );
-      
-      // Filter by width (lebar) range
-      filtered = filtered.filter(
-        (p) => p.lebar >= selectedBatch.lebarMin && p.lebar <= selectedBatch.lebarMax
-      );
     }
-    
+    // Mode edit / tanpa batch terpilih: jangan paksa filter log; biarkan plank
+    // tersedia dipilih selama lolos aturan dasar di bawah.
+
     // Hanya plank yang masih di Sawmill dan belum terdaftar di palet mana pun.
     // Backend menolak plank yang sudah dipakai, jadi jangan tawarkan di sini.
     filtered = filtered.filter((p) => p.stage === 'Sawmill' && !p.isUsed);
@@ -340,24 +332,27 @@ function BatchModalContent({
     new Set(
       [
         ...filteredPlanks.map((p) => p.id_log),
-        initialData?.id_log,
-        formData.id_log,
+        ...(mode === 'edit' ? [initialData?.id_log, formData.id_log] : []),
       ].filter((v): v is string => Boolean(v && v.trim()))
     )
   );
-  
-  const matchingPlanks = filteredPlanks.filter((p) => p.id_log === formData.id_log);
+
+  // Untuk tambah plank ke palet: tampilkan SEMUA kandidat yang lolos grade/tebal
+  // (boleh beda log/batch/sortimen). Mode edit tetap dibatasi ke log terpilih.
+  const matchingPlanks =
+    mode === 'input' ? filteredPlanks : filteredPlanks.filter((p) => p.id_log === formData.id_log);
   const plankIds = Array.from(
     new Set(
       [
         ...matchingPlanks.map((p) => p.id_plank),
-        // Mode edit perlu menampilkan plank yang sedang dipakai walau bukan kandidat.
         ...(mode === 'edit' ? [initialData?.id_plank, formData.id_plank] : []),
       ].filter((v): v is string => Boolean(v && v.trim()))
     )
   );
 
-  const selectedPlank = filteredPlanks.find((p) => p.id_plank === formData.id_plank);
+  const selectedPlank =
+    filteredPlanks.find((p) => p.id_plank === formData.id_plank) ||
+    planks.find((p) => p.id_plank === formData.id_plank);
   const dimensionOptions = Array.from(new Map(
     matchingPlanks.map((p) => [`${p.panjang}-${p.lebar}-${p.tinggi}`, p])
   ).values());
@@ -489,11 +484,13 @@ function BatchModalContent({
           <div>
             <h2 className="text-stone-800 text-lg font-bold tracking-tight">
               {mode === 'input'
-                ? 'Input Hasil Pra Dry Kiln'
-                : 'Edit Hasil Pra Dry Kiln'}
+                ? 'Tambah Plank ke Palet'
+                : 'Edit Data Plank'}
             </h2>
             <p className="text-[11px] text-stone-500 mt-0.5">
-              Pilih log dan plank sumber untuk mengisi sortimen, grade, dan ukuran otomatis.
+              {mode === 'input' && selectedBatch
+                ? 'Pilih plank Sawmill bebas (grade & tebal harus cocok; boleh beda log/sortimen). Ukuran terisi otomatis.'
+                : 'Pilih log dan plank sumber untuk mengisi sortimen, grade, dan ukuran otomatis.'}
             </p>
           </div>
           <button
@@ -514,15 +511,23 @@ function BatchModalContent({
               <span>Tebal: <span className="font-mono">{selectedBatch.ketebalanMin}–{selectedBatch.ketebalanMax} cm</span></span>
               <span>Panjang: <span className="font-mono">{selectedBatch.panjangMin}–{selectedBatch.panjangMax} cm</span></span>
               <span>Lebar: <span className="font-mono">{selectedBatch.lebarMin}–{selectedBatch.lebarMax} cm</span></span>
-              <span className="col-span-3 text-stone-500">Hanya plank yang sesuai grade & rentang dimensi yang ditampilkan.</span>
+              <span className="col-span-3 text-stone-500">Kandidat: plank Sawmill bebas dengan grade &amp; tebal cocok (boleh beda log/sortimen/batch).</span>
             </div>
+          </div>
+        )}
+
+        {mode === 'input' && selectedBatch && filteredPlanks.length === 0 && (
+          <div className="p-3 bg-amber-50 border border-amber-300 rounded-lg text-[11px] text-amber-800">
+            Tidak ada plank Sawmill bebas yang cocok (grade <b>{selectedBatch.grade}</b>, tebal <b>{selectedBatch.planks?.[0]?.tinggi ?? `${selectedBatch.ketebalanMin}`} cm</b>).
+            Buat plank baru di menu <b>Sawmill</b> dengan grade &amp; ketebalan yang sama, atau plank tersebut sudah terpakai di palet lain.
           </div>
         )}
 
         {selectedBatch && mode === 'input' && filteredPlanks.length === 0 && (
           <p className="px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-[11px] font-medium text-amber-800">
-            Tidak ada plank Sawmill yang cocok dengan grade &amp; ketebalan palet ini.
-            Selesaikan potong plank di Sawmill dulu, atau buat palet baru.
+            Tidak ada plank Sawmill yang cocok dengan grade &amp; ketebalan palet ini
+            {selectedBatch?.planks?.[0] ? ` (Grade ${selectedBatch.grade}, tebal ${Number(selectedBatch.planks[0].tinggi)} cm)` : ''}.
+            Kandidat boleh dari log/sortimen berbeda selama grade &amp; tebal sama. Selesaikan potong plank di Sawmill dulu, atau buat palet baru.
           </p>
         )}
 
@@ -664,7 +669,7 @@ function BatchModalContent({
               {mode === 'input' ? (
                 <>
                   <Plus className="w-3.5 h-3.5" />
-                  <span>New Batch</span>
+                  <span>Tambah Plank</span>
                 </>
               ) : (
                 <>

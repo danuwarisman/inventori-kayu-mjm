@@ -6,6 +6,7 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Req,
 } from '@nestjs/common';
 import { SalesService } from './sales.service';
 import { CreateSalesDto } from './dto/create-sales.dto';
@@ -25,8 +26,9 @@ export class SalesController {
   }
 
   @Post()
-  create(@Body() dto: CreateSalesDto) {
-    return this.salesService.create(dto);
+  create(@Body() dto: CreateSalesDto, @Req() req: any) {
+    const userId = req?.user?.userId;
+    return this.salesService.create({ ...dto, idUser: userId ?? dto.idUser });
   }
 
   @Delete(':id')

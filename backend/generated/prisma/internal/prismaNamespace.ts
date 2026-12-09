@@ -2042,6 +2042,8 @@ export const DetailPembelianScalarFieldEnum = {
   idDetailPembelian: 'idDetailPembelian',
   idPembelian: 'idPembelian',
   asalSortimen: 'asalSortimen',
+  volume: 'volume',
+  hargaPerKubik: 'hargaPerKubik',
   panjang: 'panjang',
   diameter: 'diameter',
   dimensiLog: 'dimensiLog',

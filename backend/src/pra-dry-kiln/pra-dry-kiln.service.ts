@@ -56,12 +56,12 @@ export class PraDryKilnService {
         (detail: any) => detail.idPalet === currentPaletId,
       );
 
-      if (
-        plank.stage !== 'Sawmill' &&
-        !(plank.stage === 'Pra-Dry Kiln' && bagianDariPaletSaatIni)
-      ) {
+      // Plank yang sudah ada di palet ini boleh tetap (re-submit saat update/tambah plank).
+      if (bagianDariPaletSaatIni) continue;
+
+      if (plank.stage !== 'Sawmill') {
         throw new BadRequestException(
-          `Plank ID ${plank.idPlank} tidak berada pada tahap yang dapat dimasukkan ke Palet.`,
+          `Plank ${plank.kodePlank || `ID ${plank.idPlank}`} tidak bisa ditambahkan (stage saat ini: ${plank.stage ?? '-'}). Hanya plank tahap Sawmill yang belum dipakai yang bisa dimasukkan ke palet.`,
         );
       }
     }

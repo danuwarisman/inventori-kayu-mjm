@@ -72,6 +72,10 @@ export class SalesService {
       throw new NotFoundException('Customer tidak ditemukan');
     }
 
+    if (!dto.idUser) {
+      throw new BadRequestException('User tidak teridentifikasi. Silakan login ulang.');
+    }
+
     const user = await this.prisma.user.findUnique({
       where: { id: dto.idUser },
     });
@@ -80,17 +84,25 @@ export class SalesService {
       throw new NotFoundException('User tidak ditemukan');
     }
 
+    const userId = dto.idUser as number;
+
     return this.prisma.$transaction(async (tx) => {
       const transaksi = await tx.transaksiPenjualan.create({
         data: {
           idCustomer: dto.idCustomer,
-          idUserInput: dto.idUser,
+          idUserInput: userId,
           tanggalJual: new Date(dto.tanggalJual),
           statusPenjualan: StatusPenjualan.DISETUJUI,
         },
       });
 
       for (const item of dto.detailPenjualan) {
+        if (!item.idPlank && !item.idPalet) {
+          throw new BadRequestException(
+            `Baris penjualan "${item.referensiBarang ?? '-'}" tidak memiliki plank yang valid. Pilih plank dari daftar stok siap jual.`,
+          );
+        }
+
         let hargaSatuan = item.hargaSatuan;
         let grade = 'Grade A';
         let thickness = 2.5;
@@ -145,6 +157,11 @@ export class SalesService {
           }
 
           for (const dPalet of palet.detailPalet) {
+            if (String(dPalet.plank.stage ?? '').toLowerCase() === 'terjual') {
+              throw new BadRequestException(
+                `Plank ${dPalet.plank.kodePlank || `#${dPalet.idPlank}`} di palet ini sudah terjual (penjualan ganda ditolak).`,
+              );
+            }
             await tx.detailPenjualan.create({
               data: {
                 idPenjualan: transaksi.idPenjualan,
@@ -168,6 +185,33 @@ export class SalesService {
           if (!plank) {
             throw new NotFoundException(
               `Plank #${item.idPlank} tidak ditemukan`,
+            );
+          }
+
+          if (plank.deletedAt) {
+            throw new BadRequestException(
+              `Plank #${item.idPlank} sudah dihapus dan tidak bisa dijual.`,
+            );
+          }
+
+          if (String(plank.stage ?? '').toLowerCase() === 'terjual') {
+            throw new BadRequestException(
+              `Plank ${plank.kodePlank || `#${item.idPlank}`} sudah terjual (penjualan ganda ditolak).`,
+            );
+          }
+
+          const alreadySold = await tx.detailPenjualan.findFirst({
+            where: {
+              idPlank: plank.idPlank,
+              deletedAt: null,
+              transaksiPenjualan: { deletedAt: null },
+            },
+            select: { idDetail: true } as any,
+          });
+
+          if (alreadySold) {
+            throw new BadRequestException(
+              `Plank ${plank.kodePlank || `#${item.idPlank}`} sudah tercatat pada transaksi penjualan lain.`,
             );
           }
 
@@ -213,9 +257,31 @@ export class SalesService {
 
   async remove(id: number) {
     await this.findOne(id);
-    return this.prisma.transaksiPenjualan.update({
-      where: { idPenjualan: id },
-      data: { deletedAt: new Date() },
+    return this.prisma.$transaction(async (tx) => {
+      const details = await tx.detailPenjualan.findMany({
+        where: { idPenjualan: id, deletedAt: null, idPlank: { not: null } },
+        select: { idDetail: true, idPlank: true },
+      });
+
+      // Kembalikan plank yang tadinya terjual agar bisa dijual lagi.
+      const plankIds = details
+        .map((d) => d.idPlank)
+        .filter((v): v is number => v != null);
+      if (plankIds.length) {
+        await tx.plank.updateMany({
+          where: { idPlank: { in: plankIds }, stage: 'Terjual', deletedAt: null },
+          data: { stage: 'finish drykiln' },
+        });
+        await tx.detailPenjualan.updateMany({
+          where: { idDetail: { in: details.map((d) => d.idDetail) } },
+          data: { deletedAt: new Date() },
+        });
+      }
+
+      return tx.transaksiPenjualan.update({
+        where: { idPenjualan: id },
+        data: { deletedAt: new Date() },
+      });
     });
   }
 }

@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Inbox, Eye, X, Pencil, Trash2 } from 'lucide-react';
+import { Inbox, Eye, X, Pencil, Trash2, CheckCircle2 } from 'lucide-react';
 import { DryKilnItem } from '@/types/dry-kiln';
 import { formatDateID } from '@/lib/dates';
 import Pagination from '@/components/Pagination';
@@ -13,6 +13,7 @@ interface DryKilnTableProps {
   canEdit?: boolean;
   onEdit?: (item: DryKilnItem) => void;
   onDelete?: (item: DryKilnItem) => void;
+  onFinish?: (item: DryKilnItem) => void;
 }
 
 function formatDimensionRange(values: number[]): string {
@@ -33,6 +34,7 @@ export default function DryKilnTable({
   canEdit = false,
   onEdit,
   onDelete,
+  onFinish,
 }: DryKilnTableProps) {
   const pageSize = 10;
   const [page, setPage] = useState(1);
@@ -151,12 +153,23 @@ export default function DryKilnTable({
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
                           )}
-                          {onDelete && (
+                          {onFinish && String(item.stage).toLowerCase() !== 'finish drykiln' && (
+                            <button
+                              type="button"
+                              onClick={() => onFinish(item)}
+                              className="px-2 py-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded inline-flex items-center gap-1 cursor-pointer"
+                              title="Selesaikan pengeringan (Finish Drykiln)"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                              <span>Selesai</span>
+                            </button>
+                          )}
+                          {onDelete && String(item.stage).toLowerCase() !== 'finish drykiln' && (
                             <button
                               type="button"
                               onClick={() => onDelete(item)}
                               className="p-1 text-red-600 hover:bg-red-100 rounded inline-flex cursor-pointer"
-                              title="Hapus / Keluarkan dari Oven"
+                              title="Hapus / Keluarkan dari Oven (hanya untuk koreksi, batch belum selesai)"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>

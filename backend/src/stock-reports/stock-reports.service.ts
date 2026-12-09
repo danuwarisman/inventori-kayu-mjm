@@ -52,20 +52,36 @@ export class StockReportsService {
         const plank = detail.plank;
         const hasil = plank.hasilDryKiln[0] ?? null;
 
+        const stage = String(plank.stage ?? '').toLowerCase();
+        const palletStage = String(palet.stage ?? '').toLowerCase();
+        const inProcess = ['pra-dry kiln', 'pra-drykiln', 'in-drykiln', 'dry kiln', 'dry-kiln'].includes(stage);
+        // Palet yang masih di tahap proses (belum finish) tidak boleh menghasilkan plank siap jual,
+        // meski ada plank yang stage-nya sudah finish karena data lama.
+        const palletInProcess =
+          ['pra-dry kiln', 'pra-drykiln', 'in-drykiln', 'dry kiln', 'dry-kiln'].includes(palletStage) &&
+          !palletStage.startsWith('finish');
+        const finishedStage = ['finish drykiln', 'finish dry-kiln', 'finish inventory', 'siap jual'].includes(stage);
+        const statusKelayakan = hasil?.statusKelayakan ?? null;
+        const siapJual =
+          !inProcess &&
+          !palletInProcess &&
+          stage !== 'terjual' &&
+          (statusKelayakan === 'SIAP_JUAL' || finishedStage);
+
         return {
           idPlank: plank.idPlank,
           kodePlank: plank.kodePlank ?? `P-${plank.idPlank}`,
+          idLogAsal: plank.idLogAsal ?? plank.stokLog?.idLog ?? null,
           kodeLog: plank.stokLog?.kodeLog ?? '-',
+          sortimen: plank.stokLog?.asalSortimen ?? palet.sortimen ?? '-',
           grade: hasil?.gradeAkhir ?? plank.gradePapan,
           ketebalan: Number(plank.tinggi ?? 0),
           lebar: Number(plank.lebar ?? 0),
           panjang: Number(plank.panjang ?? 0),
           volume: Number(hasil?.volumeAkhir ?? plank.volumePlank),
-          statusKelayakan: hasil?.statusKelayakan ?? null,
-          siapJual:
-            hasil?.statusKelayakan === 'SIAP_JUAL' ||
-            plank.stage === 'in-drykiln' ||
-            plank.stage === 'Pra-Dry Kiln',
+          statusKelayakan,
+          stage: plank.stage ?? null,
+          siapJual,
         };
       });
 
@@ -179,5 +195,59 @@ export class StockReportsService {
         ),
       })),
     };
+  }
+
+  /**
+   * Daftar plank siap jual untuk modul Sales.
+   * Siap jual = bukan in-process (Pra-Dry Kiln / in-drykiln / Dry Kiln), bukan terjual,
+   * dan (status kelayakan SIAP_JUAL atau stage sudah finish).
+   */
+  async listAvailablePlanks(filters?: {
+    stage?: string;
+    grade?: string;
+    sortimen?: string;
+  }) {
+    const reports = await this.findAll();
+    const sold = await this.prisma.detailPenjualan.findMany({
+      where: {
+        deletedAt: null,
+        idPlank: { not: null },
+        transaksiPenjualan: { deletedAt: null },
+      },
+      select: { idPlank: true },
+    });
+    const soldIds = new Set(sold.map((d) => d.idPlank).filter((v): v is number => v != null));
+
+    let planks = reports.flatMap((palet) =>
+      (palet.detailPlank || [])
+        .filter((p: any) => p.siapJual && !soldIds.has(p.idPlank))
+        .map((p: any) => ({
+          idPlank: p.idPlank,
+          kodePlank: p.kodePlank,
+          idLogAsal: p.idLogAsal,
+          kodeLog: p.kodeLog,
+          sortimen: p.sortimen ?? palet.sortimen ?? '-',
+          grade: p.grade,
+          stage: p.stage ?? 'finish drykiln',
+          panjang: p.panjang,
+          lebar: p.lebar,
+          tinggi: p.ketebalan,
+          volume: p.volume,
+          status: 'Available' as const,
+        })),
+    );
+
+    if (filters?.grade) {
+      planks = planks.filter((p) => String(p.grade).toLowerCase() === String(filters.grade).toLowerCase());
+    }
+    if (filters?.sortimen) {
+      planks = planks.filter((p) => String(p.sortimen).toLowerCase() === String(filters.sortimen).toLowerCase());
+    }
+    // stage=ready-to-sale diperlakukan sama dengan default (siap jual)
+    if (filters?.stage && !['ready-to-sale', 'ready', 'available'].includes(String(filters.stage).toLowerCase())) {
+      planks = planks.filter((p) => String(p.stage).toLowerCase() === String(filters.stage).toLowerCase());
+    }
+
+    return planks;
   }
 }

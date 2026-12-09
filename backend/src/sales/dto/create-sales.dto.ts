@@ -11,6 +11,10 @@ import { Type } from 'class-transformer';
 
 export class DetailPenjualanDto {
   @IsOptional()
+  @IsString()
+  referensiBarang?: string;
+
+  @IsOptional()
   @IsInt()
   idPalet?: number;
 
@@ -32,9 +36,9 @@ export class CreateSalesDto {
   @IsNotEmpty()
   idCustomer!: number;
 
+  @IsOptional()
   @IsInt()
-  @IsNotEmpty()
-  idUser!: number;
+  idUser?: number;
 
   @IsString()
   @IsNotEmpty()

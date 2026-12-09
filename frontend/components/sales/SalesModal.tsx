@@ -201,8 +201,8 @@ export default function SalesModal({
 
     try {
       const detailPenjualan = detailRows.map((row) => ({
-        referensiBarang: row.referensiBarang,
-        idPlank: row.idPlank,
+        referensiBarang: row.referensiBarang.trim(),
+        ...(row.idPlank ? { idPlank: row.idPlank } : {}),
         kuantitasTerjual: Number(row.kuantitasTerjual),
         hargaSatuan: Number(row.hargaSatuan) || 0,
       }));

@@ -146,6 +146,20 @@ export default function DryKilnPage() {
     }
   };
 
+  const handleFinishItem = async (item: DryKilnItem) => {
+    if (!window.confirm(`Tandai ${item.id_palet} selesai pengeringan (Finish Drykiln) hari ini?`)) return;
+    setPageError(null);
+    try {
+      const saved = await dryKilnApi.update(item.idOven, {
+        stage: 'finish drykiln',
+        tanggalKeluar: toISODate(),
+      });
+      setItems((prev) => prev.map((row) => (row.idOven === item.idOven ? saved : row)));
+    } catch (err) {
+      setPageError(`Gagal menandai selesai. ${getApiErrorMessage(err, 'Silakan coba lagi.')}`);
+    }
+  };
+
   const handleDeleteItem = async (item: DryKilnItem) => {
     if (
       !window.confirm(
@@ -301,6 +315,7 @@ export default function DryKilnPage() {
         canEdit={canEdit}
         onEdit={canEdit ? setEditingItem : undefined}
         onDelete={canDelete ? handleDeleteItem : undefined}
+        onFinish={canEdit ? handleFinishItem : undefined}
       />
 
       <EditDryKilnModal

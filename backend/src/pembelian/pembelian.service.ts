@@ -76,6 +76,10 @@ export class PembelianService {
       throw new NotFoundException('User tidak ditemukan atau sudah dihapus');
     }
 
+    if (!data.detailPembelian || data.detailPembelian.length === 0) {
+      throw new BadRequestException('Detail pembelian wajib diisi.');
+    }
+
     return this.prisma.$transaction(async (tx) => {
       const pembelian = await tx.transaksiPembelian.create({
         data: {
@@ -86,11 +90,8 @@ export class PembelianService {
           detailPembelian: {
             create: data.detailPembelian.map((detail) => ({
               asalSortimen: detail.asalSortimen,
-              panjang: detail.panjang,
-              diameter: detail.diameter,
-              dimensiLog: detail.dimensiLog,
-              jumlahDipesan: detail.jumlahDipesan,
-              hargaPerLog: detail.hargaPerLog,
+              volume: detail.volume,
+              hargaPerKubik: detail.hargaPerKubik,
             })),
           },
         },
@@ -109,53 +110,44 @@ export class PembelianService {
 
       const tahun = new Date().getFullYear();
 
+      // Buat kavling + stok log per baris detail PO (volume komersial).
+      // Dimensi fisik per-batang diisi saat pengukuran aktual di Master Data.
       for (const detail of pembelian.detailPembelian) {
-        const panjang = Number(detail.panjang);
-        const diameter = Number(detail.diameter);
+        const volume = Number((detail as any).volume ?? 0);
+        const hargaPerKubik = Number((detail as any).hargaPerKubik ?? 0);
 
-        const radiusMeter = diameter / 200;
-        const panjangMeter = panjang / 100;
+        const kavling = await tx.kavling.create({
+          data: {
+            kodeKavling: `TEMP-${randomUUID()}`,
+          },
+        });
 
-        const volumeLog = Number(
-          (Math.PI * Math.pow(radiusMeter, 2) * panjangMeter).toFixed(3),
-        );
+        const kodeKavling = `KAV-${tahun}-${String(kavling.idKavling).padStart(3, '0')}`;
+        await tx.kavling.update({
+          where: { idKavling: kavling.idKavling },
+          data: { kodeKavling },
+        });
 
-        for (let i = 0; i < (detail.jumlahDipesan || 1); i++) {
-          const kavling = await tx.kavling.create({
-            data: {
-              kodeKavling: `TEMP-${randomUUID()}`,
-            },
-          });
+        const stok = await tx.stokLog.create({
+          data: {
+            idKavling: kavling.idKavling,
+            idPembelian: pembelian.idPembelian,
+            asalSortimen: detail.asalSortimen,
+            dimensiLog: `${volume.toFixed(3)} m3`,
+            volumeLog: volume,
+            statusLog: 'Log',
+            suplier: supplier.namaSupplier,
+            harga: Number((volume * hargaPerKubik).toFixed(2)),
+            tanggalMasuk: new Date(data.tanggalBeli),
+          },
+        });
 
-          const kodeKavling = `KAV-${tahun}-${String(kavling.idKavling).padStart(3, '0')}`;
-          await tx.kavling.update({
-            where: { idKavling: kavling.idKavling },
-            data: { kodeKavling },
-          });
-
-          const stok = await tx.stokLog.create({
-            data: {
-              idKavling: kavling.idKavling,
-              idPembelian: pembelian.idPembelian,
-              asalSortimen: detail.asalSortimen,
-              panjang,
-              diameter,
-              dimensiLog: detail.dimensiLog || `${panjang}x${diameter}`,
-              volumeLog,
-              statusLog: 'Log',
-              suplier: supplier.namaSupplier,
-              harga: detail.hargaPerLog,
-              tanggalMasuk: new Date(data.tanggalBeli),
-            },
-          });
-
-          await tx.stokLog.update({
-            where: { idLog: stok.idLog },
-            data: {
-              kodeLog: `L-${tahun}-${stok.idLog}`,
-            },
-          });
-        }
+        await tx.stokLog.update({
+          where: { idLog: stok.idLog },
+          data: {
+            kodeLog: `L-${tahun}-${stok.idLog}`,
+          },
+        });
       }
 
       return tx.transaksiPembelian.findUnique({
@@ -177,22 +169,78 @@ export class PembelianService {
   }
 
   async update(id: number, data: UpdatePembelianDto) {
-    await this.findOne(id);
+    const existing = await this.findOne(id);
 
     return this.prisma.$transaction(async (tx) => {
       if (data.detailPembelian !== undefined) {
-        await tx.detailPembelian.deleteMany({ where: { idPembelian: id } });
-        await tx.detailPembelian.createMany({
-          data: data.detailPembelian.map((detail) => ({
-            idPembelian: id,
-            asalSortimen: detail.asalSortimen,
-            panjang: detail.panjang,
-            diameter: detail.diameter,
-            dimensiLog: detail.dimensiLog,
-            jumlahDipesan: detail.jumlahDipesan,
-            hargaPerLog: detail.hargaPerLog,
-          })),
+        if (data.detailPembelian.length === 0) {
+          throw new BadRequestException('Detail pembelian wajib diisi.');
+        }
+
+        // Hapus stok log terkait pembelian ini yang masih belum diproses.
+        const logs = await tx.stokLog.findMany({
+          where: { idPembelian: id, deletedAt: null },
+          select: { idLog: true },
         });
+        const logIds = logs.map((l) => l.idLog);
+        if (logIds.length > 0) {
+          const usedCount = await tx.plank.count({
+            where: { idLogAsal: { in: logIds }, deletedAt: null },
+          });
+          if (usedCount > 0) {
+            throw new BadRequestException(
+              'Detail pembelian tidak dapat diubah karena sebagian log sudah diproses ke Sawmill.',
+            );
+          }
+          await tx.stokLog.updateMany({
+            where: { idLog: { in: logIds }, deletedAt: null },
+            data: { deletedAt: new Date() },
+          });
+        }
+
+        await tx.detailPembelian.deleteMany({ where: { idPembelian: id } });
+        const createdDetails = await Promise.all(
+          data.detailPembelian.map((detail) =>
+            tx.detailPembelian.create({
+              data: {
+                idPembelian: id,
+                asalSortimen: detail.asalSortimen,
+                volume: detail.volume,
+                hargaPerKubik: detail.hargaPerKubik,
+              },
+            }),
+          ),
+        );
+
+        const supplier = data.idSupplier
+          ? await tx.supplier.findUnique({ where: { idSupplier: data.idSupplier } })
+          : null;
+        const supplierName =
+          supplier?.namaSupplier ?? (existing as any).supplier?.namaSupplier ?? null;
+        const tanggal = data.tanggalBeli ? new Date(data.tanggalBeli) : new Date(existing.tanggalBeli);
+        const tahun = tanggal.getFullYear();
+
+        for (const detail of createdDetails) {
+          const volume = Number((detail as any).volume ?? 0);
+          const hargaPerKubik = Number((detail as any).hargaPerKubik ?? 0);
+          const kavling = await tx.kavling.create({ data: { kodeKavling: `TEMP-${randomUUID()}` } });
+          const kodeKavling = `KAV-${tahun}-${String(kavling.idKavling).padStart(3, '0')}`;
+          await tx.kavling.update({ where: { idKavling: kavling.idKavling }, data: { kodeKavling } });
+          const stok = await tx.stokLog.create({
+            data: {
+              idKavling: kavling.idKavling,
+              idPembelian: id,
+              asalSortimen: detail.asalSortimen,
+              dimensiLog: `${volume.toFixed(3)} m3`,
+              volumeLog: volume,
+              statusLog: 'Log',
+              suplier: supplierName,
+              harga: Number((volume * hargaPerKubik).toFixed(2)),
+              tanggalMasuk: tanggal,
+            },
+          });
+          await tx.stokLog.update({ where: { idLog: stok.idLog }, data: { kodeLog: `L-${tahun}-${stok.idLog}` } });
+        }
       }
 
       return tx.transaksiPembelian.update({
@@ -217,9 +265,31 @@ export class PembelianService {
   async remove(id: number) {
     await this.findOne(id);
 
-    return this.prisma.transaksiPembelian.update({
-      where: { idPembelian: id },
-      data: { deletedAt: new Date() },
+    return this.prisma.$transaction(async (tx) => {
+      const logs = await tx.stokLog.findMany({
+        where: { idPembelian: id, deletedAt: null },
+        select: { idLog: true },
+      });
+      const logIds = logs.map((l) => l.idLog);
+      if (logIds.length > 0) {
+        const usedCount = await tx.plank.count({
+          where: { idLogAsal: { in: logIds }, deletedAt: null },
+        });
+        if (usedCount > 0) {
+          throw new BadRequestException(
+            'Pembelian tidak dapat dihapus karena sebagian log sudah diproses ke Sawmill.',
+          );
+        }
+        await tx.stokLog.updateMany({
+          where: { idLog: { in: logIds }, deletedAt: null },
+          data: { deletedAt: new Date() },
+        });
+      }
+
+      return tx.transaksiPembelian.update({
+        where: { idPembelian: id },
+        data: { deletedAt: new Date() },
+      });
     });
   }
 }
