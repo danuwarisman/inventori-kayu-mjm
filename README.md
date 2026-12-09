@@ -1,55 +1,97 @@
-# Sistem Informasi Pendataan Kayu - PT. Margi Jati Makmur (MJM)
+# Sistem Informasi Inventori Kayu — PT. Margi Jati Makmur (MJM)
 
-Repository ini berisi *source code* aplikasi web inventori dan manajemen produksi kayu PT. Margi Jati Makmur, mencakup manajemen bahan baku (*log*), proses *sawmill*, *pra dry-kiln*, *dry kiln*, pengelolaan *supplier* & *customer*, transaksi pembelian (*Purchase Order*), transaksi penjualan (*Sales*), hingga pelaporan stok dan keuangan.
+Aplikasi web inventori dan manajemen produksi kayu PT. Margi Jati Makmur. Mencakup alur end-to-end: penerimaan log, sawmill, pra-dry-kiln, dry-kiln, pembelian, penjualan, stok, hingga manajemen supplier/customer.
 
-## Tim Pengembang (Kelompok Kaciw - Proyek Tingkat II & III)
-* **Haryanto Wifakul Azmi** (103122400037) - UI/UX Designer & System Analyst
-* **Riyan Hidayat Taufik** (103122400050) - Dokumentasi & System Analyst
-* **Cikal Chrestella Cora** (103122400051) - Backend Developer
-* **Danu Warisman** (103122400041) - Frontend Developer
-* **Jovanov Alvin Bertram** (103122400045) - UI/UX Designer
+## Stack
 
-## Tech Stack
-* **Frontend:** Next.js 16 (App Router), React 19, Tailwind CSS v4, TypeScript, Lucide React
-* **Backend:** NestJS, Prisma ORM, TypeScript, JWT Auth
-* **Database:** PostgreSQL
+| Layer | Teknologi |
+|---|---|
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4 |
+| Backend | NestJS 11, TypeScript, Prisma 7 |
+| Database | PostgreSQL |
+| Auth | JWT (bearer) + role guard |
 
-## Struktur Direktori & Dokumentasi
-* [`GUIDE.md`](./GUIDE.md) - **Panduan Praktis Penggunaan Sistem** (tata cara pakai, alur kerja produksi kayu, otomatisasi, dan akses).
-* [`/frontend`](./frontend) - Berisi *source code* antarmuka pengguna (Next.js). Dokumentasi teknis lengkap pengembang tersedia di [`frontend/README.md`](./frontend/README.md).
-* [`/backend`](./backend) - Berisi *source code* logika server, REST API, dan skema database Prisma (NestJS).
-* [`CHANGELOG.md`](./CHANGELOG.md) - Catatan riwayat perubahan dan fitur terbaru aplikasi.
+## Struktur Repository
 
-## Sistem Peran Pengguna (Role-Based Access Control)
-Aplikasi menggunakan **2 peran (role) resmi** yang terintegrasi antara *frontend* dan *backend*:
-1. **Admin (`admin`)** — Mengelola operasional harian pabrik & pengadaan:
-   * Pencatatan & pengelolaan **Master Data Log**, proses **Sawmill**, **Pra Dry-Kiln**, dan **Dry-Kiln**.
-   * Pengelolaan data **Supplier**, **Customer**, pembuatan **Purchase Order (`/pembelian`)**, **Sales Order (`/sales`)**, serta **Stock Reports**.
-2. **Manager (`manager`)** — Mengawasi performa bisnis & otorisasi transaksi:
-   * Akses eksklusif ke **Executive Manager Dashboard (`/manager-dashboard`)** (metrik finansial, grafik pendapatan vs pengeluaran, piutang, dan peringatan stok).
-   * Persetujuan (*Approve* / *Reject*) atas **Purchase Order** dan **Sales Order**.
-   * Pengelolaan akun pengguna di **Account Management (`/accounts`)** serta fitur **Backup/Export Database**.
+```text
+.
+├─ frontend/          # Aplikasi web (Next.js)
+├─ backend/           # REST API (NestJS + Prisma)
+├─ README.md          # Ringkasan proyek (dokumen ini)
+├─ GUIDE.md           # Panduan penggunaan (alur operasional)
+└─ CHANGELOG.md       # Riwayat perubahan
+```
 
-## Fitur & Otomatisasi Alur Produksi (Revisi Terbaru)
-* **Dashboard Operasional Live (`/dashboard`):** Menampilkan ringkasan metrik *Total Wood Logs*, *Processed Planks*, *Active Kilns*, dan *Total Customers* secara *real-time* dari database PostgreSQL beserta fitur *Quick Log Entry*.
-* **Otomatisasi Log $\rightarrow$ Sawmill (`/master-data` $\rightarrow$ `/sawmill`):** Tombol aksi cepat **"Ke Sawmill"** pada Master Data Log otomatis memindahkan status log ke `in-sawmill` dan membuka modal produksi Sawmill dengan data dimensi & harga log yang sudah terisi otomatis (*auto-fill*).
-* **Otomatisasi Palet Pra-Dry-Kiln $\rightarrow$ Oven (`/pra-dry-kiln` $\rightarrow$ `/dry-kiln`):** Pengelolaan palet terhubung penuh ke backend `/pra-dry-kiln/palet` dengan filter grade dan rentang dimensi, serta tombol aksi **"Ke Oven"** untuk memindahkan palet ke proses *Dry-Kiln*.
-* **Manajemen Purchase Order (`/pembelian`):** PO multi-item otomatis berstatus *DITERIMA* dan langsung menghasilkan rekam Kavling serta Stok Log di Data Log tanpa memerlukan approval berlapis.
-* **Manajemen Sales Order (`/sales`):** Terhubung penuh ke `salesApi` untuk pencatatan transaksi, pemilihan item plank siap jual dari stok, persetujuan manager, hingga pencetakan *Invoice* dan *Surat Jalan* profesional.
-* **Export Laporan (PDF / CSV / Excel):** Tersedia di seluruh modul produksi dan laporan stok.
+Dokumentasi detail:
+- Frontend: [`frontend/README.md`](./frontend/README.md)
+- Backend: [`backend/README.md`](./backend/README.md)
+- Panduan pengguna: [`GUIDE.md`](./GUIDE.md)
 
-## Cara Menjalankan Proyek
+## Alur Produksi
 
-### 1. Persiapan Frontend
+```text
+Log (Master Data) -> Sawmill (Plank) -> Pra-Dry-Kiln (Palet) -> Dry-Kiln (Oven) -> Stok / Penjualan
+```
+
+Aturan kunci:
+- Plank yang sudah masuk palet tidak bisa dipilih ulang.
+- Palet yang sudah masuk batch Dry Kiln terkunci (tidak bisa ditambah plank).
+- Perubahan stage Dry Kiln disinkronkan ke stage plank; tanggal keluar tidak boleh sebelum tanggal masuk.
+- Perhitungan harga/randemen penjualan diproses di backend.
+
+## Role
+
+| Role | Akses utama |
+|---|---|
+| `admin` | Operasional: log, sawmill, pra-dry-kiln, dry-kiln, supplier/customer, pembelian, sales, stok |
+| `manager` | Pengawasan: approval/monitoring, dashboard manajerial, manajemen akun (sesuai permission) |
+
+## Menjalankan Lokal
+
+Prasyarat: Node.js 20+, PostgreSQL.
+
+### 1) Backend
+
+```bash
+cd backend
+npm install
+npx prisma generate
+npx prisma migrate deploy
+npm run start:dev
+```
+
+Backend: `http://localhost:3001` (butuh `DATABASE_URL`, `JWT_SECRET` di `.env`).
+
+### 2) Frontend
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-### 2. Persiapan Backend
+Frontend: `http://localhost:3000` (set `NEXT_PUBLIC_API_URL` di `frontend/.env.local` bila perlu).
+
+## Build / Quality Check
+
 ```bash
-cd backend
-npm install
-npm run start:dev
+# backend
+cd backend && npm run build
+
+# frontend
+cd frontend && npx tsc --noEmit && npm run build
 ```
+
+## Catatan Keamanan & Operasional
+
+- Jangan commit `.env`/credential; gunakan `.env.example` sebagai referensi.
+- Endpoint dilindungi JWT + role guard; validasi input dilakukan di backend.
+- Artefak deploy lokal (archive/skrip helper) diabaikan lewat `.gitignore`.
+
+## Tim (Kelompok Kaciw — Proyek Tingkat II & III)
+
+- Haryanto Wifakul Azmi (103122400037) — UI/UX Designer & System Analyst
+- Riyan Hidayat Taufik (103122400050) — Dokumentasi & System Analyst
+- Cikal Chrestella Cora (103122400051) — Backend Developer
+- Danu Warisman (103122400041) — Frontend Developer
+- Jovanov Alvin Bertram (103122400045) — UI/UX Designer
