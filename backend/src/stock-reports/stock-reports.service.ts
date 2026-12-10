@@ -158,7 +158,19 @@ export class StockReportsService {
   }
 
   async getSummary() {
-    const reports = await this.findAll();
+    const [reports, logAgg, praDryKilnAgg] = await Promise.all([
+      this.findAll(),
+      this.prisma.stokLog.aggregate({
+        where: { deletedAt: null },
+        _count: { _all: true },
+        _sum: { volumeLog: true },
+      }),
+      this.prisma.plank.aggregate({
+        where: { deletedAt: null, stage: 'Pra-Dry Kiln' },
+        _count: { _all: true },
+        _sum: { volumePlank: true },
+      }),
+    ]);
     const totalPalet = reports.length;
     const totalPlank = reports.reduce(
       (total, palet) => total + palet.jumlahPlank,
@@ -183,6 +195,14 @@ export class StockReportsService {
       totalSiapJual,
       totalVolumeSiapJual: Number(totalVolumeSiapJual.toFixed(3)),
       totalNilaiStok: Number(totalNilaiStok.toFixed(2)),
+      subtotalLog: {
+        jumlah: logAgg._count._all,
+        volume: Number(Number(logAgg._sum.volumeLog ?? 0).toFixed(3)),
+      },
+      subtotalPraDryKiln: {
+        jumlah: praDryKilnAgg._count._all,
+        volume: Number(Number(praDryKilnAgg._sum.volumePlank ?? 0).toFixed(3)),
+      },
       byGrade: ['Grade A', 'Grade B', 'Grade C'].map((grade) => ({
         grade,
         jumlahPlank: reports.reduce(

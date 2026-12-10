@@ -20,6 +20,13 @@ import { StockReportItem, StockStatus } from '@/types/stock-report';
 
 const PAGE_SIZE = 10;
 
+/** Format angka m³ gaya Indonesia: 1000 → "1.000", 2.5 → "2,5". */
+const formatVolume = (value: number) =>
+  Number(value || 0).toLocaleString('id-ID', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 3,
+  });
+
 const getStockStatus = (available: number, total: number): StockStatus => {
   if (available <= 0) return 'Out of Stock';
   if (available < total) return 'Low Stock';
@@ -225,6 +232,29 @@ export default function StockReportsPage() {
       } | Grade: ${gradeFilter === 'All Grade' ? 'Semua' : gradeFilter}`,
       sections: [
         {
+          title: 'Rekap Tahapan Produksi',
+          columns: ['Tahap', 'Jumlah', 'Volume (m³)'],
+          rows: summary
+            ? [
+                [
+                  'Log',
+                  `${formatVolume(summary.subtotalLog.jumlah)} log`,
+                  formatVolume(summary.subtotalLog.volume),
+                ],
+                [
+                  'Pra Dry Kiln',
+                  `${formatVolume(summary.subtotalPraDryKiln.jumlah)} papan`,
+                  formatVolume(summary.subtotalPraDryKiln.volume),
+                ],
+                [
+                  'Papan Kering (Siap Jual)',
+                  `${formatVolume(summary.totalSiapJual)} papan`,
+                  formatVolume(summary.totalVolumeSiapJual),
+                ],
+              ]
+            : [],
+        },
+        {
           title: 'Data Stok Kayu',
           columns: [
             'ID Palet',
@@ -345,7 +375,7 @@ export default function StockReportsPage() {
         />
       )}
 
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         <div className="p-4 bg-white rounded-lg border border-stone-200 shadow-2xs">
           <p className="text-xs font-semibold text-stone-500 uppercase">Total Palet</p>
           <p className="mt-2 text-2xl font-bold text-green-700">
@@ -370,7 +400,29 @@ export default function StockReportsPage() {
         <div className="p-4 bg-white rounded-lg border border-stone-200 shadow-2xs">
           <p className="text-xs font-semibold text-stone-500 uppercase">Volume Siap Jual</p>
           <p className="mt-2 text-2xl font-bold text-green-700">
-            {summary ? `${Number(summary.totalVolumeSiapJual).toFixed(3)} m³` : '-'}
+            {summary
+              ? `${formatVolume(summary.totalVolumeSiapJual)} m³`
+              : '-'}
+          </p>
+        </div>
+
+        <div className="p-4 bg-white rounded-lg border border-stone-200 shadow-2xs">
+          <p className="text-xs font-semibold text-stone-500 uppercase">Subtotal Log</p>
+          <p className="mt-2 text-2xl font-bold text-green-700">
+            {summary ? `${formatVolume(summary.subtotalLog.volume)} m³` : '-'}
+          </p>
+          <p className="mt-1 text-xs text-stone-500">
+            {summary ? `${formatVolume(summary.subtotalLog.jumlah)} log` : ''}
+          </p>
+        </div>
+
+        <div className="p-4 bg-white rounded-lg border border-stone-200 shadow-2xs">
+          <p className="text-xs font-semibold text-stone-500 uppercase">Subtotal Pra Dry Kiln</p>
+          <p className="mt-2 text-2xl font-bold text-green-700">
+            {summary ? `${formatVolume(summary.subtotalPraDryKiln.volume)} m³` : '-'}
+          </p>
+          <p className="mt-1 text-xs text-stone-500">
+            {summary ? `${formatVolume(summary.subtotalPraDryKiln.jumlah)} papan` : ''}
           </p>
         </div>
       </section>
@@ -412,7 +464,7 @@ export default function StockReportsPage() {
                     <td className="py-3 px-3 text-center">{item.grade}</td>
                     <td className="py-3 px-3 text-center">{item.jumlahPapan}</td>
                     <td className="py-3 px-3 text-center">
-                      {item.totalVolume.toFixed(3)} m³
+                      {formatVolume(item.totalVolume)} m³
                     </td>
                   </tr>
                 ))
@@ -468,7 +520,7 @@ export default function StockReportsPage() {
                     <td className="py-3 px-3 text-center whitespace-nowrap">{item.thicknessRange}</td>
                     <td className="py-3 px-3 text-center whitespace-nowrap">{item.lengthRange}</td>
                     <td className="py-3 px-3 text-center whitespace-nowrap">{item.widthRange}</td>
-                    <td className="py-3 px-3 text-center font-medium whitespace-nowrap">{Number(item.volume).toFixed(3)} m³</td>
+                    <td className="py-3 px-3 text-center font-medium whitespace-nowrap">{formatVolume(item.volume)} m³</td>
                     <td className="py-3 px-3 text-center">
                       <span className="inline-block px-2 py-0.5 border border-green-700 rounded-xs text-[11px] font-semibold">{item.grade}</span>
                     </td>
@@ -554,7 +606,7 @@ export default function StockReportsPage() {
                 <div className="flex flex-col gap-1">
                   <label className="font-semibold text-green-700">TOTAL VOLUME</label>
                   <div className="h-10 px-4 flex items-center bg-white border border-stone-900 rounded font-medium text-green-700">
-                    {selectedPallet.volume.toFixed(3)} m³
+                    {formatVolume(selectedPallet.volume)} m³
                   </div>
                 </div>
               </div>
@@ -590,7 +642,7 @@ export default function StockReportsPage() {
                           {plank.ketebalan}cm x {plank.lebar}cm x {plank.panjang}cm
                         </td>
                         <td className="py-2 px-2 text-center font-medium">
-                          {Number(plank.volume).toFixed(3)} m³
+                          {formatVolume(plank.volume)} m³
                         </td>
                         <td className="py-2 px-2 text-center">{plank.grade}</td>
                         <td className="py-2 px-2 text-center">

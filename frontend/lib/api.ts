@@ -1589,6 +1589,8 @@ export interface StockReportSummary {
   totalPlank: number;
   totalSiapJual: number;
   totalVolumeSiapJual: number;
+  subtotalLog: { jumlah: number; volume: number };
+  subtotalPraDryKiln: { jumlah: number; volume: number };
   byGrade: {
     grade: string;
     jumlahPlank: number;
