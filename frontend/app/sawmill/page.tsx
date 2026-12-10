@@ -724,7 +724,7 @@ export default function DataSawmillPage() {
                       {item.diameter}cm x {item.panjang}cm
                     </td>
                     <td className="py-3 px-3 text-center font-medium">
-                      {item.volume_total.toFixed(3)} m³
+                      {Number(item.volume_total).toLocaleString('id-ID', {minimumFractionDigits: 0, maximumFractionDigits: 3})} m³
                     </td>
                     <td className="py-3 px-3 text-center">
                       <span
@@ -1050,7 +1050,7 @@ export default function DataSawmillPage() {
                               {plank.tinggi}cm x {plank.lebar}cm x {plank.panjang}cm
                             </td>
                             <td className="py-2 px-2 text-center font-medium">
-                              {plank.volume.toFixed(3)} m³
+                              {Number(plank.volume).toLocaleString('id-ID', {minimumFractionDigits: 0, maximumFractionDigits: 3})} m³
                             </td>
                             <td className="py-2 px-2 text-center font-semibold">
                               {plank.grade}
