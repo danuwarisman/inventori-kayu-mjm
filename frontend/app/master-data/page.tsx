@@ -391,7 +391,9 @@ export default function DataLogPage() {
         sortimen: formSortimen,
         // panjang/diameter hanya untuk log fisik; batch kubikasi dikosongkan.
         ...(isBatch ? {} : { panjang: p, diameter: d }),
-        volume: calculatedVol,
+        // Log fisik: volume dihitung backend pakai tabel kubikasi DKB (bisa beda
+        // dengan rumus silinder). Jangan kirim angka versi FE.
+        ...(isBatch ? { volume: calculatedVol } : {}),
         stage: 'Log',
         tanggal_masuk: toISODate(),
         suplier,
