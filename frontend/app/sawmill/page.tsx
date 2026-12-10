@@ -981,7 +981,7 @@ export default function DataSawmillPage() {
           <div className="relative w-full max-w-[680px] p-5 bg-orange-50 rounded-[10px] border border-stone-300 shadow-xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-2 border-b border-stone-300/60">
               <h2 className="text-stone-800 text-xl font-bold font-sans">
-                {canManagePlanks ? 'Edit Detail Hasil Sawmill' : 'Detail Hasil Sawmill'}
+                Detail Hasil Sawmill
               </h2>
               <button
                 type="button"
