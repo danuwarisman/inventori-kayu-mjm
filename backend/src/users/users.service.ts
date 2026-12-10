@@ -91,7 +91,8 @@ export class UsersService {
       select: { id: true, username: true, deletedAt: true },
     });
 
-    if (!user || user.deletedAt) {
+    // Akun nonaktif tetap bisa di-update agar bisa diaktifkan kembali (isActive: true).
+    if (!user) {
       throw new NotFoundException('Akun tidak ditemukan');
     }
 
