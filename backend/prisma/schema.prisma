@@ -20,6 +20,11 @@ model User {
   username  String    @unique
   password  String
   nama      String
+  email     String?
+  telepon   String?
+  alamat    String?
+  emailNotifications Boolean @default(true) @map("email_notifications")
+  stockAlerts        Boolean @default(true) @map("stock_alerts")
   roleId    Int
   role      Role      @relation(fields: [roleId], references: [id])
   createdAt DateTime  @default(now())
@@ -31,6 +36,47 @@ model User {
   transaksiPenjualan         TransaksiPenjualan[]
   pengajuanSupplierDibuat    PengajuanPerubahanSupplier[] @relation("PengajuanSupplierPengaju")
   pengajuanSupplierDiperiksa PengajuanPerubahanSupplier[] @relation("PengajuanSupplierPemeriksa")
+  riwayatLogin               RiwayatLogin[]
+  riwayatAktivitas           RiwayatAktivitas[]
+
+  @@map("User")
+}
+
+model RiwayatLogin {
+  id        Int      @id @default(autoincrement())
+  idUser    Int?     @map("id_user")
+  username  String?
+  ip        String?
+  userAgent String?  @map("user_agent")
+  status    String
+  waktu     DateTime @default(now()) @db.Timestamp(3)
+  user      User?    @relation(fields: [idUser], references: [id])
+
+  @@index([idUser, waktu])
+  @@map("riwayat_login")
+}
+
+model RiwayatAktivitas {
+  id         Int      @id @default(autoincrement())
+  idUser     Int?     @map("id_user")
+  jenis      String
+  keterangan String
+  waktu      DateTime @default(now()) @db.Timestamp(3)
+  user       User?    @relation(fields: [idUser], references: [id])
+
+  @@index([waktu])
+  @@map("riwayat_aktivitas")
+}
+
+model Backup {
+  id         Int      @id @default(autoincrement())
+  namaFile   String   @map("nama_file")
+  ukuran     Int
+  isi        String
+  dibuatOleh Int?     @map("dibuat_oleh")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamp(3)
+
+  @@map("backup")
 }
 
 model Supplier {

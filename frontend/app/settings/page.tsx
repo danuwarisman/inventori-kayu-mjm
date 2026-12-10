@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   User,
@@ -32,11 +32,15 @@ import { clearSession } from '@/lib/session';
 import useSessionUser from '@/lib/useSessionUser';
 import { can } from '@/lib/permissions';
 import {
+  authApi,
   dryKilnApi,
   getApiErrorMessage,
   logApi,
   sawmillApi,
   supplierApi,
+  systemApi,
+  type ActivityItem,
+  type BackupItem,
 } from '@/lib/api';
 import { toISODate } from '@/lib/dates';
 import {
@@ -53,21 +57,95 @@ import {
   required,
 } from '@/lib/validation';
 
+type LoginRow = Awaited<ReturnType<typeof authApi.loginHistory>>[number];
+
+const formatWaktu = (iso: string) =>
+  new Date(iso).toLocaleString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+const mapRole = (role: string): UserProfile['role'] =>
+  role === 'MANAGER'
+    ? 'Manager'
+    : role === 'ADMIN_LAPANGAN'
+      ? 'Admin Lapangan'
+      : 'Admin Kantor';
+
+const mapActivity = (a: ActivityItem): ManagementHistoryItem => ({
+  id: String(a.id),
+  title: a.keterangan,
+  performedBy: `Oleh ${a.oleh}`,
+  timestamp: formatWaktu(a.waktu),
+});
+
+/** Deteksi browser & OS dari User-Agent untuk tabel riwayat login. */
+function describeDevice(ua: string | null): { device: string; os: string } {
+  const s = ua ?? '';
+  const browser = /Edg\//.test(s)
+    ? 'Edge'
+    : /Chrome\//.test(s)
+      ? 'Chrome'
+      : /Firefox\//.test(s)
+        ? 'Firefox'
+        : /Safari\//.test(s)
+          ? 'Safari'
+          : 'Browser';
+  const os = /Android/.test(s)
+    ? 'Android'
+    : /iPhone|iPad/.test(s)
+      ? 'iOS'
+      : /Windows/.test(s)
+        ? 'Windows'
+        : /Mac OS/.test(s)
+          ? 'macOS'
+          : /Linux/.test(s)
+            ? 'Linux'
+            : 'OS';
+  return { device: browser, os };
+}
+
+const mapLogin = (l: LoginRow): LoginHistoryItem => {
+  const d = new Date(l.waktu);
+  const { device, os } = describeDevice(l.userAgent);
+  return {
+    id: String(l.id),
+    date: d.toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }),
+    time: `${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`,
+    device,
+    os,
+    ipAddress: l.ip ?? '-',
+    status: l.status === 'BERHASIL' ? 'Success' : 'Failed',
+  };
+};
+
 export default function SettingsPage() {
   const router = useRouter();
   const { confirm, ConfirmDialog } = useConfirm();
   const user = useSessionUser();
   const canManageData = can(user?.role, 'settings:manage-data');
+  // Hanya manager yang boleh mengubah password (aturan internal MJM).
+  // Admin tetap bisa edit profil/kontak sendiri, tapi reset password via manager.
+  const isManager = user?.role === 'manager';
 
-  // State Profil Pengguna
+  // State Profil Pengguna (dimuat dari GET /auth/me saat halaman dibuka)
   const [profile, setProfile] = useState<UserProfile>({
-    fullName: 'Danu Warisman',
-    email: 'admin@margijatimakmur.com',
-    phone: '+62 812 3456 7890',
-    role: 'Manager',
+    fullName: user?.fullName ?? 'Memuat...',
+    email: '',
+    phone: '',
+    role: user?.role === 'manager' ? 'Manager' : 'Admin Kantor',
   });
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [savingProfile, setSavingProfile] = useState(false);
 
-  // State Notifikasi (Toggle Switch)
+  // State Notifikasi (Toggle Switch, tersimpan di backend via PATCH /auth/preferences)
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [stockAlerts, setStockAlerts] = useState(true);
 
@@ -97,44 +175,71 @@ export default function SettingsPage() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [passwordError, setPasswordError] = useState('');
 
-  // Data Riwayat Login & Manajemen (Zero State siap data dinamis)
-  const [loginHistory] = useState<LoginHistoryItem[]>([
-    {
-      id: 'LH-01',
-      date: '20 Jun 2026',
-      time: '08:30 WIB',
-      device: 'Chrome - Windows',
-      os: 'Windows 11',
-      ipAddress: '192.168.1.10',
-      status: 'Success',
-    },
-    {
-      id: 'LH-02',
-      date: '19 Jun 2026',
-      time: '13:15 WIB',
-      device: 'Android App',
-      os: 'Android 13',
-      ipAddress: '192.168.1.25',
-      status: 'Success',
-    },
-  ]);
+  // Riwayat login & aktivitas diambil dari backend (bukan mock)
+  const [loginHistory, setLoginHistory] = useState<LoginHistoryItem[]>([]);
+  const [loginHistoryLoading, setLoginHistoryLoading] = useState(false);
+  const [managementHistory, setManagementHistory] = useState<ManagementHistoryItem[]>([]);
+  const [activityLoading, setActivityLoading] = useState(false);
+  const [backups, setBackups] = useState<BackupItem[]>([]);
+  const [backupLoading, setBackupLoading] = useState(false);
+  const [backupError, setBackupError] = useState('');
+  const [backupInfo, setBackupInfo] = useState<{ namaFile: string; ukuran: number } | null>(null);
 
-  const [managementHistory] = useState<ManagementHistoryItem[]>([
-    {
-      id: 'MH-01',
-      title: 'System Backup Completed',
-      performedBy: 'Performed by Administrator',
-      timestamp: '20 Jun 2026, 10:30 AM',
-    },
-    {
-      id: 'MH-02',
-      title: 'Database Export (XLS)',
-      performedBy: 'Automatic Monthly Report',
-      timestamp: '01 Jun 2026, 00:00 AM',
-    },
-  ]);
+  const refreshActivity = async (take = 10) => {
+    setActivityLoading(true);
+    try {
+      const acts = await systemApi.activity(take);
+      setManagementHistory(acts.map(mapActivity));
+    } catch {
+      // gagal memuat aktivitas — tampilkan apa adanya
+    } finally {
+      setActivityLoading(false);
+    }
+  };
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const refreshBackups = async () => {
+    try {
+      setBackups(await systemApi.listBackups());
+    } catch {
+      // abaikan: daftar backup bersifat informatif
+    }
+  };
+
+  // Muat profil + preferensi dari server saat halaman dibuka.
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const me = await authApi.me();
+        if (!alive) return;
+        setProfile({
+          fullName: me.nama,
+          email: me.email ?? '',
+          phone: me.telepon ?? '',
+          role: mapRole(me.role),
+        });
+        setEmailNotifications(me.emailNotifications);
+        setStockAlerts(me.stockAlerts);
+      } catch {
+        // sesi tidak valid — interceptor sudah mengarahkan ke /login
+      } finally {
+        if (alive) setProfileLoading(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Muat riwayat aktivitas & daftar backup (khusus yang boleh kelola data).
+  useEffect(() => {
+    if (!canManageData) return;
+    refreshActivity();
+    refreshBackups();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canManageData]);
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const fullName = editFullName.trim();
@@ -155,16 +260,30 @@ export default function SettingsPage() {
     }
 
     setProfileError('');
-    setProfile((prev) => ({
-      ...prev,
-      fullName,
-      email: emailAddress,
-      phone: phoneNumber,
-    }));
-    setIsEditProfileOpen(false);
+    setSavingProfile(true);
+    try {
+      const me = await authApi.updateProfile({
+        nama: fullName,
+        email: emailAddress,
+        telepon: phoneNumber,
+      });
+      setProfile({
+        fullName: me.nama,
+        email: me.email ?? '',
+        phone: me.telepon ?? '',
+        role: mapRole(me.role),
+      });
+      setIsEditProfileOpen(false);
+    } catch (err) {
+      setProfileError(getApiErrorMessage(err, 'Gagal menyimpan profil.'));
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
-  const handleUpdatePassword = (e: React.FormEvent) => {
+  const [changingPassword, setChangingPassword] = useState(false);
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const validationError = firstError(
@@ -184,10 +303,51 @@ export default function SettingsPage() {
     }
 
     setPasswordError('');
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
-    setIsChangePasswordOpen(false);
+    setChangingPassword(true);
+    try {
+      await authApi.changePassword(currentPassword, newPassword);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setIsChangePasswordOpen(false);
+      refreshActivity();
+    } catch (err) {
+      setPasswordError(getApiErrorMessage(err, 'Gagal mengubah password.'));
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  // Toggle notifikasi disimpan ke backend; rollback bila gagal.
+  const handleToggleNotifications = async (
+    key: 'emailNotifications' | 'stockAlerts',
+    value: boolean,
+  ) => {
+    const prevEmail = emailNotifications;
+    const prevStock = stockAlerts;
+    if (key === 'emailNotifications') setEmailNotifications(value);
+    else setStockAlerts(value);
+    try {
+      const me = await authApi.updatePreferences({ [key]: value });
+      setEmailNotifications(me.emailNotifications);
+      setStockAlerts(me.stockAlerts);
+    } catch {
+      setEmailNotifications(prevEmail);
+      setStockAlerts(prevStock);
+    }
+  };
+
+  const openLoginHistory = async () => {
+    setIsLoginHistoryOpen(true);
+    setLoginHistoryLoading(true);
+    try {
+      const rows = await authApi.loginHistory(20);
+      setLoginHistory(rows.map(mapLogin));
+    } catch {
+      setLoginHistory([]);
+    } finally {
+      setLoginHistoryLoading(false);
+    }
   };
 
   const handleStartExport = async () => {
@@ -351,6 +511,13 @@ export default function SettingsPage() {
 
       setExportProgress(100);
       setExportStep('success');
+      systemApi
+        .logActivity(
+          'EXPORT',
+          `Export database format ${selectedFormat.toUpperCase()}`,
+        )
+        .catch(() => undefined);
+      if (canManageData) refreshActivity();
     } catch (err) {
       setExportProgress(0);
       setExportError(
@@ -363,8 +530,35 @@ export default function SettingsPage() {
     }
   };
 
-  const handleTriggerBackup = () => {
-    setIsBackupSuccessOpen(true);
+  const handleTriggerBackup = async () => {
+    setBackupLoading(true);
+    setBackupError('');
+    try {
+      const result = await systemApi.createBackup();
+      setBackupInfo({ namaFile: result.namaFile, ukuran: result.ukuran });
+      await Promise.all([refreshActivity(), refreshBackups()]);
+      setIsBackupSuccessOpen(true);
+    } catch (err) {
+      setBackupError(getApiErrorMessage(err, 'Gagal membuat backup.'));
+    } finally {
+      setBackupLoading(false);
+    }
+  };
+
+  const handleDownloadBackup = async (b: BackupItem) => {
+    setBackupError('');
+    try {
+      const data = await systemApi.downloadBackup(b.id);
+      const blob = new Blob([data.isi], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = data.namaFile || b.namaFile;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setBackupError(getApiErrorMessage(err, 'Gagal mengunduh backup.'));
+    }
   };
 
   const handleLogout = async () => {
@@ -427,29 +621,47 @@ export default function SettingsPage() {
                 <ChevronRight className="w-4 h-4 text-stone-400 group-hover:text-green-700 transition-colors" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setPasswordError('');
-                  setIsChangePasswordOpen(true);
-                }}
-                className="w-full p-3 rounded-lg hover:bg-stone-50 border border-transparent hover:border-stone-200 flex items-center justify-between text-left transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-stone-100 rounded-lg text-green-800">
-                    <KeyRound className="w-4 h-4" />
+              {isManager ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPasswordError('');
+                    setIsChangePasswordOpen(true);
+                  }}
+                  className="w-full p-3 rounded-lg hover:bg-stone-50 border border-transparent hover:border-stone-200 flex items-center justify-between text-left transition-colors cursor-pointer group"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-stone-100 rounded-lg text-green-800">
+                      <KeyRound className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-sm font-semibold text-green-700 block">
+                        Change Password
+                      </span>
+                      <span className="text-[11px] text-stone-400">
+                        Update your password to keep your account secure.
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <span className="text-sm font-semibold text-green-700 block">
-                      Change Password
-                    </span>
-                    <span className="text-[11px] text-stone-400">
-                      Update your password to keep your account secure.
-                    </span>
+                  <ChevronRight className="w-4 h-4 text-stone-400 group-hover:text-green-700 transition-colors" />
+                </button>
+              ) : (
+                <div className="w-full p-3 rounded-lg border border-dashed border-stone-200 flex items-center justify-between text-left opacity-70">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-stone-100 rounded-lg text-stone-500">
+                      <KeyRound className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-sm font-semibold text-stone-500 block">
+                        Change Password
+                      </span>
+                      <span className="text-[11px] text-stone-400">
+                        Khusus Manager. Admin/lupa password silakan hubungi Manager.
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-stone-400 group-hover:text-green-700 transition-colors" />
-              </button>
+              )}
             </div>
           </div>
         </div>
@@ -486,7 +698,7 @@ export default function SettingsPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setEmailNotifications(!emailNotifications)}
+                  onClick={() => handleToggleNotifications('emailNotifications', !emailNotifications)}
                   className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
                     emailNotifications ? 'bg-green-700' : 'bg-stone-300'
                   }`}
@@ -515,7 +727,7 @@ export default function SettingsPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setStockAlerts(!stockAlerts)}
+                  onClick={() => handleToggleNotifications('stockAlerts', !stockAlerts)}
                   className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
                     stockAlerts ? 'bg-green-700' : 'bg-stone-300'
                   }`}
@@ -549,7 +761,7 @@ export default function SettingsPage() {
             <div className="flex flex-col gap-2 pt-4">
               <button
                 type="button"
-                onClick={() => setIsLoginHistoryOpen(true)}
+                onClick={openLoginHistory}
                 className="w-full p-3 rounded-lg hover:bg-stone-50 border border-transparent hover:border-stone-200 flex items-center justify-between text-left transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3">
@@ -613,11 +825,34 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={handleTriggerBackup}
-              className="w-full py-2.5 px-4 bg-green-700 hover:bg-green-800 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+              disabled={backupLoading}
+              className="w-full py-2.5 px-4 bg-green-700 hover:bg-green-800 disabled:opacity-60 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
             >
-              <RefreshCw className="w-4 h-4" />
-              <span>Initiate Backup</span>
+              <RefreshCw className={`w-4 h-4 ${backupLoading ? 'animate-spin' : ''}`} />
+              <span>{backupLoading ? 'Membuat Backup...' : 'Initiate Backup'}</span>
             </button>
+            {backupError && <FormError message={backupError} />}
+            {backups.length > 0 && (
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                  Backup Tersimpan
+                </span>
+                {backups.slice(0, 3).map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => handleDownloadBackup(b)}
+                    className="flex items-center justify-between px-2.5 py-1.5 rounded-md border border-stone-200 hover:bg-stone-50 text-[11px] text-stone-700 cursor-pointer"
+                  >
+                    <span className="font-mono truncate">{b.namaFile}</span>
+                    <span className="text-stone-400 shrink-0 ml-2 flex items-center gap-1">
+                      {(b.ukuran / 1024).toFixed(0)} KB
+                      <Download className="w-3 h-3" />
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Export Database Card */}
@@ -654,10 +889,22 @@ export default function SettingsPage() {
               <h3 className="text-base font-bold text-stone-900">Management History</h3>
               <p className="text-xs text-stone-400">Tracking recent administrative actions</p>
             </div>
-            <span className="text-xs font-semibold text-green-700">View All Logs</span>
+            <button
+              type="button"
+              onClick={() => refreshActivity(50)}
+              className="text-xs font-semibold text-green-700 hover:text-green-900 cursor-pointer"
+            >
+              View All Logs
+            </button>
           </div>
 
           <div className="flex flex-col gap-2.5">
+            {activityLoading && (
+              <p className="text-xs text-stone-400 px-1">Memuat aktivitas...</p>
+            )}
+            {!activityLoading && managementHistory.length === 0 && (
+              <p className="text-xs text-stone-400 px-1">Belum ada aktivitas tercatat.</p>
+            )}
             {managementHistory.map((item) => (
               <div
                 key={item.id}
@@ -770,9 +1017,10 @@ export default function SettingsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-green-700 hover:bg-green-800 text-white font-bold rounded cursor-pointer shadow-2xs"
+                  disabled={savingProfile || profileLoading}
+                  className="px-5 py-2 bg-green-700 hover:bg-green-800 disabled:opacity-60 text-white font-bold rounded cursor-pointer shadow-2xs"
                 >
-                  Save Changes
+                  {savingProfile ? 'Menyimpan...' : 'Save Changes'}
                 </button>
               </div>
             </form>
@@ -892,9 +1140,10 @@ export default function SettingsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-green-700 hover:bg-green-800 text-white font-bold rounded cursor-pointer shadow-2xs"
+                  disabled={changingPassword}
+                  className="px-5 py-2 bg-green-700 hover:bg-green-800 disabled:opacity-60 text-white font-bold rounded cursor-pointer shadow-2xs"
                 >
-                  Update Password
+                  {changingPassword ? 'Memproses...' : 'Update Password'}
                 </button>
               </div>
             </form>
@@ -931,6 +1180,20 @@ export default function SettingsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
+                  {loginHistoryLoading && (
+                    <tr>
+                      <td colSpan={4} className="py-6 text-center text-stone-400">
+                        Memuat riwayat login...
+                      </td>
+                    </tr>
+                  )}
+                  {!loginHistoryLoading && loginHistory.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="py-6 text-center text-stone-400">
+                        Belum ada riwayat login tercatat.
+                      </td>
+                    </tr>
+                  )}
                   {loginHistory.map((item) => (
                     <tr key={item.id} className="text-stone-800">
                       <td className="py-3 px-3">
@@ -939,7 +1202,7 @@ export default function SettingsPage() {
                       </td>
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-2">
-                          {item.device.includes('Android') ? (
+                          {item.os.includes('Android') || item.os.includes('iOS') ? (
                             <Smartphone className="w-4 h-4 text-stone-400" />
                           ) : (
                             <Laptop className="w-4 h-4 text-stone-400" />
@@ -952,7 +1215,13 @@ export default function SettingsPage() {
                       </td>
                       <td className="py-3 px-3 font-mono text-stone-600">{item.ipAddress}</td>
                       <td className="py-3 px-3 text-center">
-                        <span className="px-2 py-0.5 bg-green-100 text-green-800 rounded-full text-[11px] font-bold">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                            item.status === 'Success'
+                              ? 'bg-green-100 text-green-800'
+                              : 'bg-red-100 text-red-700'
+                          }`}
+                        >
                           {item.status}
                         </span>
                       </td>
@@ -1126,7 +1395,9 @@ export default function SettingsPage() {
             </div>
             <h4 className="text-base font-bold text-stone-900">Backup Created Successfully!</h4>
             <p className="text-xs text-stone-500 leading-relaxed">
-              Your system data has been backed up securely to the system archive and local storage.
+              {backupInfo
+                ? `Snapshot tersimpan sebagai ${backupInfo.namaFile} (${(backupInfo.ukuran / 1024).toFixed(0)} KB). Unduh dari daftar "Backup Tersimpan" di kartu Backup Data.`
+                : 'Your system data has been backed up securely to the system archive.'}
             </p>
             <button
               type="button"

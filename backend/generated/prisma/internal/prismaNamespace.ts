@@ -399,6 +399,9 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Role: 'Role',
   User: 'User',
+  RiwayatLogin: 'RiwayatLogin',
+  RiwayatAktivitas: 'RiwayatAktivitas',
+  Backup: 'Backup',
   Supplier: 'Supplier',
   PengajuanPerubahanSupplier: 'PengajuanPerubahanSupplier',
   Customer: 'Customer',
@@ -430,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "user" | "supplier" | "pengajuanPerubahanSupplier" | "customer" | "kavling" | "stokLog" | "transaksiPembelian" | "prosesSawmill" | "plank" | "palet" | "detailPalet" | "dryKiln" | "detailDryKiln" | "hasilDryKiln" | "transaksiPenjualan" | "detailPenjualan" | "detailPembelian"
+    modelProps: "role" | "user" | "riwayatLogin" | "riwayatAktivitas" | "backup" | "supplier" | "pengajuanPerubahanSupplier" | "customer" | "kavling" | "stokLog" | "transaksiPembelian" | "prosesSawmill" | "plank" | "palet" | "detailPalet" | "dryKiln" | "detailDryKiln" | "hasilDryKiln" | "transaksiPenjualan" | "detailPenjualan" | "detailPembelian"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -579,6 +582,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    RiwayatLogin: {
+      payload: Prisma.$RiwayatLoginPayload<ExtArgs>
+      fields: Prisma.RiwayatLoginFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RiwayatLoginFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatLoginPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RiwayatLoginFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatLoginPayload>
+        }
+        findFirst: {
+          args: Prisma.RiwayatLoginFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatLoginPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RiwayatLoginFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatLoginPayload>
+        }
+        findMany: {
+          args: Prisma.RiwayatLoginFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatLoginPayload>[]
+        }
+        create: {
+          args: Prisma.RiwayatLoginCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatLoginPayload>
+        }
+        createMany: {
+          args: Prisma.RiwayatLoginCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RiwayatLoginCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatLoginPayload>[]
+        }
+        delete: {
+          args: Prisma.RiwayatLoginDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatLoginPayload>
+        }
+        update: {
+          args: Prisma.RiwayatLoginUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatLoginPayload>
+        }
+        deleteMany: {
+          args: Prisma.RiwayatLoginDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RiwayatLoginUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RiwayatLoginUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatLoginPayload>[]
+        }
+        upsert: {
+          args: Prisma.RiwayatLoginUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatLoginPayload>
+        }
+        aggregate: {
+          args: Prisma.RiwayatLoginAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRiwayatLogin>
+        }
+        groupBy: {
+          args: Prisma.RiwayatLoginGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RiwayatLoginGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RiwayatLoginCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RiwayatLoginCountAggregateOutputType> | number
+        }
+      }
+    }
+    RiwayatAktivitas: {
+      payload: Prisma.$RiwayatAktivitasPayload<ExtArgs>
+      fields: Prisma.RiwayatAktivitasFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RiwayatAktivitasFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatAktivitasPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RiwayatAktivitasFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatAktivitasPayload>
+        }
+        findFirst: {
+          args: Prisma.RiwayatAktivitasFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatAktivitasPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RiwayatAktivitasFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatAktivitasPayload>
+        }
+        findMany: {
+          args: Prisma.RiwayatAktivitasFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatAktivitasPayload>[]
+        }
+        create: {
+          args: Prisma.RiwayatAktivitasCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatAktivitasPayload>
+        }
+        createMany: {
+          args: Prisma.RiwayatAktivitasCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RiwayatAktivitasCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatAktivitasPayload>[]
+        }
+        delete: {
+          args: Prisma.RiwayatAktivitasDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatAktivitasPayload>
+        }
+        update: {
+          args: Prisma.RiwayatAktivitasUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatAktivitasPayload>
+        }
+        deleteMany: {
+          args: Prisma.RiwayatAktivitasDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RiwayatAktivitasUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RiwayatAktivitasUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatAktivitasPayload>[]
+        }
+        upsert: {
+          args: Prisma.RiwayatAktivitasUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RiwayatAktivitasPayload>
+        }
+        aggregate: {
+          args: Prisma.RiwayatAktivitasAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRiwayatAktivitas>
+        }
+        groupBy: {
+          args: Prisma.RiwayatAktivitasGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RiwayatAktivitasGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RiwayatAktivitasCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RiwayatAktivitasCountAggregateOutputType> | number
+        }
+      }
+    }
+    Backup: {
+      payload: Prisma.$BackupPayload<ExtArgs>
+      fields: Prisma.BackupFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BackupFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackupPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BackupFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackupPayload>
+        }
+        findFirst: {
+          args: Prisma.BackupFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackupPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BackupFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackupPayload>
+        }
+        findMany: {
+          args: Prisma.BackupFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackupPayload>[]
+        }
+        create: {
+          args: Prisma.BackupCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackupPayload>
+        }
+        createMany: {
+          args: Prisma.BackupCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BackupCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackupPayload>[]
+        }
+        delete: {
+          args: Prisma.BackupDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackupPayload>
+        }
+        update: {
+          args: Prisma.BackupUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackupPayload>
+        }
+        deleteMany: {
+          args: Prisma.BackupDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BackupUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BackupUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackupPayload>[]
+        }
+        upsert: {
+          args: Prisma.BackupUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackupPayload>
+        }
+        aggregate: {
+          args: Prisma.BackupAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBackup>
+        }
+        groupBy: {
+          args: Prisma.BackupGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BackupGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BackupCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BackupCountAggregateOutputType> | number
         }
       }
     }
@@ -1820,6 +2045,11 @@ export const UserScalarFieldEnum = {
   username: 'username',
   password: 'password',
   nama: 'nama',
+  email: 'email',
+  telepon: 'telepon',
+  alamat: 'alamat',
+  emailNotifications: 'emailNotifications',
+  stockAlerts: 'stockAlerts',
   roleId: 'roleId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -1827,6 +2057,42 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const RiwayatLoginScalarFieldEnum = {
+  id: 'id',
+  idUser: 'idUser',
+  username: 'username',
+  ip: 'ip',
+  userAgent: 'userAgent',
+  status: 'status',
+  waktu: 'waktu'
+} as const
+
+export type RiwayatLoginScalarFieldEnum = (typeof RiwayatLoginScalarFieldEnum)[keyof typeof RiwayatLoginScalarFieldEnum]
+
+
+export const RiwayatAktivitasScalarFieldEnum = {
+  id: 'id',
+  idUser: 'idUser',
+  jenis: 'jenis',
+  keterangan: 'keterangan',
+  waktu: 'waktu'
+} as const
+
+export type RiwayatAktivitasScalarFieldEnum = (typeof RiwayatAktivitasScalarFieldEnum)[keyof typeof RiwayatAktivitasScalarFieldEnum]
+
+
+export const BackupScalarFieldEnum = {
+  id: 'id',
+  namaFile: 'namaFile',
+  ukuran: 'ukuran',
+  isi: 'isi',
+  dibuatOleh: 'dibuatOleh',
+  createdAt: 'createdAt'
+} as const
+
+export type BackupScalarFieldEnum = (typeof BackupScalarFieldEnum)[keyof typeof BackupScalarFieldEnum]
 
 
 export const SupplierScalarFieldEnum = {
@@ -2128,6 +2394,13 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'JenisAksiSupplier'
  */
 export type EnumJenisAksiSupplierFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JenisAksiSupplier'>
@@ -2377,6 +2650,9 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   role?: Prisma.RoleOmit
   user?: Prisma.UserOmit
+  riwayatLogin?: Prisma.RiwayatLoginOmit
+  riwayatAktivitas?: Prisma.RiwayatAktivitasOmit
+  backup?: Prisma.BackupOmit
   supplier?: Prisma.SupplierOmit
   pengajuanPerubahanSupplier?: Prisma.PengajuanPerubahanSupplierOmit
   customer?: Prisma.CustomerOmit

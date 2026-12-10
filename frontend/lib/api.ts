@@ -286,6 +286,50 @@ export interface LoginResponse {
   user: BackendLoginUser;
 }
 
+export interface AuthProfile {
+  id: number;
+  username: string;
+  nama: string;
+  email: string;
+  telepon: string;
+  alamat: string;
+  role: string;
+  emailNotifications: boolean;
+  stockAlerts: boolean;
+}
+
+export interface LoginHistoryItem {
+  id: number;
+  ip: string | null;
+  userAgent: string | null;
+  status: 'BERHASIL' | 'GAGAL';
+  waktu: string;
+}
+
+export interface BackupItem {
+  id: number;
+  namaFile: string;
+  ukuran: number;
+  createdAt: string;
+}
+
+export interface ActivityItem {
+  id: number;
+  jenis: string;
+  keterangan: string;
+  waktu: string;
+  oleh: string;
+}
+
+export interface BackupResult {
+  id: number;
+  namaFile: string;
+  ukuran: number;
+  createdAt: string;
+  jumlahTabel: number;
+  jumlahBaris: number;
+}
+
 export const authApi = {
   /**
    * POST /auth/login -> tukar username/password dengan JWT.
@@ -302,6 +346,45 @@ export const authApi = {
       { skipAuthRedirect: true }
     );
   },
+
+  /** GET /auth/me -> profil aktif beserta preferensi notifikasi. */
+  me: async (): Promise<AuthProfile> => request<AuthProfile>('/auth/me'),
+
+  /** PATCH /auth/profile -> simpan nama/email/telepon/alamat. */
+  updateProfile: async (data: {
+    nama?: string;
+    email?: string;
+    telepon?: string;
+    alamat?: string;
+  }): Promise<AuthProfile> =>
+    request<AuthProfile>('/auth/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+
+  /** POST /auth/change-password -> verifikasi password lama, ganti hash baru. */
+  changePassword: async (
+    passwordSaatIni: string,
+    passwordBaru: string,
+  ): Promise<{ message: string }> =>
+    request<{ message: string }>('/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ passwordSaatIni, passwordBaru }),
+    }),
+
+  /** PATCH /auth/preferences -> toggle notifikasi email & stok. */
+  updatePreferences: async (data: {
+    emailNotifications?: boolean;
+    stockAlerts?: boolean;
+  }): Promise<AuthProfile> =>
+    request<AuthProfile>('/auth/preferences', {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+
+  /** GET /auth/login-history -> riwayat login sendiri (terbaru). */
+  loginHistory: async (take = 20): Promise<LoginHistoryItem[]> =>
+    request<LoginHistoryItem[]>(`/auth/login-history?take=${take}`),
 };
 
 /* ------------------------------------------------------------------ */
@@ -922,6 +1005,35 @@ export const accountApi = {
       await request<unknown>(`/accounts/${id}`, { method: 'DELETE' });
     }
   },
+};
+
+export const systemApi = {
+  /** POST /system/backup -> simpan snapshot database (tanpa password hash). */
+  createBackup: async (): Promise<BackupResult> =>
+    request<BackupResult>('/system/backup', { method: 'POST' }),
+
+  /** GET /system/backups -> daftar backup tersimpan. */
+  listBackups: async (): Promise<BackupItem[]> =>
+    request<BackupItem[]>('/system/backups'),
+
+  /** GET /system/backups/:id/download -> JSON backup lengkap. */
+  downloadBackup: async (id: number): Promise<{ namaFile: string; isi: string }> =>
+    request<{ namaFile: string; isi: string }>(`/system/backups/${id}/download`),
+
+  /** DELETE /system/backups/:id -> hapus satu backup. */
+  removeBackup: async (id: number): Promise<{ message: string }> =>
+    request<{ message: string }>(`/system/backups/${id}`, { method: 'DELETE' }),
+
+  /** GET /system/activity -> daftar aktivitas terbaru. */
+  activity: async (take = 20): Promise<ActivityItem[]> =>
+    request<ActivityItem[]>(`/system/activity?take=${take}`),
+
+  /** POST /system/activity -> catat aksi non-server (mis. ekspor database). */
+  logActivity: async (jenis: string, keterangan: string): Promise<{ message: string }> =>
+    request<{ message: string }>('/system/activity', {
+      method: 'POST',
+      body: JSON.stringify({ jenis, keterangan }),
+    }),
 };
 
 /* ------------------------------------------------------------------ */

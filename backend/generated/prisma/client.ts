@@ -50,6 +50,21 @@ export type Role = Prisma.RoleModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model RiwayatLogin
+ * 
+ */
+export type RiwayatLogin = Prisma.RiwayatLoginModel
+/**
+ * Model RiwayatAktivitas
+ * 
+ */
+export type RiwayatAktivitas = Prisma.RiwayatAktivitasModel
+/**
+ * Model Backup
+ * 
+ */
+export type Backup = Prisma.BackupModel
+/**
  * Model Supplier
  * 
  */

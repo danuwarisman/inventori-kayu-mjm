@@ -21,6 +21,8 @@ import AccountCard from '@/components/accounts/AccountCard';
 import AccountModal from '@/components/accounts/AccountModal';
 import ErrorBanner from '@/components/ErrorBanner';
 import { ApiError, accountApi, getApiErrorMessage } from '@/lib/api';
+import useSessionUser from '@/lib/useSessionUser';
+import { useRouter } from 'next/navigation';
 import { useConfirm } from '@/components/ConfirmModal';
 
 const ACCOUNTS_STORAGE_KEY = 'mjm_accounts_records_v1';
@@ -62,6 +64,15 @@ function mapBackendUserToAccount(user: AccountUser, idx: number): AccountItem {
 
 export default function AccountsPage() {
   const { confirm, ConfirmDialog } = useConfirm();
+  const router = useRouter();
+  const sessionUser = useSessionUser();
+
+  // Halaman ini khusus manager; role lain diarahkan ke dashboard.
+  useEffect(() => {
+    if (sessionUser && sessionUser.role !== 'manager') {
+      router.replace('/dashboard');
+    }
+  }, [sessionUser, router]);
   const [accounts, setAccounts] = useState<AccountItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');

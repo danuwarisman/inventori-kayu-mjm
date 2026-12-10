@@ -41,6 +41,11 @@ export type UserMinAggregateOutputType = {
   username: string | null
   password: string | null
   nama: string | null
+  email: string | null
+  telepon: string | null
+  alamat: string | null
+  emailNotifications: boolean | null
+  stockAlerts: boolean | null
   roleId: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -52,6 +57,11 @@ export type UserMaxAggregateOutputType = {
   username: string | null
   password: string | null
   nama: string | null
+  email: string | null
+  telepon: string | null
+  alamat: string | null
+  emailNotifications: boolean | null
+  stockAlerts: boolean | null
   roleId: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -63,6 +73,11 @@ export type UserCountAggregateOutputType = {
   username: number
   password: number
   nama: number
+  email: number
+  telepon: number
+  alamat: number
+  emailNotifications: number
+  stockAlerts: number
   roleId: number
   createdAt: number
   updatedAt: number
@@ -86,6 +101,11 @@ export type UserMinAggregateInputType = {
   username?: true
   password?: true
   nama?: true
+  email?: true
+  telepon?: true
+  alamat?: true
+  emailNotifications?: true
+  stockAlerts?: true
   roleId?: true
   createdAt?: true
   updatedAt?: true
@@ -97,6 +117,11 @@ export type UserMaxAggregateInputType = {
   username?: true
   password?: true
   nama?: true
+  email?: true
+  telepon?: true
+  alamat?: true
+  emailNotifications?: true
+  stockAlerts?: true
   roleId?: true
   createdAt?: true
   updatedAt?: true
@@ -108,6 +133,11 @@ export type UserCountAggregateInputType = {
   username?: true
   password?: true
   nama?: true
+  email?: true
+  telepon?: true
+  alamat?: true
+  emailNotifications?: true
+  stockAlerts?: true
   roleId?: true
   createdAt?: true
   updatedAt?: true
@@ -206,6 +236,11 @@ export type UserGroupByOutputType = {
   username: string
   password: string
   nama: string
+  email: string | null
+  telepon: string | null
+  alamat: string | null
+  emailNotifications: boolean
+  stockAlerts: boolean
   roleId: number
   createdAt: Date
   updatedAt: Date
@@ -240,6 +275,11 @@ export type UserWhereInput = {
   username?: Prisma.StringFilter<"User"> | string
   password?: Prisma.StringFilter<"User"> | string
   nama?: Prisma.StringFilter<"User"> | string
+  email?: Prisma.StringNullableFilter<"User"> | string | null
+  telepon?: Prisma.StringNullableFilter<"User"> | string | null
+  alamat?: Prisma.StringNullableFilter<"User"> | string | null
+  emailNotifications?: Prisma.BoolFilter<"User"> | boolean
+  stockAlerts?: Prisma.BoolFilter<"User"> | boolean
   roleId?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -250,6 +290,8 @@ export type UserWhereInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanListRelationFilter
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierListRelationFilter
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierListRelationFilter
+  riwayatLogin?: Prisma.RiwayatLoginListRelationFilter
+  riwayatAktivitas?: Prisma.RiwayatAktivitasListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -257,6 +299,11 @@ export type UserOrderByWithRelationInput = {
   username?: Prisma.SortOrder
   password?: Prisma.SortOrder
   nama?: Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
+  telepon?: Prisma.SortOrderInput | Prisma.SortOrder
+  alamat?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailNotifications?: Prisma.SortOrder
+  stockAlerts?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -267,6 +314,8 @@ export type UserOrderByWithRelationInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanOrderByRelationAggregateInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierOrderByRelationAggregateInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierOrderByRelationAggregateInput
+  riwayatLogin?: Prisma.RiwayatLoginOrderByRelationAggregateInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -277,6 +326,11 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   password?: Prisma.StringFilter<"User"> | string
   nama?: Prisma.StringFilter<"User"> | string
+  email?: Prisma.StringNullableFilter<"User"> | string | null
+  telepon?: Prisma.StringNullableFilter<"User"> | string | null
+  alamat?: Prisma.StringNullableFilter<"User"> | string | null
+  emailNotifications?: Prisma.BoolFilter<"User"> | boolean
+  stockAlerts?: Prisma.BoolFilter<"User"> | boolean
   roleId?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -287,6 +341,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   transaksiPenjualan?: Prisma.TransaksiPenjualanListRelationFilter
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierListRelationFilter
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierListRelationFilter
+  riwayatLogin?: Prisma.RiwayatLoginListRelationFilter
+  riwayatAktivitas?: Prisma.RiwayatAktivitasListRelationFilter
 }, "id" | "username">
 
 export type UserOrderByWithAggregationInput = {
@@ -294,6 +350,11 @@ export type UserOrderByWithAggregationInput = {
   username?: Prisma.SortOrder
   password?: Prisma.SortOrder
   nama?: Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
+  telepon?: Prisma.SortOrderInput | Prisma.SortOrder
+  alamat?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailNotifications?: Prisma.SortOrder
+  stockAlerts?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -313,6 +374,11 @@ export type UserScalarWhereWithAggregatesInput = {
   username?: Prisma.StringWithAggregatesFilter<"User"> | string
   password?: Prisma.StringWithAggregatesFilter<"User"> | string
   nama?: Prisma.StringWithAggregatesFilter<"User"> | string
+  email?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  telepon?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  alamat?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  emailNotifications?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  stockAlerts?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   roleId?: Prisma.IntWithAggregatesFilter<"User"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -323,6 +389,11 @@ export type UserCreateInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -332,6 +403,8 @@ export type UserCreateInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPengajuInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -339,6 +412,11 @@ export type UserUncheckedCreateInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   roleId: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -348,12 +426,19 @@ export type UserUncheckedCreateInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPengajuInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -363,6 +448,8 @@ export type UserUpdateInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPengajuNestedInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -370,6 +457,11 @@ export type UserUncheckedUpdateInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -379,6 +471,8 @@ export type UserUncheckedUpdateInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPengajuNestedInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -386,6 +480,11 @@ export type UserCreateManyInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   roleId: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -396,6 +495,11 @@ export type UserUpdateManyMutationInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -406,6 +510,11 @@ export type UserUncheckedUpdateManyInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -427,6 +536,11 @@ export type UserCountOrderByAggregateInput = {
   username?: Prisma.SortOrder
   password?: Prisma.SortOrder
   nama?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  telepon?: Prisma.SortOrder
+  alamat?: Prisma.SortOrder
+  emailNotifications?: Prisma.SortOrder
+  stockAlerts?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -443,6 +557,11 @@ export type UserMaxOrderByAggregateInput = {
   username?: Prisma.SortOrder
   password?: Prisma.SortOrder
   nama?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  telepon?: Prisma.SortOrder
+  alamat?: Prisma.SortOrder
+  emailNotifications?: Prisma.SortOrder
+  stockAlerts?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -454,6 +573,11 @@ export type UserMinOrderByAggregateInput = {
   username?: Prisma.SortOrder
   password?: Prisma.SortOrder
   nama?: Prisma.SortOrder
+  email?: Prisma.SortOrder
+  telepon?: Prisma.SortOrder
+  alamat?: Prisma.SortOrder
+  emailNotifications?: Prisma.SortOrder
+  stockAlerts?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -465,14 +589,14 @@ export type UserSumOrderByAggregateInput = {
   roleId?: Prisma.SortOrder
 }
 
-export type UserScalarRelationFilter = {
-  is?: Prisma.UserWhereInput
-  isNot?: Prisma.UserWhereInput
-}
-
 export type UserNullableScalarRelationFilter = {
   is?: Prisma.UserWhereInput | null
   isNot?: Prisma.UserWhereInput | null
+}
+
+export type UserScalarRelationFilter = {
+  is?: Prisma.UserWhereInput
+  isNot?: Prisma.UserWhereInput
 }
 
 export type UserCreateNestedManyWithoutRoleInput = {
@@ -517,8 +641,48 @@ export type UserUncheckedUpdateManyWithoutRoleNestedInput = {
   deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
 }
 
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type UserCreateNestedOneWithoutRiwayatLoginInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRiwayatLoginInput, Prisma.UserUncheckedCreateWithoutRiwayatLoginInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRiwayatLoginInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutRiwayatLoginNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRiwayatLoginInput, Prisma.UserUncheckedCreateWithoutRiwayatLoginInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRiwayatLoginInput
+  upsert?: Prisma.UserUpsertWithoutRiwayatLoginInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRiwayatLoginInput, Prisma.UserUpdateWithoutRiwayatLoginInput>, Prisma.UserUncheckedUpdateWithoutRiwayatLoginInput>
+}
+
+export type UserCreateNestedOneWithoutRiwayatAktivitasInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRiwayatAktivitasInput, Prisma.UserUncheckedCreateWithoutRiwayatAktivitasInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRiwayatAktivitasInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutRiwayatAktivitasNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRiwayatAktivitasInput, Prisma.UserUncheckedCreateWithoutRiwayatAktivitasInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRiwayatAktivitasInput
+  upsert?: Prisma.UserUpsertWithoutRiwayatAktivitasInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRiwayatAktivitasInput, Prisma.UserUpdateWithoutRiwayatAktivitasInput>, Prisma.UserUncheckedUpdateWithoutRiwayatAktivitasInput>
 }
 
 export type UserCreateNestedOneWithoutPengajuanSupplierDibuatInput = {
@@ -599,6 +763,11 @@ export type UserCreateWithoutRoleInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -607,6 +776,8 @@ export type UserCreateWithoutRoleInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPengajuInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRoleInput = {
@@ -614,6 +785,11 @@ export type UserUncheckedCreateWithoutRoleInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -622,6 +798,8 @@ export type UserUncheckedCreateWithoutRoleInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPengajuInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRoleInput = {
@@ -658,16 +836,230 @@ export type UserScalarWhereInput = {
   username?: Prisma.StringFilter<"User"> | string
   password?: Prisma.StringFilter<"User"> | string
   nama?: Prisma.StringFilter<"User"> | string
+  email?: Prisma.StringNullableFilter<"User"> | string | null
+  telepon?: Prisma.StringNullableFilter<"User"> | string | null
+  alamat?: Prisma.StringNullableFilter<"User"> | string | null
+  emailNotifications?: Prisma.BoolFilter<"User"> | boolean
+  stockAlerts?: Prisma.BoolFilter<"User"> | boolean
   roleId?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
 }
 
+export type UserCreateWithoutRiwayatLoginInput = {
+  username: string
+  password: string
+  nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedManyWithoutUserInput
+  prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutUserInput
+  transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
+  pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPengajuInput
+  pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPemeriksaInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutRiwayatLoginInput = {
+  id?: number
+  username: string
+  password: string
+  nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
+  roleId: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  transaksiPembelian?: Prisma.TransaksiPembelianUncheckedCreateNestedManyWithoutUserInput
+  prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutUserInput
+  transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
+  pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPengajuInput
+  pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPemeriksaInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutRiwayatLoginInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRiwayatLoginInput, Prisma.UserUncheckedCreateWithoutRiwayatLoginInput>
+}
+
+export type UserUpsertWithoutRiwayatLoginInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRiwayatLoginInput, Prisma.UserUncheckedUpdateWithoutRiwayatLoginInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRiwayatLoginInput, Prisma.UserUncheckedCreateWithoutRiwayatLoginInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRiwayatLoginInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRiwayatLoginInput, Prisma.UserUncheckedUpdateWithoutRiwayatLoginInput>
+}
+
+export type UserUpdateWithoutRiwayatLoginInput = {
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  transaksiPembelian?: Prisma.TransaksiPembelianUpdateManyWithoutUserNestedInput
+  prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutUserNestedInput
+  transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
+  pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPengajuNestedInput
+  pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPemeriksaNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRiwayatLoginInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roleId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  transaksiPembelian?: Prisma.TransaksiPembelianUncheckedUpdateManyWithoutUserNestedInput
+  prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutUserNestedInput
+  transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
+  pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPengajuNestedInput
+  pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPemeriksaNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutRiwayatAktivitasInput = {
+  username: string
+  password: string
+  nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  transaksiPembelian?: Prisma.TransaksiPembelianCreateNestedManyWithoutUserInput
+  prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutUserInput
+  transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
+  pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPengajuInput
+  pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutRiwayatAktivitasInput = {
+  id?: number
+  username: string
+  password: string
+  nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
+  roleId: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  transaksiPembelian?: Prisma.TransaksiPembelianUncheckedCreateNestedManyWithoutUserInput
+  prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutUserInput
+  transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
+  pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPengajuInput
+  pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutRiwayatAktivitasInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRiwayatAktivitasInput, Prisma.UserUncheckedCreateWithoutRiwayatAktivitasInput>
+}
+
+export type UserUpsertWithoutRiwayatAktivitasInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRiwayatAktivitasInput, Prisma.UserUncheckedUpdateWithoutRiwayatAktivitasInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRiwayatAktivitasInput, Prisma.UserUncheckedCreateWithoutRiwayatAktivitasInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRiwayatAktivitasInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRiwayatAktivitasInput, Prisma.UserUncheckedUpdateWithoutRiwayatAktivitasInput>
+}
+
+export type UserUpdateWithoutRiwayatAktivitasInput = {
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  transaksiPembelian?: Prisma.TransaksiPembelianUpdateManyWithoutUserNestedInput
+  prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutUserNestedInput
+  transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
+  pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPengajuNestedInput
+  pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRiwayatAktivitasInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roleId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  transaksiPembelian?: Prisma.TransaksiPembelianUncheckedUpdateManyWithoutUserNestedInput
+  prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutUserNestedInput
+  transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
+  pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPengajuNestedInput
+  pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserCreateWithoutPengajuanSupplierDibuatInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -676,6 +1068,8 @@ export type UserCreateWithoutPengajuanSupplierDibuatInput = {
   prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPengajuanSupplierDibuatInput = {
@@ -683,6 +1077,11 @@ export type UserUncheckedCreateWithoutPengajuanSupplierDibuatInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   roleId: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -691,6 +1090,8 @@ export type UserUncheckedCreateWithoutPengajuanSupplierDibuatInput = {
   prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPengajuanSupplierDibuatInput = {
@@ -702,6 +1103,11 @@ export type UserCreateWithoutPengajuanSupplierDiperiksaInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -710,6 +1116,8 @@ export type UserCreateWithoutPengajuanSupplierDiperiksaInput = {
   prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPengajuInput
+  riwayatLogin?: Prisma.RiwayatLoginCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPengajuanSupplierDiperiksaInput = {
@@ -717,6 +1125,11 @@ export type UserUncheckedCreateWithoutPengajuanSupplierDiperiksaInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   roleId: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -725,6 +1138,8 @@ export type UserUncheckedCreateWithoutPengajuanSupplierDiperiksaInput = {
   prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutUserInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPengajuInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPengajuanSupplierDiperiksaInput = {
@@ -747,6 +1162,11 @@ export type UserUpdateWithoutPengajuanSupplierDibuatInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -755,6 +1175,8 @@ export type UserUpdateWithoutPengajuanSupplierDibuatInput = {
   prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPengajuanSupplierDibuatInput = {
@@ -762,6 +1184,11 @@ export type UserUncheckedUpdateWithoutPengajuanSupplierDibuatInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -770,6 +1197,8 @@ export type UserUncheckedUpdateWithoutPengajuanSupplierDibuatInput = {
   prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutPengajuanSupplierDiperiksaInput = {
@@ -787,6 +1216,11 @@ export type UserUpdateWithoutPengajuanSupplierDiperiksaInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -795,6 +1229,8 @@ export type UserUpdateWithoutPengajuanSupplierDiperiksaInput = {
   prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPengajuNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPengajuanSupplierDiperiksaInput = {
@@ -802,6 +1238,11 @@ export type UserUncheckedUpdateWithoutPengajuanSupplierDiperiksaInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -810,12 +1251,19 @@ export type UserUncheckedUpdateWithoutPengajuanSupplierDiperiksaInput = {
   prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutUserNestedInput
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPengajuNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTransaksiPembelianInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -824,6 +1272,8 @@ export type UserCreateWithoutTransaksiPembelianInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPengajuInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTransaksiPembelianInput = {
@@ -831,6 +1281,11 @@ export type UserUncheckedCreateWithoutTransaksiPembelianInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   roleId: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -839,6 +1294,8 @@ export type UserUncheckedCreateWithoutTransaksiPembelianInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPengajuInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTransaksiPembelianInput = {
@@ -861,6 +1318,11 @@ export type UserUpdateWithoutTransaksiPembelianInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -869,6 +1331,8 @@ export type UserUpdateWithoutTransaksiPembelianInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPengajuNestedInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTransaksiPembelianInput = {
@@ -876,6 +1340,11 @@ export type UserUncheckedUpdateWithoutTransaksiPembelianInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -884,12 +1353,19 @@ export type UserUncheckedUpdateWithoutTransaksiPembelianInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPengajuNestedInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProsesSawmillInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -898,6 +1374,8 @@ export type UserCreateWithoutProsesSawmillInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPengajuInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProsesSawmillInput = {
@@ -905,6 +1383,11 @@ export type UserUncheckedCreateWithoutProsesSawmillInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   roleId: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -913,6 +1396,8 @@ export type UserUncheckedCreateWithoutProsesSawmillInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPengajuInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProsesSawmillInput = {
@@ -935,6 +1420,11 @@ export type UserUpdateWithoutProsesSawmillInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -943,6 +1433,8 @@ export type UserUpdateWithoutProsesSawmillInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPengajuNestedInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProsesSawmillInput = {
@@ -950,6 +1442,11 @@ export type UserUncheckedUpdateWithoutProsesSawmillInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -958,12 +1455,19 @@ export type UserUncheckedUpdateWithoutProsesSawmillInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPengajuNestedInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTransaksiPenjualanInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -972,6 +1476,8 @@ export type UserCreateWithoutTransaksiPenjualanInput = {
   prosesSawmill?: Prisma.ProsesSawmillCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPengajuInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTransaksiPenjualanInput = {
@@ -979,6 +1485,11 @@ export type UserUncheckedCreateWithoutTransaksiPenjualanInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   roleId: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -987,6 +1498,8 @@ export type UserUncheckedCreateWithoutTransaksiPenjualanInput = {
   prosesSawmill?: Prisma.ProsesSawmillUncheckedCreateNestedManyWithoutUserInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPengajuInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedCreateNestedManyWithoutPemeriksaInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedCreateNestedManyWithoutUserInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTransaksiPenjualanInput = {
@@ -1009,6 +1522,11 @@ export type UserUpdateWithoutTransaksiPenjualanInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1017,6 +1535,8 @@ export type UserUpdateWithoutTransaksiPenjualanInput = {
   prosesSawmill?: Prisma.ProsesSawmillUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPengajuNestedInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTransaksiPenjualanInput = {
@@ -1024,6 +1544,11 @@ export type UserUncheckedUpdateWithoutTransaksiPenjualanInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1032,6 +1557,8 @@ export type UserUncheckedUpdateWithoutTransaksiPenjualanInput = {
   prosesSawmill?: Prisma.ProsesSawmillUncheckedUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPengajuNestedInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyRoleInput = {
@@ -1039,6 +1566,11 @@ export type UserCreateManyRoleInput = {
   username: string
   password: string
   nama: string
+  email?: string | null
+  telepon?: string | null
+  alamat?: string | null
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1048,6 +1580,11 @@ export type UserUpdateWithoutRoleInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1056,6 +1593,8 @@ export type UserUpdateWithoutRoleInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPengajuNestedInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoleInput = {
@@ -1063,6 +1602,11 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1071,6 +1615,8 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   transaksiPenjualan?: Prisma.TransaksiPenjualanUncheckedUpdateManyWithoutUserNestedInput
   pengajuanSupplierDibuat?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPengajuNestedInput
   pengajuanSupplierDiperiksa?: Prisma.PengajuanPerubahanSupplierUncheckedUpdateManyWithoutPemeriksaNestedInput
+  riwayatLogin?: Prisma.RiwayatLoginUncheckedUpdateManyWithoutUserNestedInput
+  riwayatAktivitas?: Prisma.RiwayatAktivitasUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutRoleInput = {
@@ -1078,6 +1624,11 @@ export type UserUncheckedUpdateManyWithoutRoleInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   nama?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telepon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1094,6 +1645,8 @@ export type UserCountOutputType = {
   transaksiPenjualan: number
   pengajuanSupplierDibuat: number
   pengajuanSupplierDiperiksa: number
+  riwayatLogin: number
+  riwayatAktivitas: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1102,6 +1655,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   transaksiPenjualan?: boolean | UserCountOutputTypeCountTransaksiPenjualanArgs
   pengajuanSupplierDibuat?: boolean | UserCountOutputTypeCountPengajuanSupplierDibuatArgs
   pengajuanSupplierDiperiksa?: boolean | UserCountOutputTypeCountPengajuanSupplierDiperiksaArgs
+  riwayatLogin?: boolean | UserCountOutputTypeCountRiwayatLoginArgs
+  riwayatAktivitas?: boolean | UserCountOutputTypeCountRiwayatAktivitasArgs
 }
 
 /**
@@ -1149,12 +1704,31 @@ export type UserCountOutputTypeCountPengajuanSupplierDiperiksaArgs<ExtArgs exten
   where?: Prisma.PengajuanPerubahanSupplierWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRiwayatLoginArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RiwayatLoginWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRiwayatAktivitasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RiwayatAktivitasWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   username?: boolean
   password?: boolean
   nama?: boolean
+  email?: boolean
+  telepon?: boolean
+  alamat?: boolean
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   roleId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1165,6 +1739,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   transaksiPenjualan?: boolean | Prisma.User$transaksiPenjualanArgs<ExtArgs>
   pengajuanSupplierDibuat?: boolean | Prisma.User$pengajuanSupplierDibuatArgs<ExtArgs>
   pengajuanSupplierDiperiksa?: boolean | Prisma.User$pengajuanSupplierDiperiksaArgs<ExtArgs>
+  riwayatLogin?: boolean | Prisma.User$riwayatLoginArgs<ExtArgs>
+  riwayatAktivitas?: boolean | Prisma.User$riwayatAktivitasArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1173,6 +1749,11 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   username?: boolean
   password?: boolean
   nama?: boolean
+  email?: boolean
+  telepon?: boolean
+  alamat?: boolean
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   roleId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1185,6 +1766,11 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   username?: boolean
   password?: boolean
   nama?: boolean
+  email?: boolean
+  telepon?: boolean
+  alamat?: boolean
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   roleId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1197,13 +1783,18 @@ export type UserSelectScalar = {
   username?: boolean
   password?: boolean
   nama?: boolean
+  email?: boolean
+  telepon?: boolean
+  alamat?: boolean
+  emailNotifications?: boolean
+  stockAlerts?: boolean
   roleId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "password" | "nama" | "roleId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "password" | "nama" | "email" | "telepon" | "alamat" | "emailNotifications" | "stockAlerts" | "roleId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   transaksiPembelian?: boolean | Prisma.User$transaksiPembelianArgs<ExtArgs>
@@ -1211,6 +1802,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   transaksiPenjualan?: boolean | Prisma.User$transaksiPenjualanArgs<ExtArgs>
   pengajuanSupplierDibuat?: boolean | Prisma.User$pengajuanSupplierDibuatArgs<ExtArgs>
   pengajuanSupplierDiperiksa?: boolean | Prisma.User$pengajuanSupplierDiperiksaArgs<ExtArgs>
+  riwayatLogin?: boolean | Prisma.User$riwayatLoginArgs<ExtArgs>
+  riwayatAktivitas?: boolean | Prisma.User$riwayatAktivitasArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1229,12 +1822,19 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     transaksiPenjualan: Prisma.$TransaksiPenjualanPayload<ExtArgs>[]
     pengajuanSupplierDibuat: Prisma.$PengajuanPerubahanSupplierPayload<ExtArgs>[]
     pengajuanSupplierDiperiksa: Prisma.$PengajuanPerubahanSupplierPayload<ExtArgs>[]
+    riwayatLogin: Prisma.$RiwayatLoginPayload<ExtArgs>[]
+    riwayatAktivitas: Prisma.$RiwayatAktivitasPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     username: string
     password: string
     nama: string
+    email: string | null
+    telepon: string | null
+    alamat: string | null
+    emailNotifications: boolean
+    stockAlerts: boolean
     roleId: number
     createdAt: Date
     updatedAt: Date
@@ -1639,6 +2239,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   transaksiPenjualan<T extends Prisma.User$transaksiPenjualanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$transaksiPenjualanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransaksiPenjualanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pengajuanSupplierDibuat<T extends Prisma.User$pengajuanSupplierDibuatArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pengajuanSupplierDibuatArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PengajuanPerubahanSupplierPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pengajuanSupplierDiperiksa<T extends Prisma.User$pengajuanSupplierDiperiksaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pengajuanSupplierDiperiksaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PengajuanPerubahanSupplierPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  riwayatLogin<T extends Prisma.User$riwayatLoginArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$riwayatLoginArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RiwayatLoginPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  riwayatAktivitas<T extends Prisma.User$riwayatAktivitasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$riwayatAktivitasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RiwayatAktivitasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1672,6 +2274,11 @@ export interface UserFieldRefs {
   readonly username: Prisma.FieldRef<"User", 'String'>
   readonly password: Prisma.FieldRef<"User", 'String'>
   readonly nama: Prisma.FieldRef<"User", 'String'>
+  readonly email: Prisma.FieldRef<"User", 'String'>
+  readonly telepon: Prisma.FieldRef<"User", 'String'>
+  readonly alamat: Prisma.FieldRef<"User", 'String'>
+  readonly emailNotifications: Prisma.FieldRef<"User", 'Boolean'>
+  readonly stockAlerts: Prisma.FieldRef<"User", 'Boolean'>
   readonly roleId: Prisma.FieldRef<"User", 'Int'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
@@ -2194,6 +2801,54 @@ export type User$pengajuanSupplierDiperiksaArgs<ExtArgs extends runtime.Types.Ex
   take?: number
   skip?: number
   distinct?: Prisma.PengajuanPerubahanSupplierScalarFieldEnum | Prisma.PengajuanPerubahanSupplierScalarFieldEnum[]
+}
+
+/**
+ * User.riwayatLogin
+ */
+export type User$riwayatLoginArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RiwayatLogin
+   */
+  select?: Prisma.RiwayatLoginSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RiwayatLogin
+   */
+  omit?: Prisma.RiwayatLoginOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RiwayatLoginInclude<ExtArgs> | null
+  where?: Prisma.RiwayatLoginWhereInput
+  orderBy?: Prisma.RiwayatLoginOrderByWithRelationInput | Prisma.RiwayatLoginOrderByWithRelationInput[]
+  cursor?: Prisma.RiwayatLoginWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RiwayatLoginScalarFieldEnum | Prisma.RiwayatLoginScalarFieldEnum[]
+}
+
+/**
+ * User.riwayatAktivitas
+ */
+export type User$riwayatAktivitasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RiwayatAktivitas
+   */
+  select?: Prisma.RiwayatAktivitasSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RiwayatAktivitas
+   */
+  omit?: Prisma.RiwayatAktivitasOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RiwayatAktivitasInclude<ExtArgs> | null
+  where?: Prisma.RiwayatAktivitasWhereInput
+  orderBy?: Prisma.RiwayatAktivitasOrderByWithRelationInput | Prisma.RiwayatAktivitasOrderByWithRelationInput[]
+  cursor?: Prisma.RiwayatAktivitasWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RiwayatAktivitasScalarFieldEnum | Prisma.RiwayatAktivitasScalarFieldEnum[]
 }
 
 /**

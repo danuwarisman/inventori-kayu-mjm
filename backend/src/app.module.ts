@@ -7,6 +7,8 @@ import { LogModule } from './log/log.module';
 import { SawmillModule } from './sawmill/sawmill.module';
 import { DryKilnModule } from './dry-kiln/dry-kiln.module';
 import { AuthModule } from './auth/auth.module';
+import { UsersModule } from './users/users.module';
+import { SystemModule } from './system/system.module';
 import { CustomerModule } from './customer/customer.module';
 import { PembelianModule } from './pembelian/pembelian.module';
 import { APP_GUARD } from '@nestjs/core';
@@ -29,6 +31,8 @@ import { SalesModule } from './sales/sales.module';
     StockReportsModule,
     SalesModule,
     AuthModule,
+    UsersModule,
+    SystemModule,
     CustomerModule,
     PembelianModule,
   ],

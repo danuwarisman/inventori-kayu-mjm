@@ -53,6 +53,9 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Role: 'Role',
   User: 'User',
+  RiwayatLogin: 'RiwayatLogin',
+  RiwayatAktivitas: 'RiwayatAktivitas',
+  Backup: 'Backup',
   Supplier: 'Supplier',
   PengajuanPerubahanSupplier: 'PengajuanPerubahanSupplier',
   Customer: 'Customer',
@@ -102,6 +105,11 @@ export const UserScalarFieldEnum = {
   username: 'username',
   password: 'password',
   nama: 'nama',
+  email: 'email',
+  telepon: 'telepon',
+  alamat: 'alamat',
+  emailNotifications: 'emailNotifications',
+  stockAlerts: 'stockAlerts',
   roleId: 'roleId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -109,6 +117,42 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const RiwayatLoginScalarFieldEnum = {
+  id: 'id',
+  idUser: 'idUser',
+  username: 'username',
+  ip: 'ip',
+  userAgent: 'userAgent',
+  status: 'status',
+  waktu: 'waktu'
+} as const
+
+export type RiwayatLoginScalarFieldEnum = (typeof RiwayatLoginScalarFieldEnum)[keyof typeof RiwayatLoginScalarFieldEnum]
+
+
+export const RiwayatAktivitasScalarFieldEnum = {
+  id: 'id',
+  idUser: 'idUser',
+  jenis: 'jenis',
+  keterangan: 'keterangan',
+  waktu: 'waktu'
+} as const
+
+export type RiwayatAktivitasScalarFieldEnum = (typeof RiwayatAktivitasScalarFieldEnum)[keyof typeof RiwayatAktivitasScalarFieldEnum]
+
+
+export const BackupScalarFieldEnum = {
+  id: 'id',
+  namaFile: 'namaFile',
+  ukuran: 'ukuran',
+  isi: 'isi',
+  dibuatOleh: 'dibuatOleh',
+  createdAt: 'createdAt'
+} as const
+
+export type BackupScalarFieldEnum = (typeof BackupScalarFieldEnum)[keyof typeof BackupScalarFieldEnum]
 
 
 export const SupplierScalarFieldEnum = {

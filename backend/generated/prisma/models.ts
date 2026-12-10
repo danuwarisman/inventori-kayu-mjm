@@ -10,6 +10,9 @@
  */
 export type * from './models/Role.js'
 export type * from './models/User.js'
+export type * from './models/RiwayatLogin.js'
+export type * from './models/RiwayatAktivitas.js'
+export type * from './models/Backup.js'
 export type * from './models/Supplier.js'
 export type * from './models/PengajuanPerubahanSupplier.js'
 export type * from './models/Customer.js'
