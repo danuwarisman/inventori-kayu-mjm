@@ -1,3 +1,5 @@
+import { buildXlsxBlob } from './xlsx';
+
 export type ExportFileFormat = 'xls' | 'csv' | 'pdf';
 
 export interface ExportDocumentSection {
@@ -184,30 +186,7 @@ export function downloadExcel(
   filename: string,
   documentData: ExportDocument
 ): void {
-  const html = `<!doctype html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office"
-      xmlns:x="urn:schemas-microsoft-com:office:excel"
-      xmlns="http://www.w3.org/TR/REC-html40">
-  <head>
-    <meta charset="utf-8" />
-    <style>
-      table { border-collapse: collapse; }
-      th, td { border: 1px solid #a8a29e; padding: 4px 6px; }
-      th { background: #dcfce7; color: #14532d; font-weight: bold; }
-    </style>
-  </head>
-  <body>
-    <h1>${escapeHtml(documentData.title)}</h1>
-    ${documentData.subtitle ? `<p>${escapeHtml(documentData.subtitle)}</p>` : ''}
-    ${buildSectionsHtml(documentData)}
-  </body>
-</html>`;
-
-  const blob = new Blob([`\uFEFF${html}`], {
-    type: 'application/vnd.ms-excel;charset=utf-8;',
-  });
-
-  downloadBlob(blob, `${filename}.xls`);
+  downloadBlob(buildXlsxBlob(documentData), `${filename}.xlsx`);
 }
 
 export function downloadExportFile(

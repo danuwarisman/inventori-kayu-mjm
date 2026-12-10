@@ -1009,7 +1009,7 @@ export default function SettingsPage() {
                         onChange={() => setSelectedFormat('xls')}
                         className="accent-green-700"
                       />
-                      <span className="text-xs font-semibold text-stone-900">Excel (.xls)</span>
+                      <span className="text-xs font-semibold text-stone-900">Excel (.xlsx)</span>
                     </div>
                     <span className="text-[10px] bg-green-100 text-green-800 font-bold px-2 py-0.5 rounded-full">
                       Recommended
