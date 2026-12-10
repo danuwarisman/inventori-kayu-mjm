@@ -54,3 +54,6 @@ frontend_src.tar.gz
 frontend_src.zip
 frontend_stock_reports.zip
 frontend_types.zip
+
+# Data bisnis mentah (Excel sample perusahaan) tidak diarsipkan di repo
+Data sample/
