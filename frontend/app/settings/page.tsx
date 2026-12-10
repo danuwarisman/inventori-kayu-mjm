@@ -207,6 +207,9 @@ export default function SettingsPage() {
       const [logResult, sawmillResult, dryKilnResult, supplierResult] =
         results;
       const sections: ExportDocumentSection[] = [];
+      // Log batch kubikasi tidak punya dimensi fisik (0) — tampilkan "-", bukan "0 cm".
+      const formatDim = (value: number | string | null | undefined, unit: string) =>
+        Number(value) > 0 ? `${Number(value)} ${unit}` : '-';
 
       // Harga Dry Kiln mengikuti harga log asal (belum ada field harga
       // pada entitas DryKiln di backend).
@@ -236,8 +239,8 @@ export default function SettingsPage() {
           rows: logResult.value.map((item) => [
             item.id_log,
             item.sortimen,
-            `${item.panjang} cm`,
-            `${item.diameter} cm`,
+            formatDim(item.panjang, 'cm'),
+            formatDim(item.diameter, 'cm'),
             item.volume.toFixed(3),
             item.stage,
             item.tanggal_masuk,
@@ -266,8 +269,8 @@ export default function SettingsPage() {
             item.id_sawmill,
             item.id_log_asal,
             item.sortimen,
-            `${item.panjang} mm`,
-            `${item.diameter} mm`,
+            formatDim(item.panjang, 'cm'),
+            formatDim(item.diameter, 'cm'),
             item.volume_total.toFixed(3),
             item.stage,
             item.tanggal,
