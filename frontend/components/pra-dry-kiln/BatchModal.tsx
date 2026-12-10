@@ -202,6 +202,12 @@ const PRA_STAGE_OPTIONS: SelectOption[] = [
   },
 ];
 
+function getGolonganTebal(t: number): string {
+  if (t <= 2.5) return 'III';
+  if (t <= 4.5) return 'II';
+  return 'I';
+}
+
 export default function BatchModal(props: BatchModalProps) {
   if (!props.isOpen) return null;
   const formKey = `${props.mode}-${props.initialData?.id_plank ?? 'new'}-${props.nextBatchIndex}`;
@@ -285,15 +291,14 @@ function BatchModalContent({
 
       const anchorPlank = selectedBatch.planks?.[0];
       if (anchorPlank) {
+        const anchorGol = getGolonganTebal(Number(anchorPlank.tinggi));
         filtered = filtered.filter(
-          (p) => Number(p.tinggi) === Number(anchorPlank.tinggi)
+          (p) => getGolonganTebal(Number(p.tinggi)) === anchorGol
         );
       } else {
+        const minGol = getGolonganTebal(Number(selectedBatch.ketebalanMin));
         filtered = filtered.filter((p) => {
-          const t = Number(p.tinggi);
-          return selectedBatch.ketebalanMin === selectedBatch.ketebalanMax
-            ? Math.abs(t - Number(selectedBatch.ketebalanMin)) < 0.001
-            : t >= selectedBatch.ketebalanMin && t <= selectedBatch.ketebalanMax;
+          return getGolonganTebal(Number(p.tinggi)) === minGol;
         });
       }
     }

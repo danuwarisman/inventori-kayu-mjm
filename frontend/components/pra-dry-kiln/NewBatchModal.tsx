@@ -7,6 +7,12 @@ import { PlankItem } from '@/types/sawmill';
 import { PraDryKilnCreatePayload } from '@/types/pra-dry-kiln';
 import FormError from '@/components/FormError';
 
+function getGolonganTebal(t: number): string {
+  if (t <= 2.5) return 'III';
+  if (t <= 4.5) return 'II';
+  return 'I';
+}
+
 interface NewBatchModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -91,8 +97,8 @@ export default function NewBatchModal({
           setError('Plank dalam satu Palet harus memiliki grade yang sama.');
           return current;
         }
-        if (Number(item.tinggi) !== Number(reference.tinggi)) {
-          setError('Plank dalam satu Palet harus memiliki ketebalan yang sama.');
+        if (getGolonganTebal(Number(item.tinggi)) !== getGolonganTebal(Number(reference.tinggi))) {
+          setError('Plank dalam satu Palet harus memiliki Golongan Tebal yang sama (Golongan III: <=2.5cm, Golongan II: 3.0-4.5cm, Golongan I: >=5.0cm).');
           return current;
         }
       } else {

@@ -88,15 +88,21 @@ export class PraDryKilnService {
       );
     }
 
-    const ketebalans: number[] = [
-      ...new Set<number>(
-        planks.map((plank: any) => Number(plank.tinggi)),
+    const getGolonganTebal = (t: number) => {
+      if (t <= 2.5) return 'III';
+      if (t <= 4.5) return 'II';
+      return 'I';
+    };
+
+    const golTebals: string[] = [
+      ...new Set<string>(
+        planks.map((plank: any) => getGolonganTebal(Number(plank.tinggi))),
       ),
     ];
 
-    if (ketebalans.length !== 1) {
+    if (golTebals.length !== 1) {
       throw new BadRequestException(
-        'Semua plank dalam satu Palet harus memiliki ketebalan yang sama.',
+        'Semua plank dalam satu Palet harus memiliki Golongan Tebal yang sama (Golongan III: <=2.5cm, Golongan II: 3.0-4.5cm, Golongan I: >=5.0cm).',
       );
     }
 
