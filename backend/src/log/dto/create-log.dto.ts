@@ -25,14 +25,14 @@ export class CreateLogDto {
   asalSortimen!: string;
 
   @IsNumber()
-  @IsNotEmpty()
+  @IsOptional()
   @IsPositive()
-  panjang!: number;
+  panjang?: number;
 
   @IsNumber()
-  @IsNotEmpty()
+  @IsOptional()
   @IsPositive()
-  diameter!: number;
+  diameter?: number;
 
   @IsNumber()
   @IsOptional()

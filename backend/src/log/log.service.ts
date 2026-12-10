@@ -128,15 +128,30 @@ export class LogService {
   }
 
   async create(dto: CreateLogDto) {
-    const p = Number(dto.panjang) || 0;
-    const d = Number(dto.diameter) || 0;
+    // Log fisik punya panjang+diameter; log batch (kavling kubikasi) hanya punya volume.
+    // Simpan null — jangan 0 — supaya tidak memicu validasi sawmill (@IsPositive).
+    const pRaw = dto.panjang != null ? Number(dto.panjang) : NaN;
+    const dRaw = dto.diameter != null ? Number(dto.diameter) : NaN;
+    const p = Number.isFinite(pRaw) && pRaw > 0 ? pRaw : null;
+    const d = Number.isFinite(dRaw) && dRaw > 0 ? dRaw : null;
 
-    let vol = dto.volumeLog;
-    if (vol === undefined || vol === null) {
+    let vol = dto.volumeLog != null ? Number(dto.volumeLog) : undefined;
+    if (vol !== undefined && (!Number.isFinite(vol) || vol <= 0)) {
+      vol = undefined;
+    }
+    if (vol === undefined && p != null && d != null) {
       const rM = d / 200;
       const lM = p / 100;
       vol = Number((Math.PI * Math.pow(rM, 2) * lM).toFixed(3));
     }
+    if (vol === undefined) {
+      throw new BadRequestException(
+        'Isi volume kubikasi, atau isi panjang dan diameter log.',
+      );
+    }
+
+    const dimensiLog =
+      p != null && d != null ? `${p} x ${d}` : `Kubikasi ${vol.toFixed(3)} m3`;
 
     const sortimen = dto.asalSortimen || 'Sortimen A';
     const status = dto.statusLog || dto.stage || 'Log';
@@ -235,7 +250,7 @@ export class LogService {
           asalSortimen: sortimen,
           panjang: p,
           diameter: d,
-          dimensiLog: `${p} x ${d}`,
+          dimensiLog,
           volumeLog: vol,
           statusLog: status,
           suplier,
@@ -307,21 +322,29 @@ export class LogService {
     const p =
       dto.panjang !== undefined
         ? Number(dto.panjang)
-        : Number(existing.panjang);
+        : existing.panjang != null ? Number(existing.panjang) : null;
     const d =
       dto.diameter !== undefined
         ? Number(dto.diameter)
-        : Number(existing.diameter);
+        : existing.diameter != null ? Number(existing.diameter) : null;
 
     let vol = dto.volumeLog;
     if (
       vol === undefined &&
-      (dto.panjang !== undefined || dto.diameter !== undefined)
+      (dto.panjang !== undefined || dto.diameter !== undefined) &&
+      p != null && d != null
     ) {
       const rM = d / 200;
       const lM = p / 100;
       vol = Number((Math.PI * Math.pow(rM, 2) * lM).toFixed(3));
     }
+
+    const dimensiLog =
+      p != null && d != null
+        ? `${p} x ${d}`
+        : vol !== undefined
+          ? `Kubikasi ${Number(vol).toFixed(3)} m3`
+          : existing.dimensiLog;
 
     const updated = await this.prisma.stokLog.update({
       where: { idLog: id },
@@ -332,8 +355,8 @@ export class LogService {
         ...(dto.asalSortimen ? { asalSortimen: dto.asalSortimen } : {}),
         ...(dto.panjang !== undefined ? { panjang: p } : {}),
         ...(dto.diameter !== undefined ? { diameter: d } : {}),
-        ...(dto.panjang !== undefined || dto.diameter !== undefined
-          ? { dimensiLog: `${p} x ${d}` }
+        ...((dto.panjang !== undefined || dto.diameter !== undefined || vol !== undefined)
+          ? { dimensiLog }
           : {}),
         ...(vol !== undefined ? { volumeLog: vol } : {}),
         ...(dto.statusLog || dto.stage

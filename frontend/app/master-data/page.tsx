@@ -371,9 +371,12 @@ export default function DataLogPage() {
       }
     }
 
-    const p = modalMode === 'batch' ? 1 : Number(formPanjang) || 0;
-    const d = modalMode === 'batch' ? 1 : Number(formDiameter) || 0;
-    const volumeValue = modalMode === 'batch'
+    // Batch (kubikasi kavling): hanya volume total yang diketahui, tanpa dimensi fisik per-batang.
+    // Jangan kirim panjang/diameter palsu (1/1) — itu memicu validasi sawmill & merusak data.
+    const isBatch = modalMode === 'batch';
+    const p = isBatch ? 0 : Number(formPanjang) || 0;
+    const d = isBatch ? 0 : Number(formDiameter) || 0;
+    const volumeValue = isBatch
       ? Number(formVolume)
       : calculateVolume(p, d);
     const hargaValue = formHarga === '' ? 0 : Math.max(0, Number(formHarga));
@@ -386,8 +389,8 @@ export default function DataLogPage() {
       const newLogPayload: Partial<LogItem> = {
         id_log: idLog,
         sortimen: formSortimen,
-        panjang: p,
-        diameter: d,
+        // panjang/diameter hanya untuk log fisik; batch kubikasi dikosongkan.
+        ...(isBatch ? {} : { panjang: p, diameter: d }),
         volume: calculatedVol,
         stage: 'Log',
         tanggal_masuk: toISODate(),
@@ -462,7 +465,7 @@ export default function DataLogPage() {
   const handleSendKavlingToSawmill = async (kavling: (typeof kavlingGroups)[number]) => {
     const ok = await confirm({
       title: 'Kirim Kavling ke Sawmill',
-      message: `Kirim seluruh kayu log di Kavling ${kavling.kodeKavling} (${kavling.logs.length} batang, ${kavling.totalVolume.toFixed(3)} m³) ke proses Sawmill?`,
+      message: `Kirim seluruh kayu log di Kavling ${kavling.kodeKavling} (${kavling.logs.length} batang, ${kavling.totalVolume.toLocaleString('id-ID', {minimumFractionDigits: 0, maximumFractionDigits: 3})} m³) ke proses Sawmill?`,
       confirmLabel: 'Ya, Kirim ke Sawmill',
       variant: 'warning',
     });
@@ -600,7 +603,7 @@ export default function DataLogPage() {
     const rows = filteredKavlingGroups.map((item) => [
       item.kodeKavling,
       item.sortimen,
-      item.totalVolume.toFixed(3),
+      item.totalVolume.toLocaleString('id-ID', {minimumFractionDigits: 0, maximumFractionDigits: 3}),
       formatDateID(item.tanggalMasuk),
       item.logs.length.toString(),
       item.suplier,
@@ -784,7 +787,7 @@ export default function DataLogPage() {
                       {kavling.sortimen}
                     </td>
                     <td className="py-3 px-3 text-center font-medium">
-                      {kavling.totalVolume.toFixed(3)} m³
+                      {kavling.totalVolume.toLocaleString('id-ID', {minimumFractionDigits: 0, maximumFractionDigits: 3})} m³
                     </td>
                     <td className="py-3 px-3 text-center font-normal text-stone-600">
                       {formatDateID(kavling.tanggalMasuk)}
@@ -930,7 +933,7 @@ export default function DataLogPage() {
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-green-700">Total Volume</p>
-                  <p className="font-mono text-green-800">{kavlingLogs.reduce((s, l) => s + l.volume, 0).toFixed(3)} m³</p>
+                  <p className="font-mono text-green-800">{kavlingLogs.reduce((s, l) => s + l.volume, 0).toLocaleString('id-ID', {minimumFractionDigits: 0, maximumFractionDigits: 3})} m³</p>
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-green-700">Jumlah Log</p>
@@ -968,9 +971,9 @@ export default function DataLogPage() {
                       {kavlingLogs.map((log) => (
                         <tr key={log.id_log} className="text-green-700 hover:bg-stone-50 transition-colors">
                           <td className="py-2 px-2 text-center font-mono font-medium">{log.id_log}</td>
-                          <td className="py-2 px-2 text-center">{log.panjang}</td>
-                          <td className="py-2 px-2 text-center">{log.diameter}</td>
-                          <td className="py-2 px-2 text-center font-medium">{log.volume.toFixed(3)}</td>
+                          <td className="py-2 px-2 text-center">{log.panjang ? log.panjang : <span className="text-stone-400">-</span>}</td>
+                          <td className="py-2 px-2 text-center">{log.diameter ? log.diameter : <span className="text-stone-400">-</span>}</td>
+                          <td className="py-2 px-2 text-center font-medium">{log.volume.toLocaleString('id-ID', {minimumFractionDigits: 0, maximumFractionDigits: 3})}</td>
                           <td className="py-2 px-2 text-center font-semibold">
                             {log.rendemen !== undefined ? `${log.rendemen.toFixed(2)}%` : '-'}
                           </td>
@@ -1128,13 +1131,18 @@ export default function DataLogPage() {
                     required
                     min={0.001}
                     step="0.001"
-                    placeholder="Contoh: 2.500"
+                    placeholder="Contoh: 2.5 (artinya 2,5 m³)"
                     value={formVolume}
                     onChange={(e) =>
                       setFormVolume(e.target.value === '' ? '' : Number(e.target.value))
                     }
                     className="w-full h-9 px-3 bg-white border border-stone-300 rounded text-green-700 focus:outline-none focus:border-green-700"
                   />
+                  {formVolume !== '' && (
+                    <p className="text-[10px] text-stone-500">
+                      Tersimpan sebagai: <span className="font-semibold text-green-800">{Number(formVolume).toLocaleString('id-ID', {minimumFractionDigits: 0, maximumFractionDigits: 3})} m³</span> (pakai titik untuk desimal, contoh 2.5 = dua setengah)
+                    </p>
+                  )}
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">

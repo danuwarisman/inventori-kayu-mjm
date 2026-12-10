@@ -366,10 +366,12 @@ function compactPayload<T extends Record<string, unknown>>(payload: T): Partial<
  * - `id_log`        -> `kodeLog`
  */
 function toBackendLogPayload(data: Partial<LogItem>) {
-  const p = data.panjang !== undefined ? Number(data.panjang) : undefined;
-  const d = data.diameter !== undefined ? Number(data.diameter) : undefined;
+  // 0 berarti "tidak ada dimensi" (log batch kubikasi). Jangan kirim 0 —
+  // DTO memakai @IsPositive sehingga 0 ditolak.
+  const p = data.panjang != null && Number(data.panjang) > 0 ? Number(data.panjang) : undefined;
+  const d = data.diameter != null && Number(data.diameter) > 0 ? Number(data.diameter) : undefined;
   const rawVol = data.volumeLog ?? data.volume;
-  const vol = rawVol !== undefined ? Number(rawVol) : undefined;
+  const vol = rawVol != null && Number(rawVol) > 0 ? Number(rawVol) : undefined;
   const harga = data.harga !== undefined ? Number(data.harga) : undefined;
 
   return compactPayload({
@@ -474,9 +476,9 @@ function mapBackendPlank(
  * `id_sawmill` bukan field DTO; kode tampilan dipetakan ke `kodeSawmill`.
  */
 function toBackendSawmillPayload(data: Partial<SawmillItem>) {
-  const p = data.panjang !== undefined ? Number(data.panjang) : undefined;
-  const d = data.diameter !== undefined ? Number(data.diameter) : undefined;
-  const volTotal = data.volume_total !== undefined ? Number(data.volume_total) : undefined;
+  const p = data.panjang != null && Number(data.panjang) > 0 ? Number(data.panjang) : undefined;
+  const d = data.diameter != null && Number(data.diameter) > 0 ? Number(data.diameter) : undefined;
+  const volTotal = data.volume_total != null && Number(data.volume_total) > 0 ? Number(data.volume_total) : undefined;
   const harga = data.harga !== undefined ? Number(data.harga) : undefined;
   const idLog = data.idLog !== undefined ? Number(data.idLog) : undefined;
 
