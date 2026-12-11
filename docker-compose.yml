@@ -48,7 +48,7 @@ services:
       PORT: 3000
       INTERNAL_API_URL: ${INTERNAL_API_URL:-http://backend:3001}
     ports:
-      - "${FRONTEND_PORT:-8080}:3000"
+      - "127.0.0.1:3100:3000"
 
 volumes:
   pgdata:
