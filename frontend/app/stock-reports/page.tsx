@@ -9,7 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatDateID } from '@/lib/dates';
-import { exportToPdf } from '@/lib/export';
+import { downloadCsv, downloadExcel, exportToPdf } from '@/lib/export';
 import useSessionUser from '@/lib/useSessionUser';
 import { useGlobalSearch } from '@/lib/useGlobalSearch';
 import { stockReportsApi, getApiErrorMessage } from '@/lib/api';
@@ -210,7 +210,7 @@ export default function StockReportsPage() {
     currentPage * PAGE_SIZE
   );
 
-  const handleExportPdf = () => {
+  const buildExportDocument = () => {
     const rows = filteredStocks.map((item) => [
       item.id_palet ?? '-',
       item.sortimen,
@@ -223,7 +223,7 @@ export default function StockReportsPage() {
       item.status,
     ]);
 
-    exportToPdf({
+    return {
       title: 'Laporan Stok Kayu',
       subtitle: `Tanggal: ${
         dateFilter ? formatDateID(dateFilter) : 'Semua'
@@ -270,8 +270,12 @@ export default function StockReportsPage() {
           rows,
         },
       ],
-    });
+    };
   };
+
+  const handleExportPdf = () => exportToPdf(buildExportDocument());
+  const handleExportCsv = () => downloadCsv('laporan-stok-kayu', buildExportDocument());
+  const handleExportExcel = () => downloadExcel('laporan-stok-kayu', buildExportDocument());
 
   const getStatusBadge = (status: StockStatus) => {
     switch (status) {
@@ -362,6 +366,22 @@ export default function StockReportsPage() {
           >
             <FileDown className="w-3.5 h-3.5 text-green-700" />
             <span>Export PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="px-4 py-2 bg-white hover:bg-stone-100 border border-stone-300 rounded text-xs font-semibold text-green-700 flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <FileDown className="w-3.5 h-3.5 text-green-700" />
+            <span>Export CSV</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            className="px-4 py-2 bg-white hover:bg-stone-100 border border-stone-300 rounded text-xs font-semibold text-green-700 flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <FileDown className="w-3.5 h-3.5 text-green-700" />
+            <span>Export Excel</span>
           </button>
         </div>
       </section>
