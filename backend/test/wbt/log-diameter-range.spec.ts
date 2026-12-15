@@ -20,13 +20,10 @@ describe('Validasi diameter per sortimen', () => {
       expect(() => validateDiameterRange('sortimen a2', 25)).not.toThrow();
     });
 
-    it('A3 30-39, A4 40-49, A5 50-59', () => {
-      expect(() => validateDiameterRange('A3', 25)).toThrow(BadRequestException);
-      expect(() => validateDiameterRange('A3', 39)).not.toThrow();
-      expect(() => validateDiameterRange('A4', 39)).toThrow(BadRequestException);
-      expect(() => validateDiameterRange('A4', 49)).not.toThrow();
-      expect(() => validateDiameterRange('A5', 49)).toThrow(BadRequestException);
-      expect(() => validateDiameterRange('A5', 59)).not.toThrow();
+    it('sortimen lain tidak divalidasi sampai rentangnya dikonfirmasi', () => {
+      expect(() => validateDiameterRange('A3', 25)).not.toThrow();
+      expect(() => validateDiameterRange('A4', 45)).not.toThrow();
+      expect(() => validateDiameterRange('A5', 55)).not.toThrow();
     });
 
     it('sortimen tak dikenal dan log tanpa diameter tidak divalidasi', () => {

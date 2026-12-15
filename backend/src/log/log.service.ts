@@ -9,10 +9,9 @@ import { CreateLogDto } from './dto/create-log.dto';
 import { UpdateLogDto } from './dto/update-log.dto';
 
 const SORTIMEN_DIAMETER_RANGE: Record<string, [number, number]> = {
+  // Baru A2 yang terkonfirmasi. Tambah rentang sortimen lain hanya bila
+  // kebijakannya pasti (lihat catatan di laporan WBT).
   A2: [20, 29],
-  A3: [30, 39],
-  A4: [40, 49],
-  A5: [50, 59],
 };
 
 export function validateDiameterRange(
