@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
   BadRequestException,
@@ -171,27 +172,39 @@ export class PembelianService {
   async update(id: number, data: UpdatePembelianDto) {
     const existing = await this.findOne(id);
 
+    if (
+      existing.statusPembelian === StatusPembelian.DITOLAK ||
+      existing.statusPembelian === StatusPembelian.DIBATALKAN
+    ) {
+      throw new ConflictException(
+        `Pembelian tidak dapat diedit karena status ${existing.statusPembelian}.`,
+      );
+    }
+
     return this.prisma.$transaction(async (tx) => {
+      // Kunci: begitu log sudah diproses ke Sawmill (ada plank), PO tidak bisa diubah.
+      const logs = await tx.stokLog.findMany({
+        where: { idPembelian: id, deletedAt: null },
+        select: { idLog: true },
+      });
+      const logIds = logs.map((l) => l.idLog);
+      if (logIds.length > 0) {
+        const usedCount = await tx.plank.count({
+          where: { idLogAsal: { in: logIds }, deletedAt: null },
+        });
+        if (usedCount > 0) {
+          throw new ConflictException(
+            'Pembelian sudah terkunci: sebagian log sudah diproses ke Sawmill.',
+          );
+        }
+      }
+
       if (data.detailPembelian !== undefined) {
         if (data.detailPembelian.length === 0) {
           throw new BadRequestException('Detail pembelian wajib diisi.');
         }
 
-        // Hapus stok log terkait pembelian ini yang masih belum diproses.
-        const logs = await tx.stokLog.findMany({
-          where: { idPembelian: id, deletedAt: null },
-          select: { idLog: true },
-        });
-        const logIds = logs.map((l) => l.idLog);
         if (logIds.length > 0) {
-          const usedCount = await tx.plank.count({
-            where: { idLogAsal: { in: logIds }, deletedAt: null },
-          });
-          if (usedCount > 0) {
-            throw new BadRequestException(
-              'Detail pembelian tidak dapat diubah karena sebagian log sudah diproses ke Sawmill.',
-            );
-          }
           await tx.stokLog.updateMany({
             where: { idLog: { in: logIds }, deletedAt: null },
             data: { deletedAt: new Date() },
