@@ -153,19 +153,33 @@ export default function SalesPage() {
     const fmtVol = (plank: SalesPlankDetail) =>
       plank.volume ? plank.volume.toFixed(3) : '-';
 
-    // Build plank detail rows from item.detailPlanks
-    const plankRows = (item.detailPlanks || []).map((plank, idx) => [
-      String(idx + 1),
-      `${plank.kodePlank} | ${plank.kodeLog} | ${plank.sortimen} | ${plank.grade}`,
-      fmtDim(plank),
-      fmtVol(plank),
-      String(plank.quantity),
-    ]);
+    const rupiah = (value: number) =>
+      `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
+
+    // Baris invoice: harga satuan dan subtotal (qty x harga satuan) per plank.
+    const pricedRows = (item.detailPlanks || []).map((plank, idx) => {
+      const subtotal =
+        Number(plank.pricePerPiece || 0) * Number(plank.quantity || 0);
+      return {
+        cells: [
+          String(idx + 1),
+          `${plank.kodePlank} | ${plank.kodeLog} | ${plank.sortimen} | ${plank.grade}`,
+          fmtDim(plank),
+          fmtVol(plank),
+          String(plank.quantity),
+          rupiah(Number(plank.pricePerPiece || 0)),
+          rupiah(subtotal),
+        ],
+        subtotal,
+      };
+    });
 
     // If no detail planks, show a summary row
-    const rows = plankRows.length > 0 ? plankRows : [
-      ['1', `Papan Kayu Jati Olahan (Finish Dry-Kiln) - ${item.id_transaksi}`, '-', '-', `${item.kuantitas.toLocaleString('id-ID')} pcs`],
+    const rows = pricedRows.length > 0 ? pricedRows.map((r) => r.cells) : [
+      ['1', `Papan Kayu Jati Olahan (Finish Dry-Kiln) - ${item.id_transaksi}`, '-', '-', `${item.kuantitas.toLocaleString('id-ID')} pcs`, '-', '-'],
     ];
+
+    const subtotal = pricedRows.reduce((sum, row) => sum + row.subtotal, 0);
 
     printOfficialDocument({
       documentType: 'INVOICE PENJUALAN',
@@ -184,14 +198,16 @@ export default function SalesPage() {
         'Ukuran (T x P x L) cm',
         'Volume (m³)',
         'Qty (pcs)',
+        'Harga Satuan',
+        'Subtotal',
       ],
       rows,
       summaryRows: [
-        {
-          label: 'TOTAL HARGA',
-          value: `Rp ${item.total_harga.toLocaleString('id-ID')}`,
-          bold: true,
-        },
+        { label: 'SUBTOTAL', value: rupiah(subtotal) },
+        ...(Number(item.total_harga) !== subtotal && Number(item.total_harga) > 0
+          ? [{ label: 'TOTAL SISTEM', value: rupiah(Number(item.total_harga)) }]
+          : []),
+        { label: 'TOTAL HARGA', value: rupiah(subtotal), bold: true },
       ],
       notes:
         item.catatan_approval ||
