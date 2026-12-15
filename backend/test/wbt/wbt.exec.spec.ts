@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
@@ -125,7 +125,7 @@ describe('WBT eksekusi - SalesService.create', () => {
       },
       plank: {
         findUnique: jest.fn(),
-        update: jest.fn().mockResolvedValue({}),
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
       detailPenjualan: {
         findFirst: jest.fn().mockResolvedValue(null),
@@ -173,21 +173,25 @@ describe('WBT eksekusi - SalesService.create', () => {
     await expect(pending).rejects.toThrow(/belum siap jual/);
     // Rollback: tidak ada detail penjualan dan plank tidak ditandai Terjual.
     expect(tx.detailPenjualan.create).not.toHaveBeenCalled();
-    expect(tx.plank.update).not.toHaveBeenCalled();
+    expect(tx.plank.updateMany).not.toHaveBeenCalled();
   });
 
-  it('WBT-SLS-004: dua transaksi paralel untuk plank sama sama-sama berhasil', async () => {
-    // Simulasi jendela baca-sekarang: kedua transaksi membaca stage 'finish drykiln'
-    // sebelum satu pun menulis. Karena tidak ada UPDATE ... WHERE stage='finish drykiln'
-    // dan tidak ada FOR UPDATE, keduanya lolos.
+  it('WBT-SLS-004: dua transaksi paralel, yang kedua dapat 409', async () => {
+    // Satu plank, dua transaksi bersamaan. Hanya satu updateMany yang cocok
+    // (count 1); yang kedua dapat 0 dan ditolak 409.
     const { svc, tx, dto } = makeCtx('finish drykiln', { snapshot: true });
-    const [a, b] = await Promise.all([
-      svc.create(dto),
-      svc.create(dto),
-    ]);
-    expect(a).toBeDefined();
-    expect(b).toBeDefined();
-    expect(tx.transaksiPenjualan.create).toHaveBeenCalledTimes(2);
-    expect(tx.plank.update).toHaveBeenCalledTimes(2);
+    let calls = 0;
+    tx.plank.updateMany.mockImplementation(async () => {
+      calls += 1;
+      return { count: calls === 1 ? 1 : 0 };
+    });
+
+    const results = await Promise.allSettled([svc.create(dto), svc.create(dto)]);
+    const ok = results.filter((r) => r.status === 'fulfilled');
+    const failed = results.filter((r) => r.status === 'rejected');
+
+    expect(ok).toHaveLength(1);
+    expect(failed).toHaveLength(1);
+    expect((failed[0] as PromiseRejectedResult).reason).toBeInstanceOf(ConflictException);
   });
 });

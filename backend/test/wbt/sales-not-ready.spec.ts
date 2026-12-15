@@ -16,7 +16,7 @@ function setup(plankStage: string) {
         deletedAt: null,
         stokLog: { volumeLog: 2 },
       }),
-      update: jest.fn().mockResolvedValue({}),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
     detailPenjualan: {
       create: jest.fn().mockResolvedValue({}),
@@ -51,7 +51,7 @@ describe('WBT-SALES-003 guard plank belum siap jual', () => {
       await expect(pending).rejects.toThrow(BadRequestException);
       await expect(pending).rejects.toThrow(/belum siap jual/);
       expect(tx.detailPenjualan.create).not.toHaveBeenCalled();
-      expect(tx.plank.update).not.toHaveBeenCalled();
+      expect(tx.plank.updateMany).not.toHaveBeenCalled();
     },
   );
 
@@ -74,8 +74,11 @@ describe('WBT-SALES-003 guard plank belum siap jual', () => {
 
     await expect(service.create(dto)).resolves.toBeTruthy();
     expect(tx.detailPenjualan.create).toHaveBeenCalledTimes(1);
-    expect(tx.plank.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: { stage: 'Terjual' } }),
+    expect(tx.plank.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ idPlank: 10, stage: 'finish drykiln' }),
+        data: { stage: 'Terjual' },
+      }),
     );
   });
 });

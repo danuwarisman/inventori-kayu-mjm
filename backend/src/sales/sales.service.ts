@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
   BadRequestException,
@@ -20,6 +21,21 @@ export class SalesService {
     if (stage !== 'finish drykiln') {
       throw new BadRequestException(
         `Plank ${plank.kodePlank || `#${plank.idPlank}`} belum siap jual (stage: ${plank.stage ?? '-'}). Selesaikan proses drying kiln terlebih dahulu.`,
+      );
+    }
+  }
+
+  private async markPlankSold(
+    tx: { plank: { updateMany: (args: unknown) => Promise<{ count: number }> } },
+    plank: { idPlank: number; kodePlank?: string | null },
+  ): Promise<void> {
+    const sold = await tx.plank.updateMany({
+      where: { idPlank: plank.idPlank, stage: 'finish drykiln', deletedAt: null },
+      data: { stage: 'Terjual' },
+    });
+    if (sold.count !== 1) {
+      throw new ConflictException(
+        `Plank ${plank.kodePlank || `#${plank.idPlank}`} sudah terjual atau tidak siap jual (penjualan ganda ditolak).`,
       );
     }
   }
@@ -176,6 +192,7 @@ export class SalesService {
               );
             }
             this.assertPlankReadyToSell(dPalet.plank);
+            await this.markPlankSold(tx, dPalet.plank);
             await tx.detailPenjualan.create({
               data: {
                 idPenjualan: transaksi.idPenjualan,
@@ -185,10 +202,7 @@ export class SalesService {
                 hargaSatuan,
               },
             });
-            await tx.plank.update({
-              where: { idPlank: dPalet.idPlank },
-              data: { stage: 'Terjual' },
-            });
+
           }
         } else if (item.idPlank) {
           const plank = await tx.plank.findUnique({
@@ -241,6 +255,7 @@ export class SalesService {
             hargaSatuan = this.calculateAutoPrice(grade, thickness, randomant);
           }
 
+          await this.markPlankSold(tx, plank);
           await tx.detailPenjualan.create({
             data: {
               idPenjualan: transaksi.idPenjualan,
@@ -251,10 +266,7 @@ export class SalesService {
             },
           });
 
-          await tx.plank.update({
-            where: { idPlank: plank.idPlank },
-            data: { stage: 'Terjual' },
-          });
+
         }
       }
 
