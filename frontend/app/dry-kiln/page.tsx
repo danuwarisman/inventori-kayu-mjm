@@ -61,7 +61,12 @@ export default function DryKilnPage() {
     try {
       const batches = await praDryKilnApi.list();
       if (Array.isArray(batches)) {
-        setPraBatches(batches.filter((batch) => batch.stage === 'Pra-Dry Kiln'));
+        setPraBatches(
+        batches.filter(
+          (batch) =>
+            batch.stage === 'Pra-Dry Kiln' && !batch.inDryKiln,
+        ),
+      );
       }
     } catch (err) {
       setPraBatches([]);

@@ -15,7 +15,9 @@ interface NewBatchModalProps {
 
 export default function NewBatchModal({ isOpen, batches, onClose, onSubmit }: NewBatchModalProps) {
   const pallets = useMemo(() => {
-    return batches.map((batch) => ({
+    return batches
+      .filter((batch) => !batch.inDryKiln)
+      .map((batch) => ({
       idPalet: batch.idPalet,
       label: batch.kodePalet || `PAL-${batch.idPalet}`,
       batch,
@@ -25,7 +27,7 @@ export default function NewBatchModal({ isOpen, batches, onClose, onSubmit }: Ne
       width: range(batch.planks.map((p) => Number(p.lebar || 0))),
       grade: batch.grade,
       plankCount: batch.planks.length,
-    }));
+      }));
   }, [batches]);
 
   const [selectedIdPalet, setSelectedIdPalet] = useState<number | ''>('');
@@ -79,10 +81,10 @@ const error = required(selectedIdPalet, 'ID Palet');
               >
                 <option value="">Pilih palet Pra Dry-Kiln</option>
                 {pallets.map((pallet) => (
-                  <option key={pallet.idPalet} value={pallet.idPalet}>
-                    {pallet.label} ({pallet.plankCount} plank, {pallet.totalVolume.toFixed(3)} m³, {pallet.grade})
-                  </option>
-                ))}
+                    <option key={pallet.idPalet} value={pallet.idPalet}>
+                      {pallet.label} ({pallet.plankCount} plank, {pallet.totalVolume.toFixed(3)} m³, {pallet.grade})
+                    </option>
+                  ))}
               </select>
               <ChevronDown className="absolute right-3 top-3 w-4 h-4 text-stone-500 pointer-events-none" />
             </div>
