@@ -165,15 +165,15 @@ describe('WBT eksekusi - SalesService.create', () => {
     return { svc: new SalesService(prisma), tx, dto };
   }
 
-  it('WBT-SLS-003: plank berstatus in-drykiln tetap bisa dijual', async () => {
+  it('WBT-SLS-003: plank in-drykiln ditolak 400 dan tidak terjual', async () => {
     const { svc, tx, dto } = makeCtx('in-drykiln');
-    const result = await svc.create(dto);
-    expect(result).toBeDefined();
-    // Tidak ada guard 'finish drykiln' -> plank diproses dan ditandai Terjual.
-    expect(tx.plank.update).toHaveBeenCalledWith({
-      where: { idPlank: 7 },
-      data: { stage: 'Terjual' },
-    });
+    const pending = svc.create(dto);
+
+    await expect(pending).rejects.toThrow(BadRequestException);
+    await expect(pending).rejects.toThrow(/belum siap jual/);
+    // Rollback: tidak ada detail penjualan dan plank tidak ditandai Terjual.
+    expect(tx.detailPenjualan.create).not.toHaveBeenCalled();
+    expect(tx.plank.update).not.toHaveBeenCalled();
   });
 
   it('WBT-SLS-004: dua transaksi paralel untuk plank sama sama-sama berhasil', async () => {

@@ -11,6 +11,19 @@ import { StatusPenjualan } from '../../generated/prisma/enums';
 export class SalesService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private assertPlankReadyToSell(plank: {
+    idPlank: number;
+    kodePlank?: string | null;
+    stage?: string | null;
+  }): void {
+    const stage = String(plank.stage ?? '').toLowerCase();
+    if (stage !== 'finish drykiln') {
+      throw new BadRequestException(
+        `Plank ${plank.kodePlank || `#${plank.idPlank}`} belum siap jual (stage: ${plank.stage ?? '-'}). Selesaikan proses drying kiln terlebih dahulu.`,
+      );
+    }
+  }
+
   private calculateAutoPrice(
     grade: string,
     thickness: number,
@@ -162,6 +175,7 @@ export class SalesService {
                 `Plank ${dPalet.plank.kodePlank || `#${dPalet.idPlank}`} di palet ini sudah terjual (penjualan ganda ditolak).`,
               );
             }
+            this.assertPlankReadyToSell(dPalet.plank);
             await tx.detailPenjualan.create({
               data: {
                 idPenjualan: transaksi.idPenjualan,
@@ -199,6 +213,8 @@ export class SalesService {
               `Plank ${plank.kodePlank || `#${item.idPlank}`} sudah terjual (penjualan ganda ditolak).`,
             );
           }
+
+          this.assertPlankReadyToSell(plank);
 
           const alreadySold = await tx.detailPenjualan.findFirst({
             where: {
