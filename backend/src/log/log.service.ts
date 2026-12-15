@@ -8,6 +8,29 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateLogDto } from './dto/create-log.dto';
 import { UpdateLogDto } from './dto/update-log.dto';
 
+const SORTIMEN_DIAMETER_RANGE: Record<string, [number, number]> = {
+  A2: [20, 29],
+  A3: [30, 39],
+  A4: [40, 49],
+  A5: [50, 59],
+};
+
+export function validateDiameterRange(
+  sortimen: string,
+  diameter?: number | null,
+): void {
+  if (diameter == null) return;
+  const match = String(sortimen).toUpperCase().match(/A(\d)/);
+  if (!match) return;
+  const range = SORTIMEN_DIAMETER_RANGE[`A${match[1]}`];
+  if (!range) return;
+  if (diameter < range[0] || diameter > range[1]) {
+    throw new BadRequestException(
+      `Diameter ${diameter} tidak valid untuk sortimen ${sortimen}; rentang ${range[0]}-${range[1]}.`,
+    );
+  }
+}
+
 function calculateLogVolume(p: number, d: number): number {
   const pRound = Math.round(p / 10) * 10;
   const dRound = Math.round(d);
@@ -185,6 +208,7 @@ export class LogService {
       p != null && d != null ? `${p} x ${d}` : `Kubikasi ${vol.toFixed(3)} m3`;
 
     const sortimen = dto.asalSortimen || 'Sortimen A';
+    validateDiameterRange(sortimen, d);
     const status = dto.statusLog || dto.stage || 'Log';
     const tanggal = dto.tanggalMasuk ? new Date(dto.tanggalMasuk) : new Date();
     const tahun = new Date().getFullYear();
@@ -358,6 +382,8 @@ export class LogService {
       dto.diameter !== undefined
         ? Number(dto.diameter)
         : existing.diameter != null ? Number(existing.diameter) : null;
+
+    validateDiameterRange(dto.asalSortimen || existing.asalSortimen, d);
 
     let vol = dto.volumeLog;
     if (
