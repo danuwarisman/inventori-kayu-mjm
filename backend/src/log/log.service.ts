@@ -8,10 +8,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateLogDto } from './dto/create-log.dto';
 import { UpdateLogDto } from './dto/update-log.dto';
 
-// Rentang diameter per sortimen berdasarkan data sample (BT11 Lorejo-Blitar):
-// A2 27-28, A3 30-38, A4 41-45. A5 belum ada datanya, jadi belum divalidasi.
+// Rentang diameter per sortimen. A2 mengikuti WBT (20-29),
+// A3/A4 dari data sample BT11 (30-38 dan 41-45). A5 belum ada datanya.
 const SORTIMEN_DIAMETER_RANGE: Record<string, [number, number]> = {
-  A2: [27, 28],
+  A2: [20, 29],
   A3: [30, 38],
   A4: [41, 45],
 };

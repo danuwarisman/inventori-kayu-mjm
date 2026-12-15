@@ -3,18 +3,18 @@ import { LogService, validateDiameterRange } from '../../src/log/log.service';
 
 describe('Validasi diameter per sortimen', () => {
   describe('validateDiameterRange', () => {
-    it('A2: 26 dan 29 ditolak, 27 dan 28 diterima', () => {
-      expect(() => validateDiameterRange('A2', 26)).toThrow(BadRequestException);
-      expect(() => validateDiameterRange('A2', 29)).toThrow(BadRequestException);
-      expect(() => validateDiameterRange('A2', 27)).not.toThrow();
-      expect(() => validateDiameterRange('A2', 28)).not.toThrow();
+    it('A2: 19 dan 30 ditolak, 20 dan 29 diterima (sesuai WBT)', () => {
+      expect(() => validateDiameterRange('A2', 19)).toThrow(BadRequestException);
+      expect(() => validateDiameterRange('A2', 30)).toThrow(BadRequestException);
+      expect(() => validateDiameterRange('A2', 20)).not.toThrow();
+      expect(() => validateDiameterRange('A2', 29)).not.toThrow();
     });
 
     it('menormalisasi "Sortimen A2"', () => {
-      expect(() => validateDiameterRange('Sortimen A2', 26)).toThrow(
+      expect(() => validateDiameterRange('Sortimen A2', 19)).toThrow(
         BadRequestException,
       );
-      expect(() => validateDiameterRange('sortimen a2', 28)).not.toThrow();
+      expect(() => validateDiameterRange('sortimen a2', 20)).not.toThrow();
     });
 
     it('A3 30-38 dan A4 41-45', () => {
