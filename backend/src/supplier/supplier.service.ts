@@ -7,11 +7,28 @@ import { UpdateSupplierDto } from './dto/update-supplier.dto';
 export class SupplierService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll() {
-    return this.prisma.supplier.findMany({
-      orderBy: { idSupplier: 'asc' },
-    });
-  }
+  async findAll(keyword?: string) {
+      const q = (keyword ?? '').trim();
+      if (!q) {
+        return this.prisma.supplier.findMany({
+          orderBy: { idSupplier: 'asc' },
+        });
+      }
+
+      const where = {
+        OR: [
+          { namaSupplier: { contains: q, mode: 'insensitive' as const } },
+          { alamatSupplier: { contains: q, mode: 'insensitive' as const } },
+          { kontakSupplier: { contains: q, mode: 'insensitive' as const } },
+          ...(/^\d+$/.test(q) ? [{ idSupplier: Number(q) }] : []),
+        ],
+      };
+
+      return this.prisma.supplier.findMany({
+        where,
+        orderBy: { idSupplier: 'asc' },
+      });
+    }
 
   async findOne(id: number) {
     return this.prisma.supplier.findUnique({

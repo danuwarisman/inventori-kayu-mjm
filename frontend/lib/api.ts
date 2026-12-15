@@ -392,9 +392,11 @@ export const authApi = {
 /* ------------------------------------------------------------------ */
 
 export const supplierApi = {
-  /** GET /supplier -> daftar supplier siap pakai di UI. */
-  list: async (): Promise<SupplierItem[]> => {
-    const data = await request<BackendSupplier[]>('/supplier');
+  /** GET /supplier?keyword=... -> daftar supplier (filter server-side). */
+  list: async (keyword?: string): Promise<SupplierItem[]> => {
+    const q = keyword?.trim();
+    const suffix = q ? `?keyword=${encodeURIComponent(q)}` : '';
+    const data = await request<BackendSupplier[]>(`/supplier${suffix}`);
     return (Array.isArray(data) ? data : []).map(mapBackendSupplier);
   },
 

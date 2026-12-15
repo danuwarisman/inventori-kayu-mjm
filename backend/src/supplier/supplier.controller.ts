@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -7,6 +8,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 
 import { SupplierService } from './supplier.service';
@@ -18,9 +20,13 @@ export class SupplierController {
   constructor(private readonly supplierService: SupplierService) {}
 
   @Get()
-  findAll() {
-    return this.supplierService.findAll();
-  }
+    findAll(@Query('keyword') keyword?: string) {
+      const q = (keyword ?? '').trim();
+      if (q.length > 100) {
+        throw new BadRequestException('keyword maksimal 100 karakter');
+      }
+      return this.supplierService.findAll(q || undefined);
+    }
 
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {

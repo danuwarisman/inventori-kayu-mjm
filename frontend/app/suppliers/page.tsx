@@ -1,24 +1,24 @@
-'use client';
+"use client";
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { Search, Plus, Trash2, RefreshCw, Loader2 } from 'lucide-react';
-import { SupplierItem, SupplierFormData } from '@/types/supplier';
-import SupplierTable from '@/components/suppliers/SupplierTable';
-import SupplierModal from '@/components/suppliers/SupplierModal';
-import ErrorBanner from '@/components/ErrorBanner';
-import { getApiErrorMessage, supplierApi } from '@/lib/api';
-import useSessionUser from '@/lib/useSessionUser';
-import { can } from '@/lib/permissions';
-import { useConfirm } from '@/components/ConfirmModal';
+import React, { useCallback, useEffect, useState } from "react";
+import { Search, Plus, Trash2, RefreshCw, Loader2 } from "lucide-react";
+import { SupplierItem, SupplierFormData } from "@/types/supplier";
+import SupplierTable from "@/components/suppliers/SupplierTable";
+import SupplierModal from "@/components/suppliers/SupplierModal";
+import ErrorBanner from "@/components/ErrorBanner";
+import { getApiErrorMessage, supplierApi } from "@/lib/api";
+import useSessionUser from "@/lib/useSessionUser";
+import { can } from "@/lib/permissions";
+import { useConfirm } from "@/components/ConfirmModal";
 
 export default function SuppliersPage() {
   // Supplier dikelola Admin Kantor; role lain hanya melihat.
   const user = useSessionUser();
   const { confirm, ConfirmDialog } = useConfirm();
-  const isManager = user?.role === 'manager';
-  const canCreate = can(user?.role, 'supplier:create');
-  const canUpdate = can(user?.role, 'supplier:update');
-  const canDelete = can(user?.role, 'supplier:delete');
+  const isManager = user?.role === "manager";
+  const canCreate = can(user?.role, "supplier:create");
+  const canUpdate = can(user?.role, "supplier:update");
+  const canDelete = can(user?.role, "supplier:delete");
 
   // State data utama dari backend
   const [suppliers, setSuppliers] = useState<SupplierItem[]>([]);
@@ -26,22 +26,32 @@ export default function SuppliersPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
 
   // State Seleksi Checkbox (Untuk fitur Remove Supplier)
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalMode, setModalMode] = useState<'input' | 'edit'>('input');
-  const [selectedSupplier, setSelectedSupplier] = useState<SupplierItem | null>(null);
+  const [modalMode, setModalMode] = useState<"input" | "edit">("input");
+  const [selectedSupplier, setSelectedSupplier] = useState<SupplierItem | null>(
+    null,
+  );
   const [modalError, setModalError] = useState<string | null>(null);
 
-  // Ambil data supplier dari backend (GET /supplier).
+  // Pencarian di-debounce 300ms: request hanya saat berhenti mengetik.
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Ambil data supplier dari backend (GET /supplier?keyword=...).
   // setState hanya dijalankan pada callback promise (bukan sinkron di body effect).
-  const fetchSuppliers = useCallback(() => {
+  const fetchSuppliers = useCallback((keyword = "") => {
     return supplierApi
-      .list()
+      .list(keyword || undefined)
       .then((data) => {
         setSuppliers(data);
         // ID bisa berubah/hilang setelah refresh, jadi seleksi direset.
@@ -54,8 +64,8 @@ export default function SuppliersPage() {
         setError(
           getApiErrorMessage(
             err,
-            'Terjadi kesalahan tak terduga saat mengambil data supplier.'
-          )
+            "Terjadi kesalahan tak terduga saat mengambil data supplier.",
+          ),
         );
       })
       .finally(() => {
@@ -64,20 +74,20 @@ export default function SuppliersPage() {
   }, []);
 
   useEffect(() => {
-    fetchSuppliers();
-  }, [fetchSuppliers]);
+    fetchSuppliers(debouncedQuery);
+  }, [fetchSuppliers, debouncedQuery]);
 
   // Retry/refresh lewat event handler: setState sinkron di sini tidak masalah
   const handleRefresh = () => {
     if (isLoading) return;
     setIsLoading(true);
     setError(null);
-    fetchSuppliers();
+    fetchSuppliers(searchQuery.trim());
   };
 
   const handleOpenInput = () => {
     if (!canCreate) return;
-    setModalMode('input');
+    setModalMode("input");
     setSelectedSupplier(null);
     setModalError(null);
     setIsModalOpen(true);
@@ -85,7 +95,7 @@ export default function SuppliersPage() {
 
   const handleOpenEdit = (item: SupplierItem) => {
     if (!canUpdate) return;
-    setModalMode('edit');
+    setModalMode("edit");
     setSelectedSupplier(item);
     setModalError(null);
     setIsModalOpen(true);
@@ -106,15 +116,18 @@ export default function SuppliersPage() {
     setModalError(null);
 
     try {
-      if (modalMode === 'input') {
+      if (modalMode === "input") {
         const created = await supplierApi.create(data);
         setSuppliers((prev) => [created, ...prev]);
       } else if (selectedSupplier) {
-        const updated = await supplierApi.update(selectedSupplier.id_backend, data);
+        const updated = await supplierApi.update(
+          selectedSupplier.id_backend,
+          data,
+        );
         setSuppliers((prev) =>
           prev.map((item) =>
-            item.id_backend === updated.id_backend ? updated : item
-          )
+            item.id_backend === updated.id_backend ? updated : item,
+          ),
         );
       }
 
@@ -125,10 +138,10 @@ export default function SuppliersPage() {
       setModalError(
         getApiErrorMessage(
           err,
-          modalMode === 'input'
-            ? 'Gagal menyimpan supplier. Silakan coba lagi.'
-            : 'Gagal memperbarui supplier. Silakan coba lagi.'
-        )
+          modalMode === "input"
+            ? "Gagal menyimpan supplier. Silakan coba lagi."
+            : "Gagal memperbarui supplier. Silakan coba lagi.",
+        ),
       );
     } finally {
       setIsSaving(false);
@@ -139,16 +152,16 @@ export default function SuppliersPage() {
   const handleToggleSelect = (id: string) => {
     if (!canDelete) return;
     setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
   const handleToggleSelectAll = () => {
     if (!canDelete) return;
-    if (selectedIds.length === filteredSuppliers.length) {
+    if (selectedIds.length === suppliers.length) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(filteredSuppliers.map((s) => s.id_supplier));
+      setSelectedIds(suppliers.map((s) => s.id_supplier));
     }
   };
 
@@ -157,15 +170,15 @@ export default function SuppliersPage() {
     if (!canDelete || selectedIds.length === 0 || isDeleting) return;
 
     const targets = suppliers.filter((item) =>
-      selectedIds.includes(item.id_supplier)
+      selectedIds.includes(item.id_supplier),
     );
     if (targets.length === 0) return;
 
     const ok = await confirm({
-      title: 'Hapus Supplier Terpilih',
-      message: `Apakah Anda yakin ingin menghapus ${targets.length} supplier terpilih (${targets.map((t) => t.nama_supplier).join(', ')})?`,
-      confirmLabel: 'Ya, Hapus Supplier',
-      variant: 'danger',
+      title: "Hapus Supplier Terpilih",
+      message: `Apakah Anda yakin ingin menghapus ${targets.length} supplier terpilih (${targets.map((t) => t.nama_supplier).join(", ")})?`,
+      confirmLabel: "Ya, Hapus Supplier",
+      variant: "danger",
     });
     if (!ok) {
       return;
@@ -175,50 +188,41 @@ export default function SuppliersPage() {
     setError(null);
 
     const results = await Promise.allSettled(
-      targets.map((item) => supplierApi.remove(item.id_backend))
+      targets.map((item) => supplierApi.remove(item.id_backend)),
     );
 
     const removedIds = new Set(
       targets
-        .filter((_, index) => results[index].status === 'fulfilled')
-        .map((item) => item.id_backend)
+        .filter((_, index) => results[index].status === "fulfilled")
+        .map((item) => item.id_backend),
     );
     const failed = targets.filter(
-      (_, index) => results[index].status === 'rejected'
+      (_, index) => results[index].status === "rejected",
     );
 
-    setSuppliers((prev) => prev.filter((item) => !removedIds.has(item.id_backend)));
+    setSuppliers((prev) =>
+      prev.filter((item) => !removedIds.has(item.id_backend)),
+    );
     setSelectedIds([]);
 
     if (failed.length > 0) {
       const firstRejection = results.find(
-        (result): result is PromiseRejectedResult => result.status === 'rejected'
+        (result): result is PromiseRejectedResult =>
+          result.status === "rejected",
       );
       setError(
         `${failed.length} supplier gagal dihapus (${failed
           .map((item) => item.nama_supplier)
-          .join(', ')}). ` +
+          .join(", ")}). ` +
           getApiErrorMessage(
             firstRejection?.reason,
-            'Silakan muat ulang data lalu coba lagi.'
-          )
+            "Silakan muat ulang data lalu coba lagi.",
+          ),
       );
     }
 
     setIsDeleting(false);
   };
-
-  const filteredSuppliers = suppliers.filter((item) => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return true;
-
-    return (
-      item.id_supplier.toLowerCase().includes(query) ||
-      item.nama_supplier.toLowerCase().includes(query) ||
-      item.alamat_supplier.toLowerCase().includes(query) ||
-      item.kontak_supplier.toLowerCase().includes(query)
-    );
-  });
 
   return (
     <div className="flex flex-col gap-5 p-6 max-w-[1440px] mx-auto font-sans">
@@ -248,7 +252,7 @@ export default function SuppliersPage() {
             className="p-2 text-green-700 border border-green-700 hover:bg-green-50 rounded text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`}
+              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`}
             />
           </button>
           {canDelete && selectedIds.length > 0 && (
@@ -265,7 +269,7 @@ export default function SuppliersPage() {
               )}
               <span>
                 {isDeleting
-                  ? 'Removing...'
+                  ? "Removing..."
                   : `Remove Supplier (${selectedIds.length})`}
               </span>
             </button>
@@ -296,7 +300,7 @@ export default function SuppliersPage() {
 
       {/* Tabel Supplier */}
       <SupplierTable
-        items={filteredSuppliers}
+        items={suppliers}
         totalCount={suppliers.length}
         isManager={isManager}
         canEdit={canUpdate}
@@ -310,7 +314,7 @@ export default function SuppliersPage() {
 
       {/* Modal Input & Edit Supplier */}
       <SupplierModal
-        key={`${isModalOpen}-${modalMode}-${selectedSupplier?.id_backend ?? 'new'}`}
+        key={`${isModalOpen}-${modalMode}-${selectedSupplier?.id_backend ?? "new"}`}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
         onSubmit={handleModalSubmit}
