@@ -1,5 +1,6 @@
 ﻿import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -182,8 +183,8 @@ export class DryKilnService {
       }
 
       if (palet.stage !== 'Pra-Dry Kiln') {
-        throw new BadRequestException(
-          'Palet tidak berada pada tahap Pra-Dry Kiln atau seluruh Plank sudah diproses',
+        throw new ConflictException(
+          'Palet sudah berada di Dry Kiln atau tahap lain; kirim ulang tidak diperbolehkan',
         );
       }
 
@@ -240,7 +241,7 @@ export class DryKilnService {
       });
 
       if (existingDetails.length > 0) {
-        throw new BadRequestException(
+        throw new ConflictException(
           'Terdapat Plank yang sudah masuk ke batch Dry Kiln lain',
         );
       }
@@ -341,11 +342,21 @@ export class DryKilnService {
             where: { deletedAt: null, plank: { deletedAt: null } },
             select: { idPlank: true },
           },
+          hasilDryKiln: {
+            where: { deletedAt: null },
+            select: { idHasilOven: true },
+          },
         },
       });
 
       if (!existing) {
         throw new NotFoundException(`Dry Kiln entry #${id} tidak ditemukan`);
+      }
+
+      if (dto.stage === 'finish drykiln' && existing.hasilDryKiln.length > 0) {
+        throw new ConflictException(
+          'Hasil oven sudah tercatat untuk batch ini; kirim ulang tidak diperbolehkan',
+        );
       }
 
       const data: {
