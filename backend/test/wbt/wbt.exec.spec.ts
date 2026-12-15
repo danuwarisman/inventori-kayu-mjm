@@ -62,14 +62,24 @@ describe('WBT eksekusi - validator DTO', () => {
     expect((await validate(badPrice)).length).toBeGreaterThan(0);
   });
 
-  it("WBT-SAW-003: grade 'X' lolos validasi (tanpa enum)", async () => {
-    const dto = plainToInstance(CreatePlankDto, {
+  it("WBT-SAW-005: grade 'X' DITOLAK enum, Grade A/B/C lolos", async () => {
+    const bad = plainToInstance(CreatePlankDto, {
       gradePapan: 'X',
       tinggi: 1.5,
       lebar: 10,
       panjang: 100,
     });
-    expect(await validate(dto, { whitelist: true })).toHaveLength(0);
+    expect((await validate(bad, { whitelist: true })).length).toBeGreaterThan(0);
+
+    for (const grade of ['Grade A', 'Grade B', 'Grade C']) {
+      const dto = plainToInstance(CreatePlankDto, {
+        gradePapan: grade,
+        tinggi: 1.5,
+        lebar: 10,
+        panjang: 100,
+      });
+      expect(await validate(dto, { whitelist: true })).toHaveLength(0);
+    }
   });
 });
 

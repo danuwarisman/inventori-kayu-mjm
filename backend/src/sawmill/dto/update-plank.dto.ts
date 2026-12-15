@@ -1,4 +1,5 @@
 import {
+  IsIn,
   IsNumber,
   IsOptional,
   IsPositive,
@@ -12,8 +13,9 @@ export class UpdatePlankDto {
   kodePlank?: string;
 
   @IsString()
-  @IsOptional()
-  gradePapan?: string;
+    @IsOptional()
+    @IsIn(['Grade A', 'Grade B', 'Grade C'])
+    gradePapan?: string;
 
   @IsNumber()
   @IsPositive()

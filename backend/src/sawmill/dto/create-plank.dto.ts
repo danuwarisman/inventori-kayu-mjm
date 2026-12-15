@@ -1,6 +1,6 @@
 import {
   IsInt,
-  IsNotEmpty,
+  IsIn,
   IsNumber,
   IsOptional,
   IsPositive,
@@ -28,8 +28,9 @@ export class CreatePlankDto {
   idLogAsal?: number;
 
   @IsString()
-  @IsNotEmpty()
-  gradePapan!: string;
+    @IsOptional()
+    @IsIn(['Grade A', 'Grade B', 'Grade C'])
+    gradePapan?: string;
 
   @IsNumber()
   @IsPositive()
