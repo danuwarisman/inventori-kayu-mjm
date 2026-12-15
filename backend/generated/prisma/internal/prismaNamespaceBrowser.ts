@@ -189,6 +189,7 @@ export const CustomerScalarFieldEnum = {
   namaCustomer: 'namaCustomer',
   alamatCustomer: 'alamatCustomer',
   kontakCustomer: 'kontakCustomer',
+  emailCustomer: 'emailCustomer',
   deletedAt: 'deletedAt'
 } as const
 

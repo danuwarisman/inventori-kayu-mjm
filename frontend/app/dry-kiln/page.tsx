@@ -2,10 +2,11 @@
 
 import React, { useCallback, useState, useEffect } from 'react';
 import { FileDown, Plus, ChevronDown } from 'lucide-react';
-import { DryKilnItem, DryKilnUpdatePayload } from '@/types/dry-kiln';
+import { DryKilnItem, DryKilnUpdatePayload, DryKilnHasilInput } from '@/types/dry-kiln';
 import { PraDryKilnBatch } from '@/types/pra-dry-kiln';
 import DryKilnTable from '@/components/dry-kiln/DryKilnTable';
 import EditDryKilnModal from '@/components/dry-kiln/EditDryKilnModal';
+import FinishDryKilnModal from '@/components/dry-kiln/FinishDryKilnModal';
 import NewBatchModal from '@/components/dry-kiln/NewBatchModal';
 import { toISODate, formatDateID } from '@/lib/dates';
 import { exportToPdf } from '@/lib/export';
@@ -135,6 +136,7 @@ export default function DryKilnPage() {
   const canDelete = can(user?.role, 'dry-kiln:delete');
 
   const [editingItem, setEditingItem] = useState<DryKilnItem | null>(null);
+  const [finishingItem, setFinishingItem] = useState<DryKilnItem | null>(null);
 
   const handleUpdateItem = async (idOven: number, data: DryKilnUpdatePayload) => {
     setPageError(null);
@@ -146,15 +148,21 @@ export default function DryKilnPage() {
     }
   };
 
-  const handleFinishItem = async (item: DryKilnItem) => {
-    if (!window.confirm(`Tandai ${item.id_palet} selesai pengeringan (Finish Drykiln) hari ini?`)) return;
+  const handleFinishItem = (item: DryKilnItem) => {
+    setFinishingItem(item);
+  };
+
+  const handleConfirmFinish = async (item: DryKilnItem, hasil: DryKilnHasilInput) => {
     setPageError(null);
     try {
       const saved = await dryKilnApi.update(item.idOven, {
         stage: 'finish drykiln',
         tanggalKeluar: toISODate(),
+        kadarAir: hasil.kadarAir,
+        statusKelayakan: hasil.statusKelayakan,
       });
       setItems((prev) => prev.map((row) => (row.idOven === item.idOven ? saved : row)));
+      setFinishingItem(null);
     } catch (err) {
       setPageError(`Gagal menandai selesai. ${getApiErrorMessage(err, 'Silakan coba lagi.')}`);
     }
@@ -331,6 +339,14 @@ export default function DryKilnPage() {
         onClose={() => setIsNewBatchOpen(false)}
         onSubmit={handleNewBatchSubmit}
       />
+
+      {finishingItem && (
+        <FinishDryKilnModal
+          item={finishingItem}
+          onClose={() => setFinishingItem(null)}
+          onSave={(hasil) => handleConfirmFinish(finishingItem, hasil)}
+        />
+      )}
 
 
     </div>

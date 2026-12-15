@@ -872,18 +872,20 @@ export function mapBackendCustomer(b: BackendCustomer): CustomerItem {
     nama: b.namaCustomer,
     alamat: b.alamatCustomer,
     no_hp: b.kontakCustomer,
+    email: b.emailCustomer ?? '',
   };
 }
 
 /**
  * Petakan `CustomerFormData` ke CreateCustomerDto/UpdateCustomerDto.
- * `email` belum ada di backend, jadi tidak ikut dikirim.
+ * `emailCustomer` selalu dikirim (string kosong = hapus email) agar kolom bisa dikosongkan.
  */
 function toBackendCustomerPayload(data: CustomerFormData): CustomerPayload {
   return {
     namaCustomer: data.nama,
     alamatCustomer: data.alamat,
     kontakCustomer: data.no_hp,
+    emailCustomer: data.email.trim(),
   };
 }
 

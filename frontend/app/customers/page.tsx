@@ -166,6 +166,7 @@ export default function CustomersPage() {
       c.nama.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.id_customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.no_hp.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.alamat.toLowerCase().includes(searchQuery.toLowerCase())
   );
 

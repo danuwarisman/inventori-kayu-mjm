@@ -118,6 +118,7 @@ model Customer {
   namaCustomer   String    @map("nama_customer") @db.VarChar(100)
   alamatCustomer String    @map("alamat_customer") @db.VarChar(200)
   kontakCustomer String    @map("kontak_customer") @db.VarChar(15)
+  emailCustomer  String?   @map("email_customer") @db.VarChar(100)
   deletedAt      DateTime? @map("deleted_at")
 
   transaksiPenjualan TransaksiPenjualan[]
@@ -284,7 +285,7 @@ model HasilDryKiln {
   idOven          Int
   idPlank         Int
   gradeAkhir      String              @db.VarChar(20)
-  volumeAkhir     Decimal             @db.Decimal(10, 2)
+  volumeAkhir     Decimal             @db.Decimal(10, 3)
   kadarAirAkhir   Decimal             @db.Decimal(5, 2)
   deletedAt       DateTime?           @map("deleted_at")
   statusKelayakan StatusKelayakanKayu

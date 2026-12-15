@@ -1,4 +1,11 @@
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
 
 export class CreateCustomerDto {
   @IsString()
@@ -15,4 +22,10 @@ export class CreateCustomerDto {
   @IsNotEmpty()
   @MaxLength(15)
   kontakCustomer!: string;
+
+  @IsOptional()
+  @ValidateIf((o: CreateCustomerDto) => !!o.emailCustomer)
+  @IsEmail()
+  @MaxLength(100)
+  emailCustomer?: string;
 }

@@ -13,7 +13,11 @@ export class CustomerService {
 
   async create(dto: CreateCustomerDto) {
     return this.prisma.customer.create({
-      data: dto,
+      data: {
+        ...dto,
+        // String kosong berarti "tidak ada email" -> simpan NULL, bukan ''.
+        emailCustomer: dto.emailCustomer?.trim() || null,
+      },
     });
   }
 
@@ -42,9 +46,17 @@ export class CustomerService {
   async update(id: number, dto: UpdateCustomerDto) {
     await this.findOne(id);
 
+    const { emailCustomer, ...rest } = dto;
+
     return this.prisma.customer.update({
       where: { idCustomer: id },
-      data: dto,
+      data: {
+        ...rest,
+        // Hanya sentuh kolom email kalau field-nya memang dikirim (bisa dikosongkan -> NULL).
+        ...(emailCustomer === undefined
+          ? {}
+          : { emailCustomer: emailCustomer.trim() || null }),
+      },
     });
   }
 

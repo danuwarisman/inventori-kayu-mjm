@@ -4,6 +4,7 @@
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { StatusKelayakanKayu } from '../../generated/prisma/enums';
 import { CreateDryKilnDto } from './dto/create-dry-kiln.dto';
 import { UpdateDryKilnDto } from './dto/update-dry-kiln.dto';
 
@@ -403,6 +404,12 @@ export class DryKilnService {
         );
       }
 
+      if (dto.stage === 'finish drykiln' && dto.kadarAir === undefined) {
+        throw new BadRequestException(
+          'Kadar air akhir (%) wajib diisi saat menandai selesai pengeringan.',
+        );
+      }
+
       await tx.dryKiln.update({
         where: { idOven: id },
         data,
@@ -417,6 +424,51 @@ export class DryKilnService {
             where: { idPlank: { in: plankIds }, deletedAt: null },
             data: { stage: dto.stage },
           });
+        }
+
+        // Palet WAJIB ikut disinkronkan: Stock Reports menentukan siap-jual dari
+        // Palet.stage. Tanpa ini palet tetap 'in-drykiln' sehingga semua plank
+        // yang sudah finish dianggap masih diproses dan tidak pernah muncul
+        // sebagai stok siap jual (BBT-DRY-004 / STOCK-003 / SALES-001).
+        if (existing.idPalet) {
+          const selesai = dto.stage === 'finish drykiln';
+
+          await tx.palet.update({
+            where: { idPalet: existing.idPalet },
+            data: {
+              stage: selesai ? 'Finish Dry-Kiln' : dto.stage,
+              statusPalet: selesai ? 'Selesai' : 'Dalam Dry Kiln',
+            },
+          });
+        }
+
+        // Catat hasil oven (kadar air + kelayakan) per plank. Tanpa baris ini
+        // statusKelayakan selalu null dan grade/volume akhir tidak pernah ada.
+        await tx.hasilDryKiln.updateMany({
+          where: { idOven: id, deletedAt: null },
+          data: { deletedAt: new Date() },
+        });
+
+        if (dto.stage === 'finish drykiln' && plankIds.length > 0) {
+          const planks = await tx.plank.findMany({
+            where: { idPlank: { in: plankIds }, deletedAt: null },
+            select: { idPlank: true, gradePapan: true, volumePlank: true },
+          });
+
+          if (planks.length > 0) {
+            await tx.hasilDryKiln.createMany({
+              data: planks.map((plank) => ({
+                idOven: id,
+                idPlank: plank.idPlank,
+                gradeAkhir: plank.gradePapan,
+                volumeAkhir: plank.volumePlank,
+                kadarAirAkhir: dto.kadarAir as number,
+                statusKelayakan:
+                  (dto.statusKelayakan as StatusKelayakanKayu | undefined) ??
+                  StatusKelayakanKayu.SIAP_JUAL,
+              })),
+            });
+          }
         }
       }
 

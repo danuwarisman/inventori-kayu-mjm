@@ -43,10 +43,17 @@ export interface DryKilnCreatePayload {
 }
 
 /** Body PATCH /dry-kiln/:idOven — hanya field yang dikirim yang diubah. */
+export interface DryKilnHasilInput {
+  kadarAir: number;
+  statusKelayakan: StatusKelayakanKayu;
+}
+
 export interface DryKilnUpdatePayload {
   date?: string;
   tanggalKeluar?: string | null;
   stage?: Extract<DryKilnStage, 'in-drykiln' | 'finish drykiln'>;
+  kadarAir?: number;
+  statusKelayakan?: StatusKelayakanKayu;
 }
 export interface DryKilnFormData {
   id_log: string;

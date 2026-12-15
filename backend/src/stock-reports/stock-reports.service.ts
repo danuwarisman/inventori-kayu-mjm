@@ -19,7 +19,10 @@ export class StockReportsService {
   async findAll() {
     const palets = await this.prisma.palet.findMany({
       where: { deletedAt: null },
-      take: 300,
+      // ponytail: tanpa `take` — batas 300 sebelumnya memotong laporan stok
+      // secara diam-diam (volume & nilai jadi salah) begitu palet > 300.
+      // Kalau nanti palet menembus ribuan, tambahkan paginasi eksplisit +
+      // index pada deletedAt/idPalet, bukan batas tersembunyi.
       include: {
         detailPalet: {
           where: {
@@ -62,11 +65,16 @@ export class StockReportsService {
           !palletStage.startsWith('finish');
         const finishedStage = ['finish drykiln', 'finish dry-kiln', 'finish inventory', 'siap jual'].includes(stage);
         const statusKelayakan = hasil?.statusKelayakan ?? null;
+        // Kalau hasil oven sudah dicatat, kelayakan itulah yang menentukan
+        // (RUSAK / PENGERINGAN_ULANG tidak boleh masuk stok siap jual).
+        // Tanpa hasil, jatuh kembali ke stage plank seperti sebelumnya.
         const siapJual =
           !inProcess &&
           !palletInProcess &&
           stage !== 'terjual' &&
-          (statusKelayakan === 'SIAP_JUAL' || finishedStage);
+          (statusKelayakan
+            ? statusKelayakan === 'SIAP_JUAL'
+            : finishedStage);
 
         return {
           idPlank: plank.idPlank,

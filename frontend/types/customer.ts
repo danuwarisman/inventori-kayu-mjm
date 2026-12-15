@@ -5,6 +5,7 @@ export interface CustomerItem {
   nama: string;
   alamat: string;
   no_hp: string;
+  email: string;
 }
 
 export interface CustomerFormData {
@@ -12,6 +13,7 @@ export interface CustomerFormData {
   nama: string;
   alamat: string;
   no_hp: string;
+  email: string;
 }
 
 export interface SmartAlertItem {
@@ -31,6 +33,7 @@ export interface BackendCustomer {
   namaCustomer: string;
   alamatCustomer: string;
   kontakCustomer: string;
+  emailCustomer?: string | null;
   deletedAt?: string | null;
 }
 
@@ -39,4 +42,5 @@ export interface CustomerPayload {
   namaCustomer: string;
   alamatCustomer: string;
   kontakCustomer: string;
+  emailCustomer?: string;
 }
