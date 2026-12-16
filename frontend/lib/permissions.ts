@@ -46,8 +46,7 @@ export type Permission =
   | 'settings:manage-data';
 
 const ROLE_PERMISSIONS: Record<AppRole, ReadonlySet<Permission>> = {
-  manager: new Set<Permission>([
-  ]),
+  manager: new Set<Permission>(['sales:approve']),
   admin: new Set<Permission>([
     'log:create',
     'log:update',

@@ -121,7 +121,7 @@ export class SalesService {
           idCustomer: dto.idCustomer,
           idUserInput: userId,
           tanggalJual: new Date(dto.tanggalJual),
-          statusPenjualan: StatusPenjualan.DISETUJUI,
+          statusPenjualan: StatusPenjualan.MENUNGGU,
         },
       });
 
@@ -222,6 +222,18 @@ export class SalesService {
             );
           }
 
+          const requestedQty = Number(item.kuantitasTerjual);
+          if (!Number.isFinite(requestedQty) || requestedQty <= 0) {
+            throw new BadRequestException(
+              `Jumlah terjual untuk plank ${plank.kodePlank || `#${plank.idPlank}`} tidak valid.`,
+            );
+          }
+          if (requestedQty > 1) {
+            throw new BadRequestException(
+              `Jumlah melebihi stok tersedia untuk plank ${plank.kodePlank || `#${plank.idPlank}`} (stok 1 pcs).`,
+            );
+          }
+
           if (String(plank.stage ?? '').toLowerCase() === 'terjual') {
             throw new BadRequestException(
               `Plank ${plank.kodePlank || `#${item.idPlank}`} sudah terjual (penjualan ganda ditolak).`,
@@ -281,6 +293,61 @@ export class SalesService {
         },
       });
     });
+  }
+
+  async approve(id: number) {
+    const sale = await this.findOne(id);
+    if (sale.statusPenjualan === StatusPenjualan.DITOLAK) {
+      throw new BadRequestException(
+        'Transaksi penjualan sudah ditolak dan tidak dapat disetujui.',
+      );
+    }
+    if (sale.statusPenjualan !== StatusPenjualan.MENUNGGU) {
+      return sale;
+    }
+    await this.prisma.transaksiPenjualan.update({
+      where: { idPenjualan: id },
+      data: { statusPenjualan: StatusPenjualan.DISETUJUI },
+    });
+    return this.findOne(id);
+  }
+
+  async reject(id: number) {
+    const sale = await this.findOne(id);
+    if (
+      sale.statusPenjualan === StatusPenjualan.DITOLAK ||
+      sale.statusPenjualan === StatusPenjualan.DIBATALKAN
+    ) {
+      return sale;
+    }
+    await this.prisma.$transaction(async (tx) => {
+      const details = await tx.detailPenjualan.findMany({
+        where: { idPenjualan: id, deletedAt: null },
+        select: { idDetail: true, idPlank: true },
+      });
+      const plankIds = details
+        .map((d) => d.idPlank)
+        .filter((v): v is number => v != null);
+      if (plankIds.length) {
+        await tx.plank.updateMany({
+          where: {
+            idPlank: { in: plankIds },
+            stage: 'Terjual',
+            deletedAt: null,
+          },
+          data: { stage: 'finish drykiln' },
+        });
+        await tx.detailPenjualan.updateMany({
+          where: { idDetail: { in: details.map((d) => d.idDetail) } },
+          data: { deletedAt: new Date() },
+        });
+      }
+      await tx.transaksiPenjualan.update({
+        where: { idPenjualan: id },
+        data: { statusPenjualan: StatusPenjualan.DITOLAK },
+      });
+    });
+    return this.findOne(id);
   }
 
   async remove(id: number) {

@@ -249,9 +249,18 @@ export class SawmillService {
       requestedStatus !== undefined &&
       requestedStatus !== existing.statusSawmill
     ) {
-      throw new BadRequestException(
-        'Status Sawmill dikelola otomatis oleh sistem',
-      );
+      const plankCount = await this.prisma.plank.count({
+        where: { idSawmill: id, deletedAt: null },
+      });
+      const canFinish =
+        existing.statusSawmill === 'Sawmill' &&
+        requestedStatus === 'finish Sawmill' &&
+        plankCount > 0;
+      if (!canFinish) {
+        throw new BadRequestException(
+          'Status Sawmill dikelola otomatis oleh sistem',
+        );
+      }
     }
 
     const updated = await this.prisma.prosesSawmill.update({

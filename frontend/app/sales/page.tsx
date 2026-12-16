@@ -423,6 +423,8 @@ export default function SalesPage() {
           totalCount={sales.length}
           canCreate={canCreate}
           canApprove={canApprove}
+          onApprove={handleApprove}
+          onReject={handleReject}
           onPrintInvoice={handlePrintInvoice}
           onPrintSuratJalan={handlePrintSuratJalan}
         />

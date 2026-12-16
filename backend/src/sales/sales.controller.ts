@@ -31,6 +31,16 @@ export class SalesController {
     return this.salesService.create({ ...dto, idUser: userId ?? dto.idUser });
   }
 
+  @Post(':id/approve')
+  approve(@Param('id', ParseIntPipe) id: number) {
+    return this.salesService.approve(id);
+  }
+
+  @Post(':id/reject')
+  reject(@Param('id', ParseIntPipe) id: number) {
+    return this.salesService.reject(id);
+  }
+
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.salesService.remove(id);

@@ -13,7 +13,7 @@ import {
   Users,
   DollarSign,
 } from 'lucide-react';
-import { customerApi, dryKilnApi, getApiErrorMessage, logApi, sawmillApi, supplierApi } from '@/lib/api';
+import { customerApi, dryKilnApi, getApiErrorMessage, logApi, salesApi, sawmillApi, supplierApi } from '@/lib/api';
 import { toISODate } from '@/lib/dates';
 import useSessionUser from '@/lib/useSessionUser';
 import { can } from '@/lib/permissions';
@@ -46,8 +46,8 @@ export default function OperationalDashboardPage() {
   const [kilnCount, setKilnCount] = useState<number>(0);
   const [activeKilnBatches, setActiveKilnBatches] = useState<number>(0);
   const [activeKilnItems, setActiveKilnItems] = useState<number>(0);
-  const [totalCustomers, setTotalCustomers] = useState<number>(0);
-  const [totalSales] = useState<number>(0);
+  const [totalCustomers, setTotalCustomers] = useState(0);
+    const [totalSales, setTotalSales] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [quickError, setQuickError] = useState<string | null>(null);
 
@@ -58,8 +58,9 @@ export default function OperationalDashboardPage() {
       sawmillApi.listPlanks(),
       dryKilnApi.list(),
       customerApi.list(),
+      salesApi.list(),
     ])
-      .then(([logs, sawmills, planks, kilns, customers]) => {
+          .then(([logs, sawmills, planks, kilns, customers, sales]) => {
         const logList =
           logs.status === 'fulfilled' && Array.isArray(logs.value)
             ? logs.value
@@ -125,7 +126,13 @@ export default function OperationalDashboardPage() {
           setTotalCustomers(0);
         }
 
-        const failed = [logs, sawmills, planks, kilns, customers].find(
+        if (sales.status === 'fulfilled' && Array.isArray(sales.value)) {
+          setTotalSales(sales.value.length);
+        } else {
+          setTotalSales(0);
+        }
+
+        const failed = [logs, sawmills, planks, kilns, customers, sales].find(
           (result): result is PromiseRejectedResult =>
             result.status === 'rejected'
         );

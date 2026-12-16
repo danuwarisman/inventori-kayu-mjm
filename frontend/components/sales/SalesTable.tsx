@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ShoppingBag, Printer, Truck } from 'lucide-react';
+import { ShoppingBag, Printer, Truck, Check, X } from 'lucide-react';
 import { SalesItem } from '@/types/sales';
 import { formatDateID } from '@/lib/dates';
 import Pagination from '@/components/Pagination';
@@ -11,6 +11,8 @@ interface SalesTableProps {
   totalCount: number;
   canCreate?: boolean;
   canApprove?: boolean;
+  onApprove?: (id: string) => void;
+  onReject?: (id: string) => void;
   onPrintInvoice?: (item: SalesItem) => void;
   onPrintSuratJalan?: (item: SalesItem) => void;
 }
@@ -20,6 +22,8 @@ export default function SalesTable({
   totalCount,
   canCreate = false,
   canApprove = false,
+  onApprove,
+  onReject,
   onPrintInvoice,
   onPrintSuratJalan,
 }: SalesTableProps) {
@@ -56,12 +60,15 @@ export default function SalesTable({
               <th className="py-3 px-3 text-center">Total Amount</th>
               <th className="py-3 px-3 text-center">Status</th>
               <th className="py-3 px-3 text-center">Dokumen</th>
+              {canApprove && (
+                <th className="py-3 px-3 text-center">Aksi</th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">
             {items.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-14 text-center">
+                <td colSpan={canApprove ? 8 : 7} className="py-14 text-center">
                   <div className="flex flex-col items-center justify-center gap-2 text-stone-400">
                     <ShoppingBag className="w-8 h-8 stroke-[1.5]" />
                     <p className="text-sm font-semibold text-stone-600">
@@ -133,6 +140,36 @@ export default function SalesTable({
                       )}
                     </div>
                   </td>
+                  {canApprove && (
+                    <td className="py-3 px-3 text-center">
+                      {item.status === 'Pending' && (
+                        <div className="inline-flex items-center justify-center gap-1.5">
+                          {onApprove && (
+                            <button
+                              type="button"
+                              onClick={() => onApprove(item.id_transaksi)}
+                              title="Setujui pesanan"
+                              className="px-2 py-1 text-[11px] font-semibold text-white bg-green-700 hover:bg-green-800 border border-green-800 rounded inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <Check className="w-3 h-3" />
+                              <span>Setujui</span>
+                            </button>
+                          )}
+                          {onReject && (
+                            <button
+                              type="button"
+                              onClick={() => onReject(item.id_transaksi)}
+                              title="Tolak pesanan"
+                              className="px-2 py-1 text-[11px] font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-300 rounded inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <X className="w-3 h-3" />
+                              <span>Tolak</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))
             )}
