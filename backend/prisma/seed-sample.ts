@@ -240,25 +240,51 @@ async function main() {
             });
           }
 
-          if (plankIds.length > 0) {
-            await tx.hasilDryKiln.deleteMany({
-              where: { idPlank: { in: plankIds } },
-            });
+          if (plankIds.length > 0 || paletIds.length > 0) {
+            if (plankIds.length > 0) {
+              await tx.hasilDryKiln.deleteMany({
+                where: { idPlank: { in: plankIds } },
+              });
+            }
             await tx.detailPalet.deleteMany({
-              where: { idPlank: { in: plankIds } },
+              where: {
+                OR: [
+                  ...(plankIds.length > 0
+                    ? [{ idPlank: { in: plankIds } }]
+                    : []),
+                  ...(paletIds.length > 0
+                    ? [{ idPalet: { in: paletIds } }]
+                    : []),
+                ],
+              },
             });
           }
 
-          await tx.dryKiln.deleteMany({
+          const sampleDryKilns = await tx.dryKiln.findMany({
             where: {
               OR: [
                 ...samplePrefixes.map((prefix) => ({
                   kodeLog: { startsWith: prefix },
                 })),
-                ...(paletIds.length > 0 ? [{ idPalet: { in: paletIds } }] : []),
-              ] as any,
+                ...(paletIds.length > 0
+                  ? [{ idPalet: { in: paletIds } }]
+                  : []),
+              ],
             },
+            select: { idOven: true },
           });
+          const ovenIds = sampleDryKilns.map((d) => d.idOven);
+          if (ovenIds.length > 0) {
+            await tx.detailDryKiln.deleteMany({
+              where: { idOven: { in: ovenIds } },
+            });
+            await tx.hasilDryKiln.deleteMany({
+              where: { idOven: { in: ovenIds } },
+            });
+            await tx.dryKiln.deleteMany({
+              where: { idOven: { in: ovenIds } },
+            });
+          }
 
           if (paletIds.length > 0) {
             await tx.palet.deleteMany({
