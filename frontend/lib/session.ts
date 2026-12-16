@@ -218,3 +218,20 @@ export function getSessionSnapshot(): SessionUser | null {
 export function getServerSessionSnapshot(): SessionUser | null {
   return null;
 }
+
+/**
+ * Logout: tarik JWT di server (naikkan tokenVersion) lalu bersihkan sesi lokal.
+ * Kalau endpoint gagal, sesi lokal tetap dibersihkan supaya tidak menggantung.
+ */
+export async function logoutSession(): Promise<void> {
+  const token = getAccessToken();
+  try {
+    await fetch('/api-proxy/auth/logout', {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  } catch {
+    // sengaja diamkan: bersihkan lokal tetap dijalankan di bawah
+  }
+  clearSession();
+}

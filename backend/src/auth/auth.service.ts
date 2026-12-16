@@ -52,6 +52,7 @@ export class AuthService {
     const accessToken = await this.jwtService.signAsync({
       sub: user!.id,
       username: user!.username,
+      tv: user!.tokenVersion,
     });
 
     return {
@@ -65,6 +66,18 @@ export class AuthService {
         role: user!.role.nama.toUpperCase(),
       },
     };
+  }
+
+  // Logout: naikkan tokenVersion sehingga JWT yang diterbitkan sebelumnya
+  // langsung ditolak di strategy. JWT tidak bisa dihapus di server, jadi
+  // versi token adalah cara menaruh revocation. Efek: semua sesi user
+  // tersebut berakhir (bukan hanya perangkat ini).
+  async logout(userId: number) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { tokenVersion: { increment: 1 } },
+    });
+    return { ok: true };
   }
 
   async profile(userId: number) {

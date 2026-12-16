@@ -29,11 +29,13 @@ export type AggregateUser = {
 export type UserAvgAggregateOutputType = {
   id: number | null
   roleId: number | null
+  tokenVersion: number | null
 }
 
 export type UserSumAggregateOutputType = {
   id: number | null
   roleId: number | null
+  tokenVersion: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -47,6 +49,7 @@ export type UserMinAggregateOutputType = {
   emailNotifications: boolean | null
   stockAlerts: boolean | null
   roleId: number | null
+  tokenVersion: number | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -63,6 +66,7 @@ export type UserMaxAggregateOutputType = {
   emailNotifications: boolean | null
   stockAlerts: boolean | null
   roleId: number | null
+  tokenVersion: number | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -79,6 +83,7 @@ export type UserCountAggregateOutputType = {
   emailNotifications: number
   stockAlerts: number
   roleId: number
+  tokenVersion: number
   createdAt: number
   updatedAt: number
   deletedAt: number
@@ -89,11 +94,13 @@ export type UserCountAggregateOutputType = {
 export type UserAvgAggregateInputType = {
   id?: true
   roleId?: true
+  tokenVersion?: true
 }
 
 export type UserSumAggregateInputType = {
   id?: true
   roleId?: true
+  tokenVersion?: true
 }
 
 export type UserMinAggregateInputType = {
@@ -107,6 +114,7 @@ export type UserMinAggregateInputType = {
   emailNotifications?: true
   stockAlerts?: true
   roleId?: true
+  tokenVersion?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -123,6 +131,7 @@ export type UserMaxAggregateInputType = {
   emailNotifications?: true
   stockAlerts?: true
   roleId?: true
+  tokenVersion?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -139,6 +148,7 @@ export type UserCountAggregateInputType = {
   emailNotifications?: true
   stockAlerts?: true
   roleId?: true
+  tokenVersion?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -242,6 +252,7 @@ export type UserGroupByOutputType = {
   emailNotifications: boolean
   stockAlerts: boolean
   roleId: number
+  tokenVersion: number
   createdAt: Date
   updatedAt: Date
   deletedAt: Date | null
@@ -281,6 +292,7 @@ export type UserWhereInput = {
   emailNotifications?: Prisma.BoolFilter<"User"> | boolean
   stockAlerts?: Prisma.BoolFilter<"User"> | boolean
   roleId?: Prisma.IntFilter<"User"> | number
+  tokenVersion?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -305,6 +317,7 @@ export type UserOrderByWithRelationInput = {
   emailNotifications?: Prisma.SortOrder
   stockAlerts?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -332,6 +345,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   emailNotifications?: Prisma.BoolFilter<"User"> | boolean
   stockAlerts?: Prisma.BoolFilter<"User"> | boolean
   roleId?: Prisma.IntFilter<"User"> | number
+  tokenVersion?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -356,6 +370,7 @@ export type UserOrderByWithAggregationInput = {
   emailNotifications?: Prisma.SortOrder
   stockAlerts?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -380,6 +395,7 @@ export type UserScalarWhereWithAggregatesInput = {
   emailNotifications?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   stockAlerts?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   roleId?: Prisma.IntWithAggregatesFilter<"User"> | number
+  tokenVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
@@ -394,6 +410,7 @@ export type UserCreateInput = {
   alamat?: string | null
   emailNotifications?: boolean
   stockAlerts?: boolean
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -418,6 +435,7 @@ export type UserUncheckedCreateInput = {
   emailNotifications?: boolean
   stockAlerts?: boolean
   roleId: number
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -439,6 +457,7 @@ export type UserUpdateInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -463,6 +482,7 @@ export type UserUncheckedUpdateInput = {
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -486,6 +506,7 @@ export type UserCreateManyInput = {
   emailNotifications?: boolean
   stockAlerts?: boolean
   roleId: number
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -500,6 +521,7 @@ export type UserUpdateManyMutationInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -516,6 +538,7 @@ export type UserUncheckedUpdateManyInput = {
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -542,6 +565,7 @@ export type UserCountOrderByAggregateInput = {
   emailNotifications?: Prisma.SortOrder
   stockAlerts?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -550,6 +574,7 @@ export type UserCountOrderByAggregateInput = {
 export type UserAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -563,6 +588,7 @@ export type UserMaxOrderByAggregateInput = {
   emailNotifications?: Prisma.SortOrder
   stockAlerts?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -579,6 +605,7 @@ export type UserMinOrderByAggregateInput = {
   emailNotifications?: Prisma.SortOrder
   stockAlerts?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -587,6 +614,7 @@ export type UserMinOrderByAggregateInput = {
 export type UserSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
 }
 
 export type UserNullableScalarRelationFilter = {
@@ -768,6 +796,7 @@ export type UserCreateWithoutRoleInput = {
   alamat?: string | null
   emailNotifications?: boolean
   stockAlerts?: boolean
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -790,6 +819,7 @@ export type UserUncheckedCreateWithoutRoleInput = {
   alamat?: string | null
   emailNotifications?: boolean
   stockAlerts?: boolean
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -842,6 +872,7 @@ export type UserScalarWhereInput = {
   emailNotifications?: Prisma.BoolFilter<"User"> | boolean
   stockAlerts?: Prisma.BoolFilter<"User"> | boolean
   roleId?: Prisma.IntFilter<"User"> | number
+  tokenVersion?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -856,6 +887,7 @@ export type UserCreateWithoutRiwayatLoginInput = {
   alamat?: string | null
   emailNotifications?: boolean
   stockAlerts?: boolean
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -879,6 +911,7 @@ export type UserUncheckedCreateWithoutRiwayatLoginInput = {
   emailNotifications?: boolean
   stockAlerts?: boolean
   roleId: number
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -915,6 +948,7 @@ export type UserUpdateWithoutRiwayatLoginInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -938,6 +972,7 @@ export type UserUncheckedUpdateWithoutRiwayatLoginInput = {
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -958,6 +993,7 @@ export type UserCreateWithoutRiwayatAktivitasInput = {
   alamat?: string | null
   emailNotifications?: boolean
   stockAlerts?: boolean
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -981,6 +1017,7 @@ export type UserUncheckedCreateWithoutRiwayatAktivitasInput = {
   emailNotifications?: boolean
   stockAlerts?: boolean
   roleId: number
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1017,6 +1054,7 @@ export type UserUpdateWithoutRiwayatAktivitasInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1040,6 +1078,7 @@ export type UserUncheckedUpdateWithoutRiwayatAktivitasInput = {
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1060,6 +1099,7 @@ export type UserCreateWithoutPengajuanSupplierDibuatInput = {
   alamat?: string | null
   emailNotifications?: boolean
   stockAlerts?: boolean
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1083,6 +1123,7 @@ export type UserUncheckedCreateWithoutPengajuanSupplierDibuatInput = {
   emailNotifications?: boolean
   stockAlerts?: boolean
   roleId: number
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1108,6 +1149,7 @@ export type UserCreateWithoutPengajuanSupplierDiperiksaInput = {
   alamat?: string | null
   emailNotifications?: boolean
   stockAlerts?: boolean
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1131,6 +1173,7 @@ export type UserUncheckedCreateWithoutPengajuanSupplierDiperiksaInput = {
   emailNotifications?: boolean
   stockAlerts?: boolean
   roleId: number
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1167,6 +1210,7 @@ export type UserUpdateWithoutPengajuanSupplierDibuatInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1190,6 +1234,7 @@ export type UserUncheckedUpdateWithoutPengajuanSupplierDibuatInput = {
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1221,6 +1266,7 @@ export type UserUpdateWithoutPengajuanSupplierDiperiksaInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1244,6 +1290,7 @@ export type UserUncheckedUpdateWithoutPengajuanSupplierDiperiksaInput = {
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1264,6 +1311,7 @@ export type UserCreateWithoutTransaksiPembelianInput = {
   alamat?: string | null
   emailNotifications?: boolean
   stockAlerts?: boolean
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1287,6 +1335,7 @@ export type UserUncheckedCreateWithoutTransaksiPembelianInput = {
   emailNotifications?: boolean
   stockAlerts?: boolean
   roleId: number
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1323,6 +1372,7 @@ export type UserUpdateWithoutTransaksiPembelianInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1346,6 +1396,7 @@ export type UserUncheckedUpdateWithoutTransaksiPembelianInput = {
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1366,6 +1417,7 @@ export type UserCreateWithoutProsesSawmillInput = {
   alamat?: string | null
   emailNotifications?: boolean
   stockAlerts?: boolean
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1389,6 +1441,7 @@ export type UserUncheckedCreateWithoutProsesSawmillInput = {
   emailNotifications?: boolean
   stockAlerts?: boolean
   roleId: number
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1425,6 +1478,7 @@ export type UserUpdateWithoutProsesSawmillInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1448,6 +1502,7 @@ export type UserUncheckedUpdateWithoutProsesSawmillInput = {
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1468,6 +1523,7 @@ export type UserCreateWithoutTransaksiPenjualanInput = {
   alamat?: string | null
   emailNotifications?: boolean
   stockAlerts?: boolean
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1491,6 +1547,7 @@ export type UserUncheckedCreateWithoutTransaksiPenjualanInput = {
   emailNotifications?: boolean
   stockAlerts?: boolean
   roleId: number
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1527,6 +1584,7 @@ export type UserUpdateWithoutTransaksiPenjualanInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1550,6 +1608,7 @@ export type UserUncheckedUpdateWithoutTransaksiPenjualanInput = {
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1571,6 +1630,7 @@ export type UserCreateManyRoleInput = {
   alamat?: string | null
   emailNotifications?: boolean
   stockAlerts?: boolean
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1585,6 +1645,7 @@ export type UserUpdateWithoutRoleInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1607,6 +1668,7 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1629,6 +1691,7 @@ export type UserUncheckedUpdateManyWithoutRoleInput = {
   alamat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stockAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1730,6 +1793,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   emailNotifications?: boolean
   stockAlerts?: boolean
   roleId?: boolean
+  tokenVersion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -1755,6 +1819,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   emailNotifications?: boolean
   stockAlerts?: boolean
   roleId?: boolean
+  tokenVersion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -1772,6 +1837,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   emailNotifications?: boolean
   stockAlerts?: boolean
   roleId?: boolean
+  tokenVersion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -1789,12 +1855,13 @@ export type UserSelectScalar = {
   emailNotifications?: boolean
   stockAlerts?: boolean
   roleId?: boolean
+  tokenVersion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "password" | "nama" | "email" | "telepon" | "alamat" | "emailNotifications" | "stockAlerts" | "roleId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "password" | "nama" | "email" | "telepon" | "alamat" | "emailNotifications" | "stockAlerts" | "roleId" | "tokenVersion" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   transaksiPembelian?: boolean | Prisma.User$transaksiPembelianArgs<ExtArgs>
@@ -1836,6 +1903,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     emailNotifications: boolean
     stockAlerts: boolean
     roleId: number
+    tokenVersion: number
     createdAt: Date
     updatedAt: Date
     deletedAt: Date | null
@@ -2280,6 +2348,7 @@ export interface UserFieldRefs {
   readonly emailNotifications: Prisma.FieldRef<"User", 'Boolean'>
   readonly stockAlerts: Prisma.FieldRef<"User", 'Boolean'>
   readonly roleId: Prisma.FieldRef<"User", 'Int'>
+  readonly tokenVersion: Prisma.FieldRef<"User", 'Int'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"User", 'DateTime'>

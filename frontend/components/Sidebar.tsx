@@ -20,7 +20,7 @@ import {
   Settings,
   X,
 } from 'lucide-react';
-import { AppRole, ROLE_LABELS, getDashboardPath } from '@/lib/session';
+import { AppRole, ROLE_LABELS, getDashboardPath, logoutSession } from '@/lib/session';
 
 interface SidebarProps {
   role?: AppRole;
@@ -239,6 +239,16 @@ export default function Sidebar({
           </span>
         </div>
       </div>
+      <button
+        type="button"
+        onClick={async () => {
+          await logoutSession();
+          window.location.href = '/login';
+        }}
+        className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-50 cursor-pointer"
+      >
+        Logout
+      </button>
     </div>
   );
 

@@ -2051,6 +2051,7 @@ export const UserScalarFieldEnum = {
   emailNotifications: 'emailNotifications',
   stockAlerts: 'stockAlerts',
   roleId: 'roleId',
+  tokenVersion: 'tokenVersion',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'

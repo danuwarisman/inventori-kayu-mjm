@@ -31,6 +31,12 @@ export class AuthController {
     });
   }
 
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  logout(@Req() req: any) {
+    return this.authService.logout(req.user.userId);
+  }
+
   @Get('me')
   me(@Req() req: any) {
     return this.authService.profile(req.user.userId);
